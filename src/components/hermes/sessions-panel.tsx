@@ -206,7 +206,7 @@ export function SessionsPanel() {
     }
     addSession(newSession)
     setSessionMeta((prev) => ({ ...prev, [newSession.id]: { pinned: false, tags: [] } }))
-  }, [addSession, selectedModel])
+  }, [addSession, selectedModel, t])
 
   const formatTime = useCallback((ts: number) => {
     try {

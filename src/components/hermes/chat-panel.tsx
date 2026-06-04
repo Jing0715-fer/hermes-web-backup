@@ -721,7 +721,7 @@ export function ChatPanel() {
   } = useAppStore()
 
   const { t } = useI18n()
-  const [input, setInput]
+  const [input, setInput] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const chatAreaRef = useRef<HTMLDivElement>(null)

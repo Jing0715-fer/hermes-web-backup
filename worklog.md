@@ -1363,3 +1363,60 @@ Stage Summary:
 
 **修改文件:**
 - `src/lib/i18n.ts` — 新建i18n系统
+
+---
+Task ID: 12
+Agent: main-agent
+Task: Remove all emoji icons from UI, fix build errors, add i18n support
+
+Work Log:
+- Searched all source files for emoji characters using Python script
+- Found 28+ emoji instances across 8 files
+- Removed emoji icons and replaced with Lucide icons or text:
+  - welcome-screen.tsx: Replaced emoji spans with Lucide Icon components (Bot, Search, Clock, Brain)
+  - voice-panel.tsx: Replaced 8 flag emojis with text abbreviations (EN, ZH, JA, KO, ES, FR, DE, PT)
+  - store.ts: Removed emojis from demo messages (🔧, 🚀, 🧹, 📊, 💾, 📝)
+  - chat-panel.tsx: Removed emoji role labels from markdown export
+  - sessions-panel.tsx: Removed emoji role labels from markdown export
+  - command-palette.tsx: Removed emoji role labels from markdown export
+  - messaging-panel.tsx: Removed ✅ and ⚠️ from mock messages
+  - theme-toggle.tsx: Replaced ✓ with Lucide Check icon
+  - profiles-panel.tsx: Replaced ✓ with Lucide Check icon
+  - layout.tsx: Replaced emoji favicon with SVG lightning bolt polygon
+- Fixed chat-panel.tsx parsing error: `const [input, setInput]` → `const [input, setInput] = useState('')`
+- Fixed sessions-panel.tsx useCallback dependency: added `t` to [addSession, selectedModel, t]
+- Created i18n system: `/home/z/my-project/src/lib/i18n.tsx`
+  - React Context based with `useI18n` hook
+  - 80+ translation keys for EN and ZH
+  - Persisted locale in localStorage key `hermes-locale`
+- Renamed i18n.ts to i18n.tsx (JSX syntax requires .tsx extension)
+- Fixed lint error: useState lazy initializer instead of useEffect for initial locale
+- Added I18nProvider to layout.tsx wrapping ThemeProvider
+- Added ~130 missing translation keys covering settings, chat, sessions, files, sidebar, commands
+- Exported Locale type for settings panel
+- Updated t() function to support template interpolation with params
+
+Stage Summary:
+- All emoji icons removed from UI, replaced with Lucide icons or text
+- i18n system implemented with EN/ZH support (~130+ translation keys)
+- Language toggle added to Settings panel (General > Language section)
+- Build errors fixed (chat-panel.tsx parsing, i18n.tsx JSX extension, lint errors)
+- Page loads successfully with both dark and light themes
+- Known issue: Settings panel navigation via agent-browser is flaky (panel switches back to Chat)
+
+---
+Task ID: 13
+Agent: main-agent  
+Task: Address user question about Hermes desktop auto-detection
+
+Work Log:
+- User asked if the app can auto-detect Hermes on the computer and connect
+- Answer: Hermes Desktop by Nous Research is a native desktop application (Electron/Tauri)
+- Our web application is a standalone replica that cannot detect or connect to a native Hermes installation
+- The web app uses its own LLM backend via z-ai-web-dev-sdk, independent of any local Hermes install
+- If the user wants to connect to a local Hermes instance, they would need the Hermes app to expose an API/websocket endpoint
+
+Stage Summary:
+- Hermes Desktop auto-detection is not feasible from a web application
+- The web app is standalone and uses z-ai-web-dev-sdk for AI capabilities
+- Connection to local Hermes would require Hermes to expose an API endpoint (which it doesn't currently do)
