@@ -112,14 +112,90 @@ const SIMULATED_TOOLS = [
   },
 ]
 
+// Web Search result card component
+interface SearchResult {
+  position: number
+  title: string
+  url: string
+  snippet: string
+  domain: string
+  date: string
+}
+
+function WebSearchCard({ query, results, isSearching }: { query: string; results: SearchResult[]; isSearching: boolean }) {
+  const [expanded, setExpanded] = useState(true)
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="ml-6 my-2 rounded-lg border border-hermes-teal/30 bg-hermes-bg/50 overflow-hidden"
+    >
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="w-full flex items-center gap-2 px-3 py-2 hover:bg-hermes-surface/50 transition-colors"
+      >
+        {isSearching ? (
+          <Loader2 className="w-4 h-4 text-hermes-teal animate-spin" />
+        ) : (
+          <Globe className="w-4 h-4 text-hermes-teal" />
+        )}
+        <span className="text-sm font-medium text-hermes-teal">web_search</span>
+        <Badge variant="outline" className="text-xs border-hermes-teal/30 text-hermes-teal">
+          {isSearching ? 'searching...' : `${results.length} results`}
+        </Badge>
+        <span className="ml-auto text-muted-foreground text-xs truncate max-w-[200px]">&ldquo;{query}&rdquo;</span>
+        <span className="ml-1">
+          {expanded ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+        </span>
+      </button>
+      <AnimatePresence>
+        {expanded && !isSearching && results.length > 0 && (
+          <motion.div
+            initial={{ height: 0 }}
+            animate={{ height: 'auto' }}
+            exit={{ height: 0 }}
+            className="border-t border-hermes-border overflow-hidden"
+          >
+            <div className="max-h-64 overflow-y-auto custom-scrollbar p-2 space-y-2">
+              {results.map((result) => (
+                <a
+                  key={result.position}
+                  href={result.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block p-2.5 rounded-lg hover:bg-hermes-surface/50 transition-colors group"
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs text-hermes-teal/60 font-mono">{result.domain}</span>
+                    {result.date && (
+                      <span className="text-[9px] text-muted-foreground/50">{result.date}</span>
+                    )}
+                  </div>
+                  <div className="text-sm text-hermes-cornsilk group-hover:text-hermes-gold transition-colors font-medium truncate">
+                    {result.title}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2 leading-relaxed">
+                    {result.snippet}
+                  </div>
+                </a>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  )
+}
+
 // Suggestion chips for empty state
 const SUGGESTION_CHIPS = [
   { label: 'Write a Python script', icon: Code, category: 'Get Started' },
-  { label: 'Search the web for AI news', icon: Search, category: 'Get Started' },
+  { label: '/search AI news today', icon: Search, category: 'Get Started' },
   { label: 'Analyze my project files', icon: FileText, category: 'Get Started' },
   { label: 'Run a terminal command', icon: Terminal, category: 'Explore' },
   { label: 'Create a cron job', icon: Zap, category: 'Explore' },
-  { label: 'Browse agent skills', icon: Sparkles, category: 'Explore' },
+  { label: '/search latest tech trends', icon: Globe, category: 'Explore' },
 ]
 
 function TypingIndicator() {
@@ -320,11 +396,19 @@ function MessageContent({ content }: { content: string }) {
                 style={oneDark}
                 language={match[1]}
                 PreTag="div"
+                showLineNumbers
                 customStyle={{
                   margin: 0,
                   borderRadius: 0,
-                  background: '#0d1117',
+                  background: '#161b22',
                   fontSize: '13px',
+                  padding: '16px',
+                }}
+                lineNumberStyle={{
+                  minWidth: '3em',
+                  paddingRight: '1em',
+                  color: '#484f58',
+                  userSelect: 'none',
                 }}
               >
                 {codeString}
@@ -375,7 +459,7 @@ function MessageContent({ content }: { content: string }) {
   )
 }
 
-function ChatMessage({ message, showActions = false }: { message: { id: string; role: string; content: string; timestamp: number; toolActivities?: { id: string; name: string; status: string; input?: string; output?: string; timestamp: number }[]; isStreaming?: boolean }; showActions?: boolean }) {
+function ChatMessage({ message, showActions = false, webSearchResults = {} }: { message: { id: string; role: string; content: string; timestamp: number; toolActivities?: { id: string; name: string; status: string; input?: string; output?: string; timestamp: number }[]; isStreaming?: boolean }; showActions?: boolean; webSearchResults?: Record<string, { query: string; results: SearchResult[]; isSearching: boolean }> }) {
   const isUser = message.role === 'user'
   const isAssistant = message.role === 'assistant'
   const [hovered, setHovered] = useState(false)
@@ -410,6 +494,14 @@ function ChatMessage({ message, showActions = false }: { message: { id: string; 
               <ToolActivityCard key={activity.id} activity={activity} />
             ))}
           </div>
+        )}
+        {/* Web Search Results Card */}
+        {isAssistant && webSearchResults[message.id] && (
+          <WebSearchCard
+            query={webSearchResults[message.id].query}
+            results={webSearchResults[message.id].results}
+            isSearching={webSearchResults[message.id].isSearching}
+          />
         )}
         {/* Message actions for assistant messages */}
         <AnimatePresence>
@@ -549,6 +641,9 @@ export function ChatPanel() {
 
   // @ reference popup state
   const [showReferencePopup, setShowReferencePopup] = useState(false)
+
+  // Web search state
+  const [webSearchResults, setWebSearchResults] = useState<Record<string, { query: string; results: SearchResult[]; isSearching: boolean }>>({})
   const [referencePopupPosition, setReferencePopupPosition] = useState({ top: 0, left: 0 })
   const [referenceFilter, setReferenceFilter] = useState('')
 
@@ -698,10 +793,42 @@ export function ChatPanel() {
   const handleSend = useCallback(async () => {
     if (!input.trim() || isStreaming || !activeSessionId) return
 
+    const trimmedInput = input.trim()
+
+    // Check for /search command
+    const searchMatch = trimmedInput.match(/^\/(?:search|s)\s+(.+)/i)
+    if (searchMatch) {
+      const searchQuery = searchMatch[1]
+      const userMessage = {
+        id: `msg-${Date.now()}`,
+        role: 'user' as const,
+        content: trimmedInput,
+        timestamp: Date.now(),
+      }
+      addMessage(activeSessionId, userMessage)
+      setInput('')
+
+      // Create assistant message for search results
+      const assistantMessageId = `msg-${Date.now() + 1}`
+      const assistantMessage = {
+        id: assistantMessageId,
+        role: 'assistant' as const,
+        content: `Searching the web for **"${searchQuery}"**...`,
+        timestamp: Date.now(),
+        isStreaming: false,
+        toolActivities: [],
+      }
+      addMessage(activeSessionId, assistantMessage)
+
+      // Trigger real web search
+      handleWebSearch(searchQuery, assistantMessageId)
+      return
+    }
+
     const userMessage = {
       id: `msg-${Date.now()}`,
       role: 'user' as const,
-      content: input.trim(),
+      content: trimmedInput,
       timestamp: Date.now(),
     }
 
@@ -815,6 +942,55 @@ export function ChatPanel() {
     }
     addSession(newSession)
   }
+
+  // Real web search handler
+  const handleWebSearch = useCallback(async (searchQuery: string, messageId: string) => {
+    if (!activeSessionId) return
+
+    setWebSearchResults((prev) => ({
+      ...prev,
+      [messageId]: { query: searchQuery, results: [], isSearching: true },
+    }))
+
+    try {
+      const response = await fetch('/api/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: searchQuery, num: 5 }),
+      })
+
+      if (!response.ok) throw new Error('Search failed')
+
+      const data = await response.json()
+      setWebSearchResults((prev) => ({
+        ...prev,
+        [messageId]: { query: searchQuery, results: data.results || [], isSearching: false },
+      }))
+
+      // Also add a tool activity
+      const searchActivity = {
+        id: `tool-search-${Date.now()}`,
+        name: 'web_search',
+        status: 'completed' as const,
+        input: `{"query": "${searchQuery}"}`,
+        output: `Found ${data.totalResults || 0} results`,
+        timestamp: Date.now(),
+      }
+      const currentMsg = messages[activeSessionId]?.find((m) => m.id === messageId)
+      if (currentMsg) {
+        updateMessage(activeSessionId, messageId, {
+          toolActivities: [...(currentMsg.toolActivities || []), searchActivity],
+        })
+      }
+    } catch (error) {
+      console.error('Web search error:', error)
+      setWebSearchResults((prev) => ({
+        ...prev,
+        [messageId]: { query: searchQuery, results: [], isSearching: false },
+      }))
+      toast.error('Web search failed. Please try again.')
+    }
+  }, [activeSessionId, messages, updateMessage])
 
   const handleExportChat = () => {
     if (!activeSessionId || currentMessages.length === 0) {
@@ -1075,7 +1251,7 @@ export function ChatPanel() {
           ) : (
             <div className="py-4">
               {currentMessages.map((message) => (
-                <ChatMessage key={message.id} message={message} showActions />
+                <ChatMessage key={message.id} message={message} showActions webSearchResults={webSearchResults} />
               ))}
               {/* Typing indicator */}
               {showTypingIndicator && <TypingIndicator />}
@@ -1115,7 +1291,7 @@ export function ChatPanel() {
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              placeholder="Message Hermes... (type @ to reference files)"
+              placeholder="Message Hermes... (type @ to reference, /search to search the web)"
               rows={1}
               className="w-full resize-none rounded-xl bg-hermes-bg border border-hermes-border focus:border-hermes-bronze focus:ring-1 focus:ring-hermes-bronze/30 px-4 py-3 pr-12 text-sm text-hermes-cornsilk placeholder:text-muted-foreground outline-none transition-colors"
             />

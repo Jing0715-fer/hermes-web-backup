@@ -248,15 +248,15 @@ const FILTER_TABS: { key: StatusFilter; label: string; icon: typeof Users }[] = 
 // ---------------------------------------------------------------------------
 
 function getResourceBarColor(value: number): string {
-  if (value >= 80) return 'bg-hermes-error'
-  if (value >= 50) return 'bg-hermes-warning'
-  return 'bg-hermes-success'
+  if (value >= 80) return '#FF6B6B'
+  if (value >= 50) return '#FFA500'
+  return '#4dd0e1'
 }
 
 function getResourceIndicatorColor(value: number): string {
-  if (value >= 80) return 'text-hermes-error'
-  if (value >= 50) return 'text-hermes-warning'
-  return 'text-hermes-success'
+  if (value >= 80) return '#FF6B6B'
+  if (value >= 50) return '#FFA500'
+  return '#4dd0e1'
 }
 
 // ---------------------------------------------------------------------------
@@ -269,15 +269,16 @@ function ResourceBar({ label, value, icon: Icon }: { label: string; value: numbe
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-          <Icon className="w-3 h-3" />
+        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <Icon className="w-3.5 h-3.5" />
           {label}
         </div>
-        <span className={`text-[10px] font-mono font-semibold ${textColor}`}>{value}%</span>
+        <span className="text-[11px] font-mono font-semibold" style={{ color: textColor }}>{value}%</span>
       </div>
-      <div className="h-1.5 rounded-full bg-hermes-bg overflow-hidden">
+      <div className="h-2 rounded-full bg-hermes-bg overflow-hidden">
         <motion.div
-          className={`h-full rounded-full ${barColor}`}
+          className="h-full rounded-full"
+          style={{ backgroundColor: barColor }}
           initial={{ width: 0 }}
           animate={{ width: `${value}%` }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
@@ -477,19 +478,19 @@ export function AgentsPanel() {
             <div className="grid grid-cols-4 gap-3 text-center">
               <div>
                 <div className="text-lg font-bold text-hermes-gold">{counts.all}</div>
-                <div className="text-[10px] text-muted-foreground">Total</div>
+                <div className="text-xs text-[#CCCCCC]">Total</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-hermes-success">{counts.active}</div>
-                <div className="text-[10px] text-muted-foreground">Active</div>
+                <div className="text-xs text-[#CCCCCC]">Active</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-muted-foreground">{counts.idle}</div>
-                <div className="text-[10px] text-muted-foreground">Idle</div>
+                <div className="text-xs text-[#CCCCCC]">Idle</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-hermes-error">{counts.error}</div>
-                <div className="text-[10px] text-muted-foreground">Error</div>
+                <div className="text-xs text-[#CCCCCC]">Error</div>
               </div>
             </div>
           </CardContent>
@@ -594,16 +595,16 @@ export function AgentsPanel() {
                               </div>
                             </div>
                             <div>
-                              <CardTitle className="text-sm text-hermes-gold group-hover:text-hermes-amber transition-colors">
+                              <CardTitle className="text-sm font-bold text-hermes-gold group-hover:text-hermes-amber transition-colors">
                                 {agent.name}
                               </CardTitle>
-                              <CardDescription className="text-[10px] font-mono">{agent.model}</CardDescription>
+                              <CardDescription className="text-[10px] font-mono text-muted-foreground/60">{agent.model}</CardDescription>
                             </div>
                           </div>
                           <div className="flex items-center gap-1.5">
                             <Badge
                               variant="outline"
-                              className={`text-[10px] ${statusStyle.border} ${statusStyle.color}`}
+                              className={`text-[11px] border ${statusStyle.border} ${statusStyle.color}`}
                             >
                               <StatusIcon
                                 className={`w-3 h-3 mr-1 ${agent.status === 'active' ? 'animate-spin-slow' : ''}`}
@@ -659,7 +660,7 @@ export function AgentsPanel() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs border-hermes-border text-muted-foreground hover:text-hermes-gold hover:border-hermes-gold/30"
+                            className="h-7 text-xs px-2 border border-solid border-hermes-border text-muted-foreground hover:text-hermes-gold hover:border-hermes-gold/30"
                             onClick={(e) => {
                               e.stopPropagation()
                               openDelegate(agent)
@@ -674,7 +675,7 @@ export function AgentsPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 text-xs border-hermes-error/30 text-hermes-error hover:bg-hermes-error/10 hover:border-hermes-error/50"
+                                  className="h-7 text-xs px-2 border border-solid border-hermes-error/30 text-hermes-error hover:bg-hermes-error/10 hover:border-hermes-error/50"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     terminateAgent(agent.id)
@@ -693,7 +694,7 @@ export function AgentsPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 text-xs border-hermes-teal/30 text-hermes-teal hover:bg-hermes-teal/10 hover:border-hermes-teal/50"
+                                  className="h-7 text-xs px-2 border border-solid border-hermes-teal/30 text-hermes-teal hover:bg-hermes-teal/10 hover:border-hermes-teal/50"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     restartAgent(agent.id)
@@ -858,7 +859,7 @@ export function AgentsPanel() {
                               </Badge>
                               <Badge
                                 variant="outline"
-                                className={`text-[10px] ${statusStyle.border} ${statusStyle.color}`}
+                                className={`text-[11px] border ${statusStyle.border} ${statusStyle.color}`}
                               >
                                 {agent.status}
                               </Badge>

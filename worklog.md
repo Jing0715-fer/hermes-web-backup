@@ -331,14 +331,251 @@ Replicating the Hermes Desktop app (by Nous Research) as a web application with 
 
 ### 功能建议（下一阶段优先事项）
 1. **语音模式**: 集成TTS/ASR SDK，实现真正的语音输入/输出
-2. **Web Search集成**: 在Chat中真正调用web_search API
-3. **PWA支持**: 添加Service Worker和manifest.json
-4. **拖拽排序**: 侧边栏面板顺序可自定义
-5. **国际化i18n**: 支持中英文切换
-6. **数据持久化**: Mock数据迁移到Prisma数据库
-7. **React Error Boundaries**: 防止单面板崩溃影响全局
-8. **React.lazy懒加载**: 减少初始包大小
-9. **Cron面板增强**: 类似Skills/Agents/Memory面板的搜索、过滤、详情弹窗增强
-10. **Messaging面板增强**: 搜索频道、消息预览、连接状态管理增强
-11. **Profiles面板增强**: 配置编辑器、导入/导出配置
-12. **Sessions面板增强**: 批量操作、搜索增强、会话标签/分组
+2. **PWA支持**: 添加Service Worker和manifest.json
+3. **拖拽排序**: 侧边栏面板顺序可自定义
+4. **国际化i18n**: 支持中英文切换
+5. **数据持久化**: Mock数据迁移到Prisma数据库
+6. **React Error Boundaries**: 防止单面板崩溃影响全局
+7. **React.lazy懒加载**: 减少初始包大小
+
+---
+
+## Task ID: 10 (视觉修复 + 面板全面增强 + Web搜索集成 - 已完成)
+
+### Memory面板视觉修复 (VLM评分 6/10 → 7/10)
+- ✅ 进度条高度从h-1.5增加到h-2.5 (10px)
+- ✅ 进度条颜色改为明亮金色 #FFD700
+- ✅ "Memory Usage"标签改为明亮白色字体
+- ✅ Badge/Tag文字统一使用白色，提高对比度
+- ✅ 搜索placeholder改为更亮的灰色
+- ✅ 内容预览文字颜色改为#E0E0E0
+- ✅ 卡片hover-lift增强为translateY(-2px) + 更强阴影
+- ✅ Pin图标从w-3增大到w-4
+
+### Agents面板视觉修复 (VLM评分 7/10 → 8/10)
+- ✅ Command Center文字从text-[10px]增大到text-xs (12px)，颜色改为#CCCCCC
+- ✅ 进度条颜色改为更亮的红色#FF6B6B、橙色#FFA500、青色#4dd0e1
+- ✅ 进度条高度从h-1.5增加到h-2
+- ✅ 操作按钮统一padding和border样式
+- ✅ 状态徽章文字从text-[10px]增大到text-[11px]，添加border
+- ✅ 代理名称使用font-bold，模型名称使用更浅的颜色
+- ✅ 全局hover-lift和hover-glow增强（更深阴影+更亮金色发光）
+
+### Cron面板全面增强 (10个功能)
+- ✅ 搜索功能: 按名称、描述、日程、技能、平台搜索
+- ✅ 状态过滤标签: All / Active / Paused / Error + 计数
+- ✅ hover-lift + hover-glow卡片效果
+- ✅ 下次运行倒计时: "Runs in 2h 30m"格式，每分钟自动刷新
+- ✅ 快速统计栏: 4列（Total/Active/Next Run/Success Rate）
+- ✅ 可视化日程预览: 动画进度条，根据临近程度变色
+- ✅ 增强执行历史: 时间线样式 + 状态点 + 连接线
+- ✅ 开关切换动画: 平滑Switch组件 + 卡片透明度过渡
+- ✅ 删除确认: AlertDialog显示任务名
+- ✅ 更好的空状态: "Create First Task"按钮/Clear Filters
+
+### Messaging面板全面增强 (10个功能)
+- ✅ 搜索功能: 按名称、类型、描述搜索
+- ✅ 过滤标签: All / Connected / Disconnected / Error + 计数
+- ✅ hover-lift + hover-glow卡片效果
+- ✅ 快速统计栏: Total/Connected/Last Activity
+- ✅ 消息预览: 已连接频道显示最近2-3条消息
+- ✅ 频道详情弹窗: 描述、统计、消息历史、配置表
+- ✅ Reconnect按钮: 断开/错误频道显示重连按钮 + spinner动画
+- ✅ 更好的连接动画: 三层脉冲指示器
+- ✅ Add Channel按钮: 6种平台类型选择器 + 名称输入
+- ✅ 频道类型图标: Lucide图标替代emoji（Phone/Gamepad2/Hash/MessageCircle/Shield/Mail）
+
+### Profiles面板全面增强 (10个功能)
+- ✅ 搜索功能: 按名称或描述搜索
+- ✅ hover-lift + hover-glow卡片效果
+- ✅ 快速统计栏: Total/Active/Isolated/Shared 4列
+- ✅ 配置详情弹窗: Overview/Config/Isolation三个Tab页签
+- ✅ 配置编辑器: Model/Temperature/Max Tokens/Top P/Context Window/System Prompt等
+- ✅ 导入/导出配置: Export下载JSON + Import读取JSON创建新配置
+- ✅ 复制配置: Clone按钮创建副本（带"(Copy)"后缀）
+- ✅ 删除确认: AlertDialog确认
+- ✅ 活跃配置指示器: 双层脉冲动画 + badge-bounce
+- ✅ 更好的空状态: 大图标 + 描述 + 创建按钮
+
+### Sessions面板全面增强 (10个功能)
+- ✅ 批量操作: Select按钮 → 多选checkbox → 全选 → 批量删除
+- ✅ 会话标签: 6种彩色标签（Work/Personal/Research/Coding/Writing/Debug）
+- ✅ hover-lift + hover-glow卡片效果
+- ✅ 快速统计栏: Total/Messages/Active
+- ✅ 会话详情弹窗: 4格详情卡 + 标签管理 + 操作按钮
+- ✅ 排序选项: Last Updated/Created/Name/Message Count
+- ✅ Pin会话: 置顶排序 + 金色Pin图标
+- ✅ 导出为Markdown: 完整.md文件含元数据和消息
+- ✅ 删除确认: AlertDialog单个/批量确认
+- ✅ 更好的空状态: Inbox图标 + 创建按钮/Clear Search
+
+### Chat面板增强 + Web搜索集成
+- ✅ Web Search API: /api/search POST端点，使用z-ai-web-dev-sdk
+- ✅ /search命令: 输入"/search query"触发真实网页搜索
+- ✅ WebSearchCard组件: 可展开/收起的搜索结果卡片
+- ✅ 搜索结果展示: 标题、域名、日期、snippet预览、可点击链接
+- ✅ 搜索建议芯片: 更新为包含"/search"提示
+- ✅ 输入框placeholder更新: 提示用户"/search to search the web"
+- ✅ 代码块增强: 添加行号显示、更亮背景色(#161b22)、更大padding(16px)
+
+### 全局CSS增强
+- ✅ hover-lift增强: 更深阴影，translateY(-2px)
+- ✅ hover-glow增强: 更亮金色边框发光，更大发光半径
+- ✅ .memory-progress类: 专用内存进度条样式
+
+### Task ID: 10-c (Agents面板视觉修复 - 已完成)
+
+**修复VLM QA识别的6个视觉问题 (评分7/10 → 目标更高):**
+
+1. ✅ **Command Center文字太小/太淡**: 统计标签(Total/Active/Idle/Error)从`text-[10px] text-muted-foreground`改为`text-xs text-[#CCCCCC]`，字体从10px增大到12px，颜色从暗灰改为更亮的#CCCCCC
+2. ✅ **进度条颜色太暗**: 资源使用条颜色从Tailwind主题色改为更亮的内联样式颜色
+   - >=80%: `#FF6B6B` (亮红色，原为bg-hermes-error #ef5350)
+   - >=50%: `#FFA500` (亮橙色，原为bg-hermes-warning #ffa726)
+   - <50%: `#4dd0e1` (青色，原为bg-hermes-success #4caf50)
+   - 进度条高度从h-1.5增大到h-2，标签文字从10px增大到11px，图标从w-3增大到w-3.5
+3. ✅ **操作按钮一致性**: Delegate/Terminate/Restart按钮统一添加`px-2`(8px内边距)和`border border-solid`确保边框样式一致
+4. ✅ **Agent状态徽章文字太小**: 状态徽章文字从`text-[10px]`增大到`text-[11px]`，添加`border`类增加细微边框。卡片内和详情弹窗内均修改
+5. ✅ **Agent名称层次**: Agent名称添加`font-bold`使其更突出，Model文字添加`text-muted-foreground/60`使其更淡，形成更好的视觉层次
+6. ✅ **卡片hover效果不够明显**: 
+   - globals.css `hover-lift:hover`: 阴影从`0 6px 16px rgba(0,0,0,0.2)`增强到`0 8px 20px rgba(0,0,0,0.25)`
+   - globals.css `hover-glow:hover`: 边框色从`rgba(255,215,0,0.3)`增亮到`0.4`，发光从`0 0 8px rgba(255,215,0,0.05)`增强到`0 0 12px rgba(255,215,0,0.1)`
+
+**修改文件:**
+- `src/components/hermes/agents-panel.tsx` — 主要视觉修复
+- `src/app/globals.css` — hover-lift/hover-glow CSS增强
+
+### Task ID: 10-a (Memory面板视觉修复 - 已完成)
+
+**修复VLM QA识别的6个视觉问题（评分6/10 → 目标8+/10）：**
+
+1. ✅ **Memory Usage进度条**: 高度从1.5px(h-1.5)增加到10px(h-2.5)，添加`memory-progress` CSS类使指示器使用明亮金色(#FFD700)而非默认primary色，"Memory Usage"标签从`text-muted-foreground`改为`text-hermes-cornsilk font-medium`
+2. ✅ **标签对比度**: Badge文字从类型特定颜色(`text-hermes-gold`/`text-hermes-success`等)改为统一白色`text-white`，移除了`${config.color}`，保留背景色和边框色
+3. ✅ **搜索栏占位符**: 从`placeholder:text-muted-foreground`改为`placeholder:text-gray-400`，更明亮可读
+4. ✅ **内容可读性**: 记忆内容预览文字从`text-hermes-cornsilk/80`改为`text-[#E0E0E0]`，亮度显著提升
+5. ✅ **卡片hover效果**: `hover-lift` CSS类从`translateY(-1px)`改为`translateY(-2px)`，阴影从`0 4px 12px rgba(0,0,0,0.15)`增强为`0 6px 16px rgba(0,0,0,0.2)`
+6. ✅ **Pin图标**: 从`w-3 h-3`增大到`w-4 h-4`，更醒目可见
+
+**修改文件:**
+- `src/components/hermes/memory-panel.tsx` — 6处样式修复
+- `src/app/globals.css` — hover-lift增强 + 新增`.memory-progress`进度条金色指示器规则
+
+### Task ID: 10-d (Cron面板增强 - 已完成)
+
+**全面增强Cron面板，实现10项新功能：**
+
+1. ✅ **搜索功能**: 顶部搜索栏，支持按名称、描述、Schedule、技能、平台过滤，带清除按钮
+2. ✅ **状态过滤标签页**: All / Active / Paused / Error 四个过滤标签，各自显示对应计数徽章，选中时根据状态显示不同颜色（All金、Active绿、Paused橙、Error红），带图标
+3. ✅ **更好的卡片hover效果**: 使用`hover-lift`和`hover-glow` CSS类，卡片hover时上浮+金色边框发光 + `press-effect`点击缩放，Error状态卡片有`ring-1 ring-hermes-error/15`红色光晕
+4. ✅ **Next run倒计时**: 活跃任务显示"Runs in 2h 30m"相对时间倒计时，每分钟自动刷新
+5. ✅ **Quick stats bar**: 顶部4列统计卡片 — Total Tasks、Active count、Next Run时间、Success Rate %，颜色根据数值动态变化
+6. ✅ **Visual schedule preview**: 活跃任务显示进度条指示下次执行进度（颜色根据进度变化：绿色→青色→金色），带"Last run"/"Next execution"标签
+7. ✅ **Improved execution history**: 时间线可视化 — 圆点+连接线，每个记录显示状态Badge(OK/FAIL)+时间戳+持续时间+输出预览，成功/失败颜色区分
+8. ✅ **Toggle enabled/disabled动画**: Switch组件保持原生动画，卡片opacity平滑过渡
+9. ✅ **Delete确认对话框**: 使用AlertDialog组件，显示任务名称和警告文字，Cancel/Delete Task按钮
+10. ✅ **Better empty state**: 无任务时显示大图标+描述+创建按钮，无匹配结果时显示"Clear Filters"按钮
+
+**额外改进：**
+- 新增第6个Mock Task: "Server Monitor"（error状态），丰富Error过滤标签展示
+- CronTask接口扩展: 新增`nextRunAt`时间戳字段用于倒计时计算
+- 提取`CronTaskCard`子组件，代码更清晰
+- Active任务状态圆点有`animate-ping`脉冲效果
+- Tooltip提示Pause/Resume/Delete操作
+- Error任务显示红色Error Badge + AlertTriangle图标
+- Create Task弹窗添加disabled状态（空名称时禁用创建按钮）
+- 搜索框清除按钮(X图标)
+- AnimatePresence mode="popLayout"实现任务卡片动画移除
+
+### Task ID: 10-f (Profiles面板增强 - 已完成)
+
+**全面增强Profiles面板，实现10项新功能：**
+
+1. ✅ **搜索功能**: 顶部搜索栏，支持按名称和描述搜索profiles，带清除按钮(X图标)
+2. ✅ **更好的卡片hover效果**: 使用`hover-lift`和`hover-glow` CSS类，卡片hover时上浮+金色边框发光 + `press-effect`点击缩放，点击卡片打开详情弹窗
+3. ✅ **Quick stats bar**: 顶部4列统计卡片 — Total profiles、Active profile名称、Isolated count、Shared count，颜色区分（金色/绿色/青色/cornsilk）
+4. ✅ **Profile detail dialog**: 点击profile卡片打开详情弹窗，3个Tab页签（Overview / Config / Isolation）
+   - Overview: 模型/温度/Max Tokens/创建时间/修改时间 + System Prompt预览 + 快速操作按钮
+   - Config: 可编辑配置参数（Model、Temperature、Max Tokens、Top P、Frequency/Presence Penalty、Context Window、API Endpoint、Stream Response、System Prompt）
+   - Isolation: 隔离状态显示（Isolated/Shared Badge）、3列✓/—汇总、可切换隔离开关
+5. ✅ **Config editor**: 详情弹窗Config Tab内可编辑所有key配置值，支持数字/文本/开关/密码字段，API Endpoint可切换显示/隐藏，Reset和Save Config按钮
+6. ✅ **Import/Export profile**: 顶部Import按钮+每张卡片Export按钮，Export生成JSON文件下载，Import从JSON文件读取并创建新profile，错误处理完善
+7. ✅ **Duplicate profile**: 每张卡片Duplicate图标按钮，克隆profile并添加"(Copy)"后缀，Toast成功通知
+8. ✅ **Delete with confirmation**: 删除前弹出AlertDialog确认，显示profile名称和警告文字，Cancel/Delete Profile按钮
+9. ✅ **Active profile indicator**: 更醒目的ACTIVE Badge + 双层脉冲动画（外层animate-ping + 内层实心圆点）+ badge-bounce CSS动画，活跃profile图标有pulse-gold光环
+10. ✅ **Better empty state**: 无自定义profiles时显示大图标+描述+创建按钮，搜索无结果时显示"Clear Search"按钮
+
+**额外改进：**
+- Profile接口扩展: 新增`config`(ProfileConfig类型)、`createdAt`、`lastModified`字段
+- ProfileConfig接口: model、temperature、maxTokens、topP、frequencyPenalty、presencePenalty、systemPrompt、apiEndpoint、streamResponse、contextWindow
+- 新增第4个Mock Profile: "Creative"（高温度+扩展context，展示不同配置风格）
+- 每张卡片显示模型名称+温度+最后修改时间的快速信息行
+- 隔离Badge使用`bg-hermes-teal/5`背景+`border-hermes-teal/30`边框，视觉更统一
+- 详情弹窗底部Isolation Tab支持实时切换隔离开关（Switch组件），带Toast反馈
+- 卡片右侧ChevronRight图标提示可点击
+- Create Profile弹窗增加Cancel按钮和disabled状态（空名称时禁用）
+- 所有操作按钮(Import/Export/Duplicate/Delete)带Tooltip提示
+- 删除按钮仅对非Active且profiles>1时显示
+
+**修改文件:**
+- `src/components/hermes/profiles-panel.tsx` — 全面重写
+
+### Task ID: 10-e (Messaging面板增强 - 已完成)
+
+**全面增强Messaging面板，实现10项新功能：**
+
+1. ✅ **Search functionality**: 顶部搜索栏，支持按频道名称、类型(type)、描述搜索，带清除按钮(X图标)
+2. ✅ **Filter tabs**: All / Connected / Disconnected / Error 四个过滤标签页，各自显示对应计数徽章，选中时根据状态显示不同颜色（All金、Connected绿、Offline灰、Error红），带图标(Radio/Wifi/WifiOff/AlertTriangle)
+3. ✅ **Better channel cards with hover-lift and hover-glow**: 使用`hover-lift`和`hover-glow` CSS类，卡片hover时上浮+金色边框发光 + `press-effect`点击缩放，Connected频道有`ring-1 ring-hermes-success/10`绿色光晕，Error频道有`ring-1 ring-hermes-error/15`红色光晕
+4. ✅ **Quick stats bar**: 顶部3列统计卡片 — Total频道数、Connected计数(绿色)、Last Active时间(青色)
+5. ✅ **Message preview**: 已连接频道卡片中显示最近2-3条消息预览，包含sender(金色=bot/青色=user)、内容(截断)、时间戳，"Recent Messages"标题带Activity图标
+6. ✅ **Channel detail dialog**: 点击频道卡片或"Details"按钮打开详情弹窗，显示：Description、Error Details（红色alert框）、3列Activity Stats（Status/Last Active/Messages）、Message History（完整消息列表，bot消息金色背景/user消息暗色背景）、Configuration（key-value表，hover显示Copy按钮）、Connection Details（Webhook URL/Bot Token/Server ID，带Copy按钮）
+7. ✅ **Reconnect button**: Disconnected和Error频道显示"Reconnect"按钮(青色)，带RefreshCw图标，点击后2秒模拟重连(Loader2 spinner动画)，重连成功后状态变为online
+8. ✅ **Better connection animations**: Connected状态三层脉冲(外层animate-ping + 中层animate-pulse + 内层实心)，Error状态同样三层脉冲(红色)，Disconnected灰色静态圆点。状态Badge使用背景色(border-hermes-success/30 bg-hermes-success/10)增强可见度
+9. ✅ **Add channel button**: 顶部金色"Add Channel"按钮，打开Dialog可选择6种平台类型(3列grid)，每种类型有独立图标+颜色+边框，选中时ring高亮，输入Channel Name，disabled状态(空名称或未选类型时禁用)
+10. ✅ **Channel type icons**: 使用Lucide图标替代emoji — Telegram→Phone(天蓝色)、Discord→Gamepad2(紫色)、Slack→Hash(粉色)、WhatsApp→MessageCircle(绿色)、Signal→Shield(蓝色)、Email→Mail(琥珀色)，每个图标有独立bgColor/borderColor/color配置
+
+**额外改进：**
+- Mock数据从6个频道扩展到8个：新增"Telegram Alerts"(connected)和"Discord Dev"(error)
+- Channel接口扩展: 新增`lastActivity`、`messages`(ChannelMessage[])、`errorMessage`、`config`(Record<string, string>)字段
+- ChannelMessage接口: id、sender、content、timestamp、isFromBot
+- 每个频道有mock config数据（parseMode、rateLimit、timeout等）
+- Error频道卡片显示红色错误信息框(AlertTriangle图标 + errorMessage)
+- 空状态设计：搜索无结果时显示MessageCircle图标+提示文字+"Clear Search"/"Show All Channels"按钮
+- 详情弹窗使用`overflow-hidden flex flex-col`布局，scrollable内容区域
+- 详情弹窗底部操作按钮：Connected显示Disconnect，Disconnected显示Connect+Reconnect
+- 卡片描述文字颜色从`text-muted-foreground`改为`text-[#B0B0B0]`提升可读性
+- 消息预览区使用深色背景(bg-hermes-bg/60)区分于卡片背景
+- Toast通知：连接、断开、重连、添加频道时均有成功消息
+- AnimatePresence mode="popLayout"实现频道卡片动画添加/移除
+- 过滤标签使用shadcn Tabs组件，选中状态有颜色区分
+
+**修改文件:**
+- `src/components/hermes/messaging-panel.tsx` — 全面重写
+
+### Task ID: 10-g (Sessions面板增强 - 已完成)
+
+**全面增强Sessions面板，实现10项新功能：**
+
+1. ✅ **Batch operations**: 顶部"Select"按钮切换批量模式，Checkbox多选，全选/取消全选，批量删除按钮(红色，显示选中数量)，批量删除AlertDialog确认
+2. ✅ **Session tags/groups**: 6种预设标签（Work/Personal/Research/Coding/Writing/Debug），每种独立颜色。DropdownMenu"Manage Tags"打开标签选择弹窗（2列grid，点击切换），详情弹窗内也可管理标签。标签显示为彩色圆角药丸，搜索支持按标签名过滤
+3. ✅ **Better session cards with hover-lift and hover-glow**: 使用`hover-lift`(上浮2px+阴影)和`hover-glow`(金色边框发光) CSS类 + `press-effect`点击缩放。活跃会话卡片有bronze边框，Pinned会话有`ring-1 ring-hermes-gold/15`金色光环
+4. ✅ **Quick stats bar**: 顶部3列统计卡片 — Total Sessions(金色图标)、Messages count(青色图标)、Active session indicator(橙色图标+计数)。暗色surface背景+边框
+5. ✅ **Session detail view**: 点击#图标或DropdownMenu"View Details"打开Dialog详情弹窗，4格grid显示Model/Messages/Created/Updated，Active indicator(绿色脉冲)，标签管理区域，Pin/Export/Delete操作按钮
+6. ✅ **Sort options**: Select下拉选择器，4种排序 — Last Updated、Created、Name、Message Count。Pinned会话始终置顶
+7. ✅ **Pin sessions**: DropdownMenu"Pin to Top"/"Unpin"，Pinned会话显示金色Pin图标，排序置顶，`ring-1 ring-hermes-gold/15`光环，顶部显示pinned计数指示器
+8. ✅ **Export individual session**: DropdownMenu"Export Markdown"或详情弹窗Export按钮，生成完整Markdown文件(含Model/Created/Updated/Messages/Tags/Pinned元数据 + 所有消息+工具活动)，触发浏览器下载
+9. ✅ **Delete with confirmation**: 单个删除通过AlertDialog确认(显示session名称和警告文字)，批量删除通过独立AlertDialog确认(显示数量)
+10. ✅ **Better empty state**: 无session时显示Inbox大图标+描述+"Create Session"按钮，搜索无结果时显示"Clear Search"按钮
+
+**额外改进：**
+- 搜索增强：支持按名称、模型、标签名三字段过滤 + 清除按钮(X图标)
+- 卡片meta行：Messages徽章 + Model名(截断16字符) + 相对更新时间
+- 活跃会话指示器：MessageSquare图标旁绿色脉冲圆点
+- 标签颜色系统：Work(青色)、Personal(金色)、Research(紫色)、Coding(绿色)、Writing(橙色)、Debug(红色)
+- 标签选择弹窗：2列grid布局，点击切换，已选标签显示✓图标+颜色填充
+- 详情弹窗：4格详情grid(各有独立图标和颜色) + 标签管理 + 操作按钮行
+- AnimatePresence动画：批量操作栏展开/收起，session卡片添加/移除动画
+- TooltipProvider包裹整个组件，操作按钮有提示
+- sessionMeta状态：本地管理tags和pinned状态，getMeta辅助函数处理默认值
+
+**修改文件:**
+- `src/components/hermes/sessions-panel.tsx` — 全面重写

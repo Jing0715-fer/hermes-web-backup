@@ -335,8 +335,8 @@ textarea:focus, input:focus, [contenteditable]:focus {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .hover-lift:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 
 /* Subtle border glow on hover */
@@ -344,13 +344,18 @@ textarea:focus, input:focus, [contenteditable]:focus {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .hover-glow:hover {
-  border-color: rgba(255, 215, 0, 0.3);
-  box-shadow: 0 0 8px rgba(255, 215, 0, 0.05);
+  border-color: rgba(255, 215, 0, 0.4);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.1);
 }
 
 /* Active press effect */
 .press-effect:active {
   transform: scale(0.97);
+}
+
+/* Memory panel progress bar - brighter gold indicator */
+.memory-progress [data-slot="progress-indicator"] {
+  background-color: #FFD700;
 }
 
 /* Light theme overrides for hermes-specific colors */

@@ -459,7 +459,7 @@ export function MemoryPanel() {
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <HardDrive className="w-4 h-4 text-hermes-teal" />
-              <span className="text-xs text-muted-foreground">Memory Usage</span>
+              <span className="text-xs font-medium text-hermes-cornsilk">Memory Usage</span>
             </div>
             <span className="text-xs font-medium text-hermes-cornsilk">
               {formatByteSize(totalSize)} / {formatByteSize(MAX_MEMORY_SIZE)}
@@ -467,7 +467,7 @@ export function MemoryPanel() {
           </div>
           <Progress
             value={usagePercent}
-            className="h-1.5 bg-hermes-border"
+            className="h-2.5 bg-hermes-border memory-progress"
           />
           <div className="flex items-center justify-between mt-2">
             <div className="flex items-center gap-3">
@@ -496,7 +496,7 @@ export function MemoryPanel() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search memories..."
-            className="pl-9 bg-hermes-bg border-hermes-border focus:border-hermes-bronze text-hermes-cornsilk placeholder:text-muted-foreground h-8 text-xs"
+            className="pl-9 bg-hermes-bg border-hermes-border focus:border-hermes-bronze text-hermes-cornsilk placeholder:text-gray-400 h-8 text-xs"
           />
         </div>
       </div>
@@ -584,15 +584,15 @@ export function MemoryPanel() {
                         </span>
                         <Badge
                           className={`
-                            text-[10px] px-1.5 py-0 border rounded-md font-medium
-                            ${config.bgColor} ${config.color} ${config.borderColor}
+                            text-[10px] px-1.5 py-0 border rounded-md font-medium text-white
+                            ${config.bgColor} ${config.borderColor}
                           `}
                           variant="outline"
                         >
                           {config.label}
                         </Badge>
                         {entry.pinned && (
-                          <Pin className="w-3 h-3 text-hermes-gold fill-hermes-gold flex-shrink-0" />
+                          <Pin className="w-4 h-4 text-hermes-gold fill-hermes-gold flex-shrink-0" />
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
@@ -747,7 +747,7 @@ export function MemoryPanel() {
                           if (e.key === 'Enter' || e.key === ' ') startEdit(entry)
                         }}
                       >
-                        <pre className="text-xs text-hermes-cornsilk/80 whitespace-pre-wrap font-mono line-clamp-4 max-h-24 overflow-hidden">
+                        <pre className="text-xs text-[#E0E0E0] whitespace-pre-wrap font-mono line-clamp-4 max-h-24 overflow-hidden">
                           {entry.content}
                         </pre>
                         <div className="mt-2 flex items-center gap-1 text-[10px] text-muted-foreground opacity-0 group-hover/content:opacity-100 transition-opacity">
