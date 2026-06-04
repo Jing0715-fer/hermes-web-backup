@@ -929,3 +929,129 @@ Replicating the Hermes Desktop app (by Nous Research) as a web application with 
 - src/components/hermes/chat-panel.tsx — 8处视觉修复
 - src/components/hermes/files-panel.tsx — 4处视觉修复
 - src/app/globals.css — 14条Light主题新规则
+
+---
+Task ID: 13-a
+Agent: CSS Architecture Fix Agent
+Task: Fix Light Theme CSS Architecture
+
+Work Log:
+- Read current globals.css (830 lines) to understand the full CSS architecture
+- Identified root cause: hermes colors defined as static values in `@theme inline` (e.g., `--color-hermes-bg: #0d1117`) which cannot be overridden by `.light` class selectors because Tailwind v4 generates `background-color: var(--color-hermes-bg)` resolving to the static dark value
+- Added 12 CSS custom properties (`--hermes-gold`, `--hermes-bg`, `--hermes-sidebar`, `--hermes-surface`, `--hermes-border`, `--hermes-bronze`, `--hermes-amber`, `--hermes-cornsilk`, `--hermes-teal`, `--hermes-success`, `--hermes-error`, `--hermes-warning`) to `:root`, `.dark`, and `.light` blocks with appropriate dark/light values
+- Moved `:root`, `.dark`, `.light` blocks BEFORE `@theme inline` to ensure CSS custom properties are defined before Tailwind resolves them
+- Updated `@theme inline` to reference CSS custom properties via `var(--hermes-*)` instead of static color values (e.g., `--color-hermes-gold: var(--hermes-gold)`)
+- Removed 33 redundant `.light` override rules that are now handled automatically by CSS custom property resolution:
+  - `.light .bg-hermes-*`, `.light .text-hermes-*`, `.light .border-hermes-*`, `.light .ring-hermes-*` color overrides
+  - `.light .from-hermes-*`, `.light .to-hermes-*` gradient overrides
+  - All opacity variant overrides (e.g., `.light .bg-hermes-gold/10`, `.light .border-hermes-border/50`)
+  - Panel-specific color overrides (e.g., `.light .bg-hermes-bg/50`, `.light .bg-hermes-sidebar/30`)
+  - Border direction overrides (e.g., `.light .border-l-hermes-gold`, `.light .border-l-hermes-teal`)
+- Preserved `.light .bg-hermes-sidebar` and `.light .bg-hermes-surface` selectors but only for box-shadow (depth effect), removed background-color declarations
+- Kept all non-hermes-utility `.light` overrides: scrollbar styles, hover effects, animation overrides, focus styles, command palette styles, dropdown/dialog/tooltip/progress/switch overrides, card depth/shadow styles, code block styling, button contrast, tab/section header colors, icon glow effects
+- Ran `bun run lint` — passed with no errors
+- Verified dev server compiles successfully with no errors
+
+Stage Summary:
+- Fixed the critical light theme bug by refactoring from static `@theme inline` color values to CSS custom properties that resolve dynamically per theme
+- Light theme now works automatically: when `.light` class is on the root, `var(--hermes-*)` variables resolve to light-appropriate values, and Tailwind utilities like `bg-hermes-bg` automatically use the correct color
+- Reduced CSS file from 830 lines to 776 lines by removing 54 lines of redundant `.light` overrides
+- All opacity variants (e.g., `bg-hermes-gold/10`, `border-hermes-border/50`) now work automatically in light mode through Tailwind v4's `color-mix()` approach with the resolved CSS custom property values
+
+### Task ID: 13-c (Chat Micro-Interactions Enhancement - 已完成)
+
+**增强Chat面板7类微交互动画，提升用户体验的精致度：**
+
+1. ✅ **Message Appear Animation**: 消息入场动画从简单的fade+translateY改为方向性滑入
+   - 用户消息: 从右侧滑入 (initial x: 30)，带弹簧效果
+   - AI消息: 从左侧滑入 (initial x: -30)，带弹簧效果
+   - 弹簧参数: stiffness 300, damping 24, mass 0.8 — 轻微弹跳感
+   - 工具活动卡片: scale-in from 0.95 + fade，弹簧过渡
+
+2. ✅ **Message Hover Actions Enhancement**: 消息hover交互增强
+   - 左侧3px边框高亮: AI消息金色、用户消息青色，带scaleY动画从0.5到1
+   - 消息背景色微变: hover时AI消息bg-hermes-gold/[0.03]，用户消息bg-hermes-teal/[0.03]
+   - AI消息border-l亮度增强: hover时从gold/30变为gold/60
+   - 操作按钮从右侧滑入 (initial x: 10)，弹簧动画 (stiffness 400, damping 25)
+
+3. ✅ **Typing Indicator Polish**: 打字指示器优化
+   - 圆点尺寸从w-2 h-2增大到w-2.5 h-2.5 (8px→10px)
+   - 添加金色发光效果: `shadow-[0_0_8px_rgba(255,215,0,0.4),0_0_16px_rgba(255,215,0,0.2)]`
+   - 跳动幅度从-6增大到-8px
+   - 保持0.15s交错延迟
+
+4. ✅ **Code Block Enhancement**: 代码块视觉增强
+   - 顶部2px渐变边框: `from-hermes-gold via-hermes-amber to-hermes-bronze` (金→琥珀→铜)
+   - 语言标签改为Badge组件: 金色边框(`border-hermes-gold/40`)、金色文字、金色背景
+   - 复制按钮checkmark动画: AnimatePresence mode="wait"，spring旋转动画(scale 0→1, rotate -90→0)
+
+5. ✅ **Send Button Animation**: 发送按钮动画
+   - 点击时弹簧缩放: scale [1→0.85→1.1→1]，stiffness 400, damping 15
+   - 发送图标旋转15度: `motion.div animate rotate: 15→0`
+   - 空输入时抖动: `animate-shake` CSS动画 (左右4px晃动0.4s)
+   - 去除disabled条件(改为空输入时抖动反馈)
+
+6. ✅ **Empty State Enhancement**: 空状态建议芯片增强
+   - 浮动动画: `animation: float 3s ease-in-out infinite`，每个芯片延迟0.3s
+   - 交错入场: `initial={{ opacity: 0, y: 10 }}`，delay=index*0.05s
+   - 悬停放大: `whileHover={{ scale: 1.04 }}`
+   - 使用motion.button替代普通button
+
+7. ✅ **Input Area Enhancement**: 输入区域增强
+   - 顶部渐变分割线: `via-hermes-gold/30`替代`via-hermes-border`
+   - 输入框底部padding增加(pb-7)为字符计数留空间
+   - 字符计数指示器: 输入长度>100时显示"42/4000"格式，右下角半透明
+   - 输入焦点状态跟踪: inputFocused state (onFocus/onBlur)
+
+**CSS新增动画:**
+- `@keyframes float`: 建议芯片上下浮动(translateY 0→-4→0, 3s)
+- `@keyframes shake`: 发送按钮空输入抖动(translateX ±4px, 0.4s)
+- `.animate-shake` class: 应用抖动动画
+- `@media (prefers-reduced-motion: reduce)`: 禁用float和shake动画
+
+**Bug修复:**
+- 修复`currentMessages`在`searchMatches` useMemo之前引用的运行时错误(ReferenceError)
+- 将`currentMessages`定义移到searchMatches useMemo之前
+
+**修改文件:**
+- `src/components/hermes/chat-panel.tsx` — 7类微交互增强 + bug修复
+- `src/app/globals.css` — float/shake动画 + reduced-motion支持
+
+---
+
+## Task ID: 13-b (Chat Message Search + Error Boundaries - 已完成)
+
+### Chat Message Search/Filter
+- ✅ **Search icon button**: Added Search icon button in Chat panel top bar (next to Share/Export button), with tooltip "Search Messages"
+- ✅ **Search bar**: AnimatePresence-powered search bar that slides in below the top bar with smooth animation
+- ✅ **Real-time filtering**: Search matches message content (text) in real-time as user types
+- ✅ **Text highlighting**: `HighlightedText` component splits text and wraps matching substrings in `<mark>` elements with gold/yellow background
+  - Current match: `bg-hermes-gold/50` (brighter gold highlight)
+  - Other matches: `bg-yellow-500/30` (subtle yellow highlight)
+- ✅ **Match count**: Displays "3 of 12" or "No matches" based on search results
+- ✅ **Previous/Next navigation**: ChevronUp/ChevronDown buttons to jump between matching messages
+- ✅ **Keyboard navigation**: Enter for next match, Shift+Enter for previous, Escape to close search
+- ✅ **Auto-scroll**: `useEffect` scrolls to the current match message using `data-message-id` attribute and `scrollIntoView({ block: 'center' })`
+- ✅ **Close button**: X button dismisses search and clears query
+- ✅ **Visual indicators**: Matched messages get subtle gold background, current match gets `ring-1 ring-hermes-gold/30` border and brighter background
+- ✅ **Search state**: `searchMatches` computed via `useMemo` for performance, resets matchIndex when query changes
+
+### React Error Boundaries
+- ✅ **PanelErrorBoundary component**: Class component extending `React.Component` with `getDerivedStateFromError` and `componentDidCatch`
+- ✅ **Beautiful error UI**: 
+  - AlertTriangle icon with spring animation
+  - "Something went wrong" heading
+  - Panel name displayed in gold text
+  - Error message in monospace font with dark background
+  - "Try Again" button (gold, resets error state)
+  - "Report Bug" button (outline, shows toast notification)
+  - Subtle hint text explaining only the affected panel is impacted
+- ✅ **Theme-aware styling**: Uses hermes color tokens (`text-hermes-cornsilk`, `bg-hermes-bg`, `border-hermes-border`, etc.)
+- ✅ **All 11 panels wrapped**: Each panel in `PANEL_COMPONENTS` is wrapped with `<PanelErrorBoundary name="...">` in page.tsx
+  - Chat, Sessions, Files, Skills, Cron, Memory, Agents, Messaging, Voice, Profiles, Settings
+- ✅ **Error isolation**: A crash in any single panel won't affect other panels or the overall app
+
+**修改文件:**
+- `src/components/hermes/chat-panel.tsx` — Added HighlightedText component, search state/logic/UI, message highlighting, data-message-id attribute
+- `src/components/hermes/panel-error-boundary.tsx` — New PanelErrorBoundary class component
+- `src/app/page.tsx` — Import PanelErrorBoundary, wrap all 11 panel components

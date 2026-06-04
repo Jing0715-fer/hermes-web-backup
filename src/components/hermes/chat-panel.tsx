@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useEffect, useState, useCallback } from 'react'
+import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react'
 import { useAppStore } from '@/lib/store'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
@@ -13,6 +13,7 @@ import {
   Mic,
   MicOff,
   ChevronDown,
+  ChevronUp,
   ChevronRight,
   Loader2,
   Copy,
@@ -56,6 +57,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
 
 const MODELS = [
@@ -208,9 +210,9 @@ function TypingIndicator() {
         {[0, 1, 2].map((i) => (
           <motion.span
             key={i}
-            className="w-2 h-2 rounded-full bg-hermes-gold"
+            className="w-2.5 h-2.5 rounded-full bg-hermes-gold shadow-[0_0_8px_rgba(255,215,0,0.4),0_0_16px_rgba(255,215,0,0.2)]"
             animate={{
-              y: [0, -6, 0],
+              y: [0, -8, 0],
             }}
             transition={{
               duration: 0.6,
@@ -230,8 +232,9 @@ function ToolActivityCard({ activity }: { activity: { id: string; name: string; 
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, scale: 0.95, y: 4 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
       className="ml-6 my-2 rounded-lg border border-hermes-border border-l-[3px] border-l-hermes-teal bg-gradient-to-r from-hermes-teal/5 to-transparent overflow-hidden"
     >
       <button
@@ -287,7 +290,7 @@ function CopyButton({ text }: { text: string }) {
   const handleCopy = () => {
     navigator.clipboard.writeText(text)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    setTimeout(() => setCopied(false), 1500)
   }
 
   return (
@@ -295,7 +298,31 @@ function CopyButton({ text }: { text: string }) {
       onClick={handleCopy}
       className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-hermes-surface"
     >
-      {copied ? <Check className="w-3.5 h-3.5 text-hermes-success" /> : <Copy className="w-3.5 h-3.5 text-muted-foreground" />}
+      <AnimatePresence mode="wait" initial={false}>
+        {copied ? (
+          <motion.span
+            key="check"
+            initial={{ scale: 0, rotate: -90 }}
+            animate={{ scale: 1, rotate: 0 }}
+            exit={{ scale: 0, rotate: 90 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+            className="flex items-center justify-center"
+          >
+            <Check className="w-3.5 h-3.5 text-hermes-success" />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="copy"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 0 }}
+            transition={{ duration: 0.1 }}
+            className="flex items-center justify-center"
+          >
+            <Copy className="w-3.5 h-3.5 text-muted-foreground" />
+          </motion.span>
+        )}
+      </AnimatePresence>
     </button>
   )
 }
@@ -319,9 +346,10 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 4 }}
+      initial={{ opacity: 0, x: 10 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 10 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       className="flex items-center gap-0.5 mt-1"
     >
       <button
@@ -388,8 +416,12 @@ function MessageContent({ content }: { content: string }) {
 
           return (
             <div className="group relative my-3 rounded-lg overflow-hidden border border-hermes-border">
+              {/* Gradient top border */}
+              <div className="h-[2px] bg-gradient-to-r from-hermes-gold via-hermes-amber to-hermes-bronze" />
               <div className="flex items-center justify-between px-4 py-2 bg-hermes-surface/80 border-b border-hermes-border">
-                <span className="text-xs text-muted-foreground font-mono">{match[1]}</span>
+                <Badge variant="outline" className="text-xs font-mono border-hermes-gold/40 text-hermes-gold bg-hermes-gold/5 h-5">
+                  {match[1]}
+                </Badge>
                 <CopyButton text={codeString} />
               </div>
               <SyntaxHighlighter
@@ -459,20 +491,64 @@ function MessageContent({ content }: { content: string }) {
   )
 }
 
-function ChatMessage({ message, showActions = false, webSearchResults = {} }: { message: { id: string; role: string; content: string; timestamp: number; toolActivities?: { id: string; name: string; status: string; input?: string; output?: string; timestamp: number }[]; isStreaming?: boolean }; showActions?: boolean; webSearchResults?: Record<string, { query: string; results: SearchResult[]; isSearching: boolean }> }) {
+function HighlightedText({ text, query, isActive }: { text: string; query: string; isActive: boolean }) {
+  if (!query) return <>{text}</>
+
+  const parts: React.ReactNode[] = []
+  const lowerText = text.toLowerCase()
+  const lowerQuery = query.toLowerCase()
+  let lastIndex = 0
+  let index = lowerText.indexOf(lowerQuery)
+  let key = 0
+
+  while (index !== -1) {
+    if (index > lastIndex) {
+      parts.push(text.slice(lastIndex, index))
+    }
+    parts.push(
+      <mark
+        key={key++}
+        className={`px-0.5 rounded-sm ${isActive ? 'bg-hermes-gold/50 text-hermes-cornsilk' : 'bg-yellow-500/30 text-hermes-cornsilk'}`}
+      >
+        {text.slice(index, index + query.length)}
+      </mark>
+    )
+    lastIndex = index + query.length
+    index = lowerText.indexOf(lowerQuery, lastIndex)
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex))
+  }
+
+  return <>{parts}</>
+}
+
+function ChatMessage({ message, showActions = false, webSearchResults = {}, searchQuery = '', isCurrentMatch = false, isMatch = false }: { message: { id: string; role: string; content: string; timestamp: number; toolActivities?: { id: string; name: string; status: string; input?: string; output?: string; timestamp: number }[]; isStreaming?: boolean }; showActions?: boolean; webSearchResults?: Record<string, { query: string; results: SearchResult[]; isSearching: boolean }>; searchQuery?: string; isCurrentMatch?: boolean; isMatch?: boolean }) {
   const isUser = message.role === 'user'
   const isAssistant = message.role === 'assistant'
   const [hovered, setHovered] = useState(false)
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-      className={`relative flex gap-3 px-4 py-3 group ${isUser ? 'justify-end' : ''}`}
+      data-message-id={message.id}
+      initial={isUser ? { opacity: 0, x: 30 } : isAssistant ? { opacity: 0, x: -30 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, x: 0, y: 0 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 24, mass: 0.8 }}
+      className={`relative flex gap-3 px-4 py-3 group transition-colors duration-200 ${isUser ? 'justify-end' : ''} ${isCurrentMatch ? 'bg-hermes-gold/10 ring-1 ring-hermes-gold/30 rounded-lg' : isMatch ? 'bg-hermes-gold/[0.03]' : hovered ? (isUser ? 'bg-hermes-teal/[0.03]' : 'bg-hermes-gold/[0.03]') : ''}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
+      {/* Hover left border highlight */}
+      {hovered && (
+        <motion.div
+          initial={{ opacity: 0, scaleY: 0.5 }}
+          animate={{ opacity: 1, scaleY: 1 }}
+          exit={{ opacity: 0, scaleY: 0.5 }}
+          transition={{ duration: 0.15 }}
+          className={`absolute left-0 top-2 bottom-2 w-[3px] rounded-full ${isUser ? 'bg-hermes-teal' : 'bg-hermes-gold'}`}
+        />
+      )}
       {isAssistant && (
         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-hermes-gold/20 to-hermes-bronze/20 border border-hermes-bronze/30 flex items-center justify-center flex-shrink-0 mt-0.5">
           <Bot className="w-4 h-4 text-hermes-gold" />
@@ -481,10 +557,12 @@ function ChatMessage({ message, showActions = false, webSearchResults = {} }: { 
       <div className={`max-w-[80%] ${isUser ? 'order-first' : ''}`}>
         {isUser ? (
           <div className="bg-gradient-to-br from-hermes-surface to-hermes-surface/80 rounded-2xl rounded-tr-sm px-4 py-3 border border-hermes-border/50 shadow-sm shadow-black/10">
-            <p className="text-hermes-cornsilk whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+            <p className="text-hermes-cornsilk whitespace-pre-wrap text-sm leading-relaxed">
+              {searchQuery ? <HighlightedText text={message.content} query={searchQuery} isActive={isCurrentMatch} /> : message.content}
+            </p>
           </div>
         ) : (
-          <div className={`border-l-2 border-l-hermes-gold/30 pl-3 ${message.isStreaming ? 'streaming-cursor' : ''}`}>
+          <div className={`border-l-2 border-l-hermes-gold/30 pl-3 ${hovered ? 'border-l-hermes-gold/60' : ''} transition-colors duration-200 ${message.isStreaming ? 'streaming-cursor' : ''}`}>
             <MessageContent content={message.content} />
           </div>
         )}
@@ -652,8 +730,74 @@ export function ChatPanel() {
   // Typing indicator state
   const [showTypingIndicator, setShowTypingIndicator] = useState(false)
 
+  // Search state
+  const [showSearch, setShowSearch] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [matchIndex, setMatchIndex] = useState(0)
+
   const currentMessages = activeSessionId ? (messages[activeSessionId] || []) : []
   const currentSession = sessions.find((s) => s.id === activeSessionId)
+
+  // Compute search matches
+  const searchMatches = useMemo(() => {
+    if (!searchQuery.trim()) return []
+    const query = searchQuery.toLowerCase()
+    const matches: { messageId: string; count: number }[] = []
+
+    for (const message of currentMessages) {
+      const content = message.content.toLowerCase()
+      let count = 0
+      let index = content.indexOf(query)
+      while (index !== -1) {
+        count++
+        index = content.indexOf(query, index + 1)
+      }
+      if (count > 0) {
+        matches.push({ messageId: message.id, count })
+      }
+    }
+
+    return matches
+  }, [searchQuery, currentMessages])
+
+  // Scroll to current match when navigating
+  useEffect(() => {
+    if (searchMatches.length === 0 || !searchQuery) return
+
+    const currentMatch = searchMatches[matchIndex]
+    if (!currentMatch) return
+
+    const messageEl = chatAreaRef.current?.querySelector(`[data-message-id="${currentMatch.messageId}"]`)
+    if (messageEl) {
+      messageEl.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [matchIndex, searchMatches, searchQuery])
+
+  // Reset match index when search query changes
+  useEffect(() => {
+    setMatchIndex(0)
+  }, [searchQuery])
+
+  const handleNextMatch = useCallback(() => {
+    if (searchMatches.length === 0) return
+    setMatchIndex((prev) => (prev + 1) % searchMatches.length)
+  }, [searchMatches])
+
+  const handlePrevMatch = useCallback(() => {
+    if (searchMatches.length === 0) return
+    setMatchIndex((prev) => (prev - 1 + searchMatches.length) % searchMatches.length)
+  }, [searchMatches])
+
+  const handleCloseSearch = useCallback(() => {
+    setShowSearch(false)
+    setSearchQuery('')
+    setMatchIndex(0)
+  }, [])
+
+  // Send button animation state
+  const [sendAnimating, setSendAnimating] = useState(false)
+  const [shakeSend, setShakeSend] = useState(false)
+  const [inputFocused, setInputFocused] = useState(false)
 
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -1160,56 +1304,126 @@ export function ChatPanel() {
                 </TooltipTrigger>
                 <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Attach File</TooltipContent>
               </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-gold">
-                        <Share className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48 bg-hermes-surface border-hermes-border">
-                      <DropdownMenuItem
-                        onClick={() => handleExportChat()}
-                        className="text-hermes-cornsilk focus:bg-hermes-gold/10 focus:text-hermes-gold gap-2"
-                      >
-                        <FileText className="w-4 h-4 text-hermes-teal" />
-                        <div>
-                          <div className="text-sm">Export as Markdown</div>
-                          <div className="text-[10px] text-muted-foreground">.md file</div>
-                        </div>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => handleExportJSON()}
-                        className="text-hermes-cornsilk focus:bg-hermes-gold/10 focus:text-hermes-gold gap-2"
-                      >
-                        <Download className="w-4 h-4 text-hermes-amber" />
-                        <div>
-                          <div className="text-sm">Export as JSON</div>
-                          <div className="text-[10px] text-muted-foreground">.json file</div>
-                        </div>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TooltipTrigger>
-                <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Export Chat</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={togglePreviewRail}
-                    className={`hover:text-hermes-gold ${showPreviewRail ? 'text-hermes-gold' : 'text-muted-foreground'}`}
-                  >
-                    {showPreviewRail ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Preview Rail</TooltipContent>
-              </Tooltip>
             </TooltipProvider>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-gold">
+                  <Share className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48 bg-hermes-surface border-hermes-border">
+                <DropdownMenuItem
+                  onClick={() => handleExportChat()}
+                  className="text-hermes-cornsilk focus:bg-hermes-gold/10 focus:text-hermes-gold gap-2"
+                >
+                  <FileText className="w-4 h-4 text-hermes-teal" />
+                  <div>
+                    <div className="text-sm">Export as Markdown</div>
+                    <div className="text-[10px] text-muted-foreground">.md file</div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => handleExportJSON()}
+                  className="text-hermes-cornsilk focus:bg-hermes-gold/10 focus:text-hermes-gold gap-2"
+                >
+                  <Download className="w-4 h-4 text-hermes-amber" />
+                  <div>
+                    <div className="text-sm">Export as JSON</div>
+                    <div className="text-[10px] text-muted-foreground">.json file</div>
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowSearch(!showSearch)}
+              title="Search Messages"
+              className="hover:text-hermes-gold transition-all duration-200 cursor-pointer text-muted-foreground"
+            >
+              <Search className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={togglePreviewRail}
+              title="Preview Rail"
+              className={`hover:text-hermes-gold transition-all duration-200 cursor-pointer ${showPreviewRail ? 'text-hermes-gold' : 'text-muted-foreground'}`}
+            >
+              {showPreviewRail ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+            </Button>
           </div>
         </div>
+
+        {/* Search bar */}
+        <AnimatePresence>
+          {showSearch && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2, ease: 'easeInOut' }}
+              className="overflow-hidden border-b border-hermes-border bg-hermes-sidebar/30"
+            >
+              <div className="flex items-center gap-2 px-4 py-2">
+                <Search className="w-4 h-4 text-hermes-gold flex-shrink-0" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      if (e.shiftKey) {
+                        handlePrevMatch()
+                      } else {
+                        handleNextMatch()
+                      }
+                    }
+                    if (e.key === 'Escape') {
+                      handleCloseSearch()
+                    }
+                  }}
+                  placeholder="Search in conversation..."
+                  className="h-7 text-sm bg-hermes-bg border-hermes-border focus:border-hermes-gold/50 focus:ring-hermes-gold/20"
+                  autoFocus
+                />
+                {searchQuery && (
+                  <>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap min-w-[80px] text-center">
+                      {searchMatches.length > 0 ? `${matchIndex + 1} of ${searchMatches.length}` : 'No matches'}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 text-muted-foreground hover:text-hermes-gold cursor-pointer transition-colors duration-200"
+                      onClick={handlePrevMatch}
+                      disabled={searchMatches.length === 0}
+                    >
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 text-muted-foreground hover:text-hermes-gold cursor-pointer transition-colors duration-200"
+                      onClick={handleNextMatch}
+                      disabled={searchMatches.length === 0}
+                    >
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </Button>
+                  </>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 w-6 p-0 text-muted-foreground hover:text-hermes-cornsilk cursor-pointer transition-colors duration-200"
+                  onClick={handleCloseSearch}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Messages area */}
         <div ref={chatAreaRef} className="flex-1 overflow-y-auto custom-scrollbar">
@@ -1232,17 +1446,22 @@ export function ChatPanel() {
                   <div key={category}>
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{category}</p>
                     <div className="flex flex-wrap gap-2 justify-center">
-                      {SUGGESTION_CHIPS.filter((s) => s.category === category).map((suggestion) => {
+                      {SUGGESTION_CHIPS.filter((s) => s.category === category).map((suggestion, index) => {
                         const Icon = suggestion.icon
                         return (
-                          <button
+                          <motion.button
                             key={suggestion.label}
                             onClick={() => setInput(suggestion.label)}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.05, duration: 0.3, ease: 'easeOut' }}
+                            whileHover={{ scale: 1.04 }}
                             className="interactive-card flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hermes-border text-xs text-muted-foreground hover:text-hermes-gold hover:border-hermes-bronze transition-all hover:bg-hermes-surface/30 cursor-pointer hover-lift hover:shadow-[0_0_8px_rgba(255,215,0,0.15)]"
+                            style={{ animation: 'float 3s ease-in-out infinite', animationDelay: `${index * 0.3}s` }}
                           >
                             <Icon className="w-3 h-3" />
                             {suggestion.label}
-                          </button>
+                          </motion.button>
                         )
                       })}
                     </div>
@@ -1253,7 +1472,7 @@ export function ChatPanel() {
           ) : (
             <div className="py-4">
               {currentMessages.map((message) => (
-                <ChatMessage key={message.id} message={message} showActions webSearchResults={webSearchResults} />
+                <ChatMessage key={message.id} message={message} showActions webSearchResults={webSearchResults} searchQuery={showSearch ? searchQuery : ''} isCurrentMatch={showSearch && searchQuery ? searchMatches[matchIndex]?.messageId === message.id : false} isMatch={showSearch && searchQuery ? searchMatches.some(m => m.messageId === message.id) : false} />
               ))}
               {/* Typing indicator */}
               {showTypingIndicator && <TypingIndicator />}
@@ -1263,10 +1482,10 @@ export function ChatPanel() {
         </div>
 
         {/* Gradient divider above input */}
-        <div className="h-[2px] bg-gradient-to-r from-transparent via-hermes-border to-transparent" />
+        <div className="h-[1px] bg-gradient-to-r from-transparent via-hermes-gold/30 to-transparent" />
 
         {/* Input area */}
-        <div className="px-4 py-3 bg-hermes-sidebar/50">
+        <div className="px-4 py-3 bg-hermes-sidebar/50 relative">
           {/* Attachment chips */}
           <AnimatePresence>
             {attachments.length > 0 && (
@@ -1293,10 +1512,18 @@ export function ChatPanel() {
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
               placeholder={isStreaming ? "Hermes is typing..." : "Message Hermes... (type @ to reference, /search to search the web)"}
               rows={1}
-              className="w-full resize-none rounded-xl bg-hermes-bg border border-hermes-border focus:border-hermes-bronze focus:ring-1 focus:ring-hermes-bronze/30 focus:shadow-[0_0_12px_rgba(255,215,0,0.12)] px-4 py-3 pr-12 text-sm text-hermes-cornsilk placeholder:text-muted-foreground outline-none transition-colors"
+              className="w-full resize-none rounded-xl bg-hermes-bg border border-hermes-border focus:border-hermes-bronze focus:ring-1 focus:ring-hermes-bronze/30 focus:shadow-[0_0_12px_rgba(255,215,0,0.12)] px-4 py-3 pr-12 pb-7 text-sm text-hermes-cornsilk placeholder:text-muted-foreground outline-none transition-colors"
             />
+            {/* Character count indicator */}
+            {input.length > 100 && (
+              <span className="absolute bottom-2 right-3 text-[10px] text-muted-foreground/60 select-none">
+                {input.length}/4000
+              </span>
+            )}
           </div>
           <div className="flex items-center justify-between mt-2">
             <div className="flex items-center gap-1">
@@ -1334,18 +1561,37 @@ export function ChatPanel() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] text-muted-foreground hidden sm:inline">{selectedModel.split('-').slice(0, 3).join('-')}</span>
-              <Button
-                onClick={handleSend}
-                disabled={!input.trim() || isStreaming}
-                size="sm"
-                className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8 w-8 p-0 rounded-lg disabled:opacity-30 disabled:bg-hermes-gold/40"
+              <motion.div
+                animate={sendAnimating ? { scale: [1, 0.85, 1.1, 1] } : {}}
+                transition={{ duration: 0.3, type: 'spring', stiffness: 400, damping: 15 }}
+                onAnimationComplete={() => setSendAnimating(false)}
               >
-                {isStreaming ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Send className="w-4 h-4" />
-                )}
-              </Button>
+                <Button
+                  onClick={() => {
+                    if (!input.trim() && !isStreaming) {
+                      setShakeSend(true)
+                      setTimeout(() => setShakeSend(false), 400)
+                      return
+                    }
+                    setSendAnimating(true)
+                    handleSend()
+                  }}
+                  disabled={isStreaming}
+                  size="sm"
+                  className={`bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8 w-8 p-0 rounded-lg disabled:opacity-30 disabled:bg-hermes-gold/40 ${shakeSend ? 'animate-shake' : ''}`}
+                >
+                  {isStreaming ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <motion.div
+                      animate={sendAnimating ? { rotate: 15 } : { rotate: 0 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <Send className="w-4 h-4" />
+                    </motion.div>
+                  )}
+                </Button>
+              </motion.div>
             </div>
           </div>
         </div>

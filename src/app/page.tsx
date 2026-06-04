@@ -19,6 +19,7 @@ import { CommandPalette } from '@/components/hermes/command-palette'
 import { FilePreviewPanel, getDemoFileContent } from '@/components/hermes/file-preview'
 import { ThemeToggle } from '@/components/hermes/theme-toggle'
 import { NotificationCenter } from '@/components/hermes/notification-center'
+import { PanelErrorBoundary } from '@/components/hermes/panel-error-boundary'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, MessageSquare, History, FolderOpen, Sparkles, Clock, Brain, Users, Send, Mic, UserCog, Settings, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -31,17 +32,17 @@ import {
 } from '@/components/ui/tooltip'
 
 const PANEL_COMPONENTS: Record<string, React.ComponentType> = {
-  chat: ChatPanel,
-  sessions: SessionsPanel,
-  files: FilesPanel,
-  skills: SkillsPanel,
-  cron: CronPanel,
-  memory: MemoryPanel,
-  agents: AgentsPanel,
-  messaging: MessagingPanel,
-  voice: VoicePanel,
-  profiles: ProfilesPanel,
-  settings: SettingsPanel,
+  chat: () => <PanelErrorBoundary name="Chat"><ChatPanel /></PanelErrorBoundary>,
+  sessions: () => <PanelErrorBoundary name="Sessions"><SessionsPanel /></PanelErrorBoundary>,
+  files: () => <PanelErrorBoundary name="Files"><FilesPanel /></PanelErrorBoundary>,
+  skills: () => <PanelErrorBoundary name="Skills"><SkillsPanel /></PanelErrorBoundary>,
+  cron: () => <PanelErrorBoundary name="Cron"><CronPanel /></PanelErrorBoundary>,
+  memory: () => <PanelErrorBoundary name="Memory"><MemoryPanel /></PanelErrorBoundary>,
+  agents: () => <PanelErrorBoundary name="Agents"><AgentsPanel /></PanelErrorBoundary>,
+  messaging: () => <PanelErrorBoundary name="Messaging"><MessagingPanel /></PanelErrorBoundary>,
+  voice: () => <PanelErrorBoundary name="Voice"><VoicePanel /></PanelErrorBoundary>,
+  profiles: () => <PanelErrorBoundary name="Profiles"><ProfilesPanel /></PanelErrorBoundary>,
+  settings: () => <PanelErrorBoundary name="Settings"><SettingsPanel /></PanelErrorBoundary>,
 }
 
 const PANEL_LABELS: Record<PanelType, string> = {

@@ -3,6 +3,154 @@
 
 @custom-variant dark (&:is(.dark *));
 
+:root {
+  /* Hermes theme colors - dark mode defaults */
+  --hermes-gold: #FFD700;
+  --hermes-bg: #0d1117;
+  --hermes-sidebar: #161b22;
+  --hermes-surface: #1c2128;
+  --hermes-border: #30363d;
+  --hermes-bronze: #CD7F32;
+  --hermes-amber: #FFBF00;
+  --hermes-cornsilk: #FFF8DC;
+  --hermes-teal: #4dd0e1;
+  --hermes-success: #4caf50;
+  --hermes-error: #ef5350;
+  --hermes-warning: #ffa726;
+
+  /* Shadcn/ui variables */
+  --radius: 0.625rem;
+  --background: #0d1117;
+  --foreground: #FFF8DC;
+  --card: #1c2128;
+  --card-foreground: #FFF8DC;
+  --popover: #1c2128;
+  --popover-foreground: #FFF8DC;
+  --primary: #FFD700;
+  --primary-foreground: #0d1117;
+  --secondary: #161b22;
+  --secondary-foreground: #FFF8DC;
+  --muted: #161b22;
+  --muted-foreground: #8b949e;
+  --accent: #1c2128;
+  --accent-foreground: #FFD700;
+  --destructive: #ef5350;
+  --border: #30363d;
+  --input: #30363d;
+  --ring: #CD7F32;
+  --chart-1: #FFD700;
+  --chart-2: #4dd0e1;
+  --chart-3: #4caf50;
+  --chart-4: #FFBF00;
+  --chart-5: #ffa726;
+  --sidebar: #161b22;
+  --sidebar-foreground: #FFF8DC;
+  --sidebar-primary: #FFD700;
+  --sidebar-primary-foreground: #0d1117;
+  --sidebar-accent: #1c2128;
+  --sidebar-accent-foreground: #FFD700;
+  --sidebar-border: #30363d;
+  --sidebar-ring: #CD7F32;
+}
+
+.dark {
+  /* Hermes theme colors - dark mode */
+  --hermes-gold: #FFD700;
+  --hermes-bg: #0d1117;
+  --hermes-sidebar: #161b22;
+  --hermes-surface: #1c2128;
+  --hermes-border: #30363d;
+  --hermes-bronze: #CD7F32;
+  --hermes-amber: #FFBF00;
+  --hermes-cornsilk: #FFF8DC;
+  --hermes-teal: #4dd0e1;
+  --hermes-success: #4caf50;
+  --hermes-error: #ef5350;
+  --hermes-warning: #ffa726;
+
+  /* Shadcn/ui variables */
+  --background: #0d1117;
+  --foreground: #FFF8DC;
+  --card: #1c2128;
+  --card-foreground: #FFF8DC;
+  --popover: #1c2128;
+  --popover-foreground: #FFF8DC;
+  --primary: #FFD700;
+  --primary-foreground: #0d1117;
+  --secondary: #161b22;
+  --secondary-foreground: #FFF8DC;
+  --muted: #161b22;
+  --muted-foreground: #8b949e;
+  --accent: #1c2128;
+  --accent-foreground: #FFD700;
+  --destructive: #ef5350;
+  --border: #30363d;
+  --input: #30363d;
+  --ring: #CD7F32;
+  --chart-1: #FFD700;
+  --chart-2: #4dd0e1;
+  --chart-3: #4caf50;
+  --chart-4: #FFBF00;
+  --chart-5: #ffa726;
+  --sidebar: #161b22;
+  --sidebar-foreground: #FFF8DC;
+  --sidebar-primary: #FFD700;
+  --sidebar-primary-foreground: #0d1117;
+  --sidebar-accent: #1c2128;
+  --sidebar-accent-foreground: #FFD700;
+  --sidebar-border: #30363d;
+  --sidebar-ring: #CD7F32;
+}
+
+.light {
+  /* Hermes theme colors - light mode */
+  --hermes-gold: #b8860b;
+  --hermes-bg: #f8f9fa;
+  --hermes-sidebar: #f0f1f3;
+  --hermes-surface: #ffffff;
+  --hermes-border: #d0d7de;
+  --hermes-bronze: #9a6700;
+  --hermes-amber: #9a6700;
+  --hermes-cornsilk: #1c2128;
+  --hermes-teal: #0969da;
+  --hermes-success: #1a7f37;
+  --hermes-error: #cf222e;
+  --hermes-warning: #9a6700;
+
+  /* Shadcn/ui variables */
+  --background: #f8f9fa;
+  --foreground: #1c2128;
+  --card: #ffffff;
+  --card-foreground: #1c2128;
+  --popover: #ffffff;
+  --popover-foreground: #1c2128;
+  --primary: #b8860b;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f1f3;
+  --secondary-foreground: #1c2128;
+  --muted: #f0f1f3;
+  --muted-foreground: #57606a;
+  --accent: #f0f1f3;
+  --accent-foreground: #b8860b;
+  --destructive: #cf222e;
+  --border: #d0d7de;
+  --input: #d0d7de;
+  --ring: #b8860b;
+  --chart-1: #b8860b;
+  --chart-2: #0969da;
+  --chart-3: #1a7f37;
+  --chart-4: #9a6700;
+  --chart-5: #cf222e;
+  --sidebar: #f0f1f3;
+  --sidebar-foreground: #1c2128;
+  --sidebar-primary: #b8860b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #b8860b;
+  --sidebar-border: #d0d7de;
+  --sidebar-ring: #b8860b;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -41,121 +189,18 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-hermes-gold: #FFD700;
-  --color-hermes-bronze: #CD7F32;
-  --color-hermes-amber: #FFBF00;
-  --color-hermes-cornsilk: #FFF8DC;
-  --color-hermes-teal: #4dd0e1;
-  --color-hermes-success: #4caf50;
-  --color-hermes-error: #ef5350;
-  --color-hermes-warning: #ffa726;
-  --color-hermes-bg: #0d1117;
-  --color-hermes-sidebar: #161b22;
-  --color-hermes-surface: #1c2128;
-  --color-hermes-border: #30363d;
-}
-
-:root {
-  --radius: 0.625rem;
-  --background: #0d1117;
-  --foreground: #FFF8DC;
-  --card: #1c2128;
-  --card-foreground: #FFF8DC;
-  --popover: #1c2128;
-  --popover-foreground: #FFF8DC;
-  --primary: #FFD700;
-  --primary-foreground: #0d1117;
-  --secondary: #161b22;
-  --secondary-foreground: #FFF8DC;
-  --muted: #161b22;
-  --muted-foreground: #8b949e;
-  --accent: #1c2128;
-  --accent-foreground: #FFD700;
-  --destructive: #ef5350;
-  --border: #30363d;
-  --input: #30363d;
-  --ring: #CD7F32;
-  --chart-1: #FFD700;
-  --chart-2: #4dd0e1;
-  --chart-3: #4caf50;
-  --chart-4: #FFBF00;
-  --chart-5: #ffa726;
-  --sidebar: #161b22;
-  --sidebar-foreground: #FFF8DC;
-  --sidebar-primary: #FFD700;
-  --sidebar-primary-foreground: #0d1117;
-  --sidebar-accent: #1c2128;
-  --sidebar-accent-foreground: #FFD700;
-  --sidebar-border: #30363d;
-  --sidebar-ring: #CD7F32;
-}
-
-.light {
-  --background: #f8f9fa;
-  --foreground: #1c2128;
-  --card: #ffffff;
-  --card-foreground: #1c2128;
-  --popover: #ffffff;
-  --popover-foreground: #1c2128;
-  --primary: #b8860b;
-  --primary-foreground: #ffffff;
-  --secondary: #f0f1f3;
-  --secondary-foreground: #1c2128;
-  --muted: #f0f1f3;
-  --muted-foreground: #57606a;
-  --accent: #f0f1f3;
-  --accent-foreground: #b8860b;
-  --destructive: #cf222e;
-  --border: #d0d7de;
-  --input: #d0d7de;
-  --ring: #b8860b;
-  --chart-1: #b8860b;
-  --chart-2: #0969da;
-  --chart-3: #1a7f37;
-  --chart-4: #9a6700;
-  --chart-5: #cf222e;
-  --sidebar: #f0f1f3;
-  --sidebar-foreground: #1c2128;
-  --sidebar-primary: #b8860b;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ffffff;
-  --sidebar-accent-foreground: #b8860b;
-  --sidebar-border: #d0d7de;
-  --sidebar-ring: #b8860b;
-}
-
-.dark {
-  --background: #0d1117;
-  --foreground: #FFF8DC;
-  --card: #1c2128;
-  --card-foreground: #FFF8DC;
-  --popover: #1c2128;
-  --popover-foreground: #FFF8DC;
-  --primary: #FFD700;
-  --primary-foreground: #0d1117;
-  --secondary: #161b22;
-  --secondary-foreground: #FFF8DC;
-  --muted: #161b22;
-  --muted-foreground: #8b949e;
-  --accent: #1c2128;
-  --accent-foreground: #FFD700;
-  --destructive: #ef5350;
-  --border: #30363d;
-  --input: #30363d;
-  --ring: #CD7F32;
-  --chart-1: #FFD700;
-  --chart-2: #4dd0e1;
-  --chart-3: #4caf50;
-  --chart-4: #FFBF00;
-  --chart-5: #ffa726;
-  --sidebar: #161b22;
-  --sidebar-foreground: #FFF8DC;
-  --sidebar-primary: #FFD700;
-  --sidebar-primary-foreground: #0d1117;
-  --sidebar-accent: #1c2128;
-  --sidebar-accent-foreground: #FFD700;
-  --sidebar-border: #30363d;
-  --sidebar-ring: #CD7F32;
+  --color-hermes-gold: var(--hermes-gold);
+  --color-hermes-bronze: var(--hermes-bronze);
+  --color-hermes-amber: var(--hermes-amber);
+  --color-hermes-cornsilk: var(--hermes-cornsilk);
+  --color-hermes-teal: var(--hermes-teal);
+  --color-hermes-success: var(--hermes-success);
+  --color-hermes-error: var(--hermes-error);
+  --color-hermes-warning: var(--hermes-warning);
+  --color-hermes-bg: var(--hermes-bg);
+  --color-hermes-sidebar: var(--hermes-sidebar);
+  --color-hermes-surface: var(--hermes-surface);
+  --color-hermes-border: var(--hermes-border);
 }
 
 @layer base {
@@ -384,40 +429,13 @@ textarea:focus, input:focus, [contenteditable]:focus {
   color: #9ca3af;
 }
 
-/* Light theme overrides for hermes-specific colors */
-.light .bg-hermes-bg { background-color: #f8f9fa; }
-.light .bg-hermes-sidebar { background-color: #f0f1f3; box-shadow: 1px 0 3px rgba(0, 0, 0, 0.04); }
-.light .bg-hermes-surface { background-color: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04); }
-.light .border-hermes-border { border-color: #d0d7de; }
-.light .text-hermes-cornsilk { color: #1c2128; }
-.light .text-hermes-gold { color: #b8860b; }
-.light .text-hermes-bronze { color: #9a6700; }
-.light .text-hermes-amber { color: #9a6700; }
-.light .text-hermes-teal { color: #0969da; }
-.light .text-hermes-success { color: #1a7f37; }
-.light .text-hermes-error { color: #cf222e; }
-.light .text-hermes-warning { color: #9a6700; }
-.light .text-hermes-bg { color: #f8f9fa; }
-.light .text-muted-foreground { color: #57606a; }
-.light .from-hermes-gold { --tw-gradient-from: #b8860b; }
-.light .to-hermes-bronze { --tw-gradient-to: #9a6700; }
-.light .border-hermes-bronze { border-color: #9a6700; }
-.light .border-hermes-gold { border-color: #b8860b; }
-.light .border-hermes-gold\/30 { border-color: rgba(184, 134, 11, 0.3); }
-.light .border-hermes-success\/30 { border-color: rgba(26, 127, 55, 0.3); }
-.light .border-hermes-error\/30 { border-color: rgba(207, 34, 46, 0.3); }
-.light .ring-hermes-gold { --tw-ring-color: #b8860b; }
-.light .ring-hermes-gold\/15 { --tw-ring-color: rgba(184, 134, 11, 0.15); }
-.light .ring-hermes-success\/10 { --tw-ring-color: rgba(26, 127, 55, 0.1); }
-.light .ring-hermes-error\/15 { --tw-ring-color: rgba(207, 34, 46, 0.15); }
-.light .bg-hermes-gold { background-color: #b8860b; }
-.light .bg-hermes-gold\/10 { background-color: rgba(184, 134, 11, 0.1); }
-.light .bg-hermes-gold\/5 { background-color: rgba(184, 134, 11, 0.05); }
-.light .bg-hermes-success\/10 { background-color: rgba(26, 127, 55, 0.1); }
-.light .bg-hermes-success\/5 { background-color: rgba(26, 127, 55, 0.05); }
-.light .bg-hermes-error\/10 { background-color: rgba(207, 34, 46, 0.1); }
-.light .bg-hermes-teal\/5 { background-color: rgba(9, 105, 218, 0.05); }
-.light .bg-hermes-warning\/10 { background-color: rgba(154, 103, 0, 0.1); }
+/* Light theme depth effects for sidebar and surface (box-shadow only; colors handled by CSS custom properties) */
+.light .bg-hermes-sidebar {
+  box-shadow: 1px 0 3px rgba(0, 0, 0, 0.04);
+}
+.light .bg-hermes-surface {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
 
 /* Light theme hover effects */
 .light .hover-lift:hover {
@@ -652,37 +670,6 @@ textarea:focus, input:focus, [contenteditable]:focus {
   color: #b8860b;
 }
 
-/* Light theme separator/divider */
-.light .border-hermes-border {
-  border-color: #d0d7de;
-}
-
-/* Light theme selected/active state */
-.light .bg-hermes-gold\/10 {
-  background-color: rgba(184, 134, 11, 0.08);
-}
-
-.light .bg-hermes-teal\/5 {
-  background-color: rgba(9, 105, 218, 0.05);
-}
-
-.light .bg-hermes-success\/5 {
-  background-color: rgba(26, 127, 55, 0.05);
-}
-
-.light .bg-hermes-error\/10 {
-  background-color: rgba(207, 34, 46, 0.06);
-}
-
-/* Light theme gradient overrides */
-.light .from-hermes-gold\/20 {
-  --tw-gradient-from: rgba(184, 134, 11, 0.15);
-}
-
-.light .to-hermes-bronze\/20 {
-  --tw-gradient-to: rgba(154, 103, 0, 0.15);
-}
-
 /* Light theme code block */
 .light pre, .light code {
   background-color: #f6f8fa !important;
@@ -733,7 +720,7 @@ textarea:focus, input:focus, [contenteditable]:focus {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
 }
 
-/* Light theme scrollbar override (already exists above, verify consistency) */
+/* Light theme scrollbar override */
 .light ::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.15);
 }
@@ -741,22 +728,6 @@ textarea:focus, input:focus, [contenteditable]:focus {
 .light ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.25);
 }
-
-/* ===== Light Theme Panel Color Overrides ===== */
-
-.light .bg-hermes-bg\/50 { background-color: rgba(248, 249, 250, 0.5); }
-.light .bg-hermes-bg\/80 { background-color: rgba(248, 249, 250, 0.8); }
-.light .bg-hermes-sidebar\/30 { background-color: rgba(240, 241, 243, 0.3); }
-.light .bg-hermes-sidebar\/50 { background-color: rgba(240, 241, 243, 0.5); }
-.light .bg-hermes-surface\/50 { background-color: rgba(255, 255, 255, 0.5); }
-.light .bg-hermes-surface\/80 { background-color: rgba(255, 255, 255, 0.8); }
-.light .border-hermes-border\/50 { border-color: rgba(208, 215, 222, 0.5); }
-.light .border-hermes-teal\/30 { border-color: rgba(9, 105, 218, 0.3); }
-.light .border-hermes-bronze\/30 { border-color: rgba(154, 103, 0, 0.3); }
-.light .border-hermes-bronze\/40 { border-color: rgba(154, 103, 0, 0.4); }
-.light .text-hermes-cornsilk\/70 { color: rgba(28, 33, 40, 0.7); }
-.light .text-hermes-cornsilk\/80 { color: rgba(28, 33, 40, 0.8); }
-.light .shadow-hermes-gold\/20 { --tw-shadow-color: rgba(184, 134, 11, 0.15); }
 
 /* ===== Light Theme Additional Polish ===== */
 
@@ -783,31 +754,6 @@ textarea:focus, input:focus, [contenteditable]:focus {
   color: #1c2128;
 }
 
-/* Light theme: Gradient divider visibility */
-.light .bg-gradient-to-r.from-transparent.via-hermes-border {
-  --tw-gradient-via: #d0d7de;
-}
-
-/* Light theme: Teal left border for tool cards */
-.light .border-l-hermes-teal {
-  border-left-color: #0969da;
-}
-
-/* Light theme: Gold left border for AI messages */
-.light .border-l-hermes-gold\/30 {
-  border-left-color: rgba(184, 134, 11, 0.3);
-}
-
-/* Light theme: Gold left border for selected files */
-.light .border-l-hermes-gold {
-  border-left-color: #b8860b;
-}
-
-/* Light theme: Hover gold left border */
-.light .hover\:border-l-hermes-gold\/30:hover {
-  border-left-color: rgba(184, 134, 11, 0.3);
-}
-
 /* Light theme: Folder icon glow */
 .light .drop-shadow-\[0_0_4px_rgba\(255\2c 215\2c 0\2c 0\.3\)\] {
   filter: drop-shadow(0 0 4px rgba(184, 134, 11, 0.3));
@@ -826,4 +772,31 @@ textarea:focus, input:focus, [contenteditable]:focus {
 /* Light theme: Suggestion chip hover glow */
 .light .hover\:shadow-\[0_0_8px_rgba\(255\2c 215\2c 0\2c 0\.15\)\]:hover {
   box-shadow: 0 0 8px rgba(184, 134, 11, 0.12);
+}
+
+/* Float animation for suggestion chips */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Shake animation for empty send button */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.animate-shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+/* Reduced motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake,
+  .animate-float {
+    animation: none !important;
+    transition: opacity 0.2s ease !important;
+  }
 }
