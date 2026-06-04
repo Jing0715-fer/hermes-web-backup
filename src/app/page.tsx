@@ -58,10 +58,26 @@ const PANEL_LABELS: Record<PanelType, string> = {
   settings: 'Settings',
 }
 
+// Build a PANEL_LABELS record that respects the sidebar order
+function getOrderedPanelLabels(order: PanelType[]): Record<PanelType, string> {
+  const result: Record<PanelType, string> = {} as Record<PanelType, string>
+  for (const panelType of order) {
+    result[panelType] = PANEL_LABELS[panelType]
+  }
+  // Ensure any missing panels still have labels
+  for (const key of Object.keys(PANEL_LABELS) as PanelType[]) {
+    if (!result[key]) {
+      result[key] = PANEL_LABELS[key]
+    }
+  }
+  return result
+}
+
 export default function Home() {
-  const { activePanel, setMobileSidebarOpen, showPreviewRail } = useAppStore()
+  const { activePanel, setMobileSidebarOpen, showPreviewRail, sidebarOrder } = useAppStore()
   const ActivePanel = PANEL_COMPONENTS[activePanel] || ChatPanel
-  const panelLabel = PANEL_LABELS[activePanel] || 'Chat'
+  const orderedLabels = getOrderedPanelLabels(sidebarOrder)
+  const panelLabel = orderedLabels[activePanel] || 'Chat'
 
   // File preview state
   const [previewFile, setPreviewFile] = useState<{ name: string; path: string; content: string; language: string } | null>(null)

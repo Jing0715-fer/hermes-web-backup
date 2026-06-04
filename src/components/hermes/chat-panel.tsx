@@ -232,7 +232,7 @@ function ToolActivityCard({ activity }: { activity: { id: string; name: string; 
     <motion.div
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ml-6 my-2 rounded-lg border border-hermes-border bg-hermes-bg/50 overflow-hidden"
+      className="ml-6 my-2 rounded-lg border border-hermes-border border-l-[3px] border-l-hermes-teal bg-gradient-to-r from-hermes-teal/5 to-transparent overflow-hidden"
     >
       <button
         onClick={() => setExpanded(!expanded)}
@@ -326,7 +326,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
     >
       <button
         onClick={handleCopy}
-        className="p-1.5 rounded-md hover:bg-hermes-surface transition-colors"
+        className="p-1.5 rounded-md hover:bg-hermes-surface/80 active:scale-95 transition-colors"
         title="Copy"
       >
         {copied ? (
@@ -337,7 +337,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
       </button>
       <button
         onClick={handleRegenerate}
-        className="p-1.5 rounded-md hover:bg-hermes-surface transition-colors"
+        className="p-1.5 rounded-md hover:bg-hermes-surface/80 active:scale-95 transition-colors"
         title="Regenerate"
       >
         <RefreshCw className="w-3.5 h-3.5 text-muted-foreground hover:text-hermes-cornsilk" />
@@ -347,7 +347,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
           setThumbsUp(!thumbsUp)
           setThumbsDown(false)
         }}
-        className={`p-1.5 rounded-md hover:bg-hermes-surface transition-colors ${thumbsUp ? 'bg-hermes-surface' : ''}`}
+        className={`p-1.5 rounded-md hover:bg-hermes-surface/80 active:scale-95 transition-colors ${thumbsUp ? 'bg-hermes-surface' : ''}`}
         title="Good response"
       >
         <ThumbsUp className={`w-3.5 h-3.5 ${thumbsUp ? 'text-hermes-gold' : 'text-muted-foreground hover:text-hermes-cornsilk'}`} />
@@ -357,7 +357,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
           setThumbsDown(!thumbsDown)
           setThumbsUp(false)
         }}
-        className={`p-1.5 rounded-md hover:bg-hermes-surface transition-colors ${thumbsDown ? 'bg-hermes-surface' : ''}`}
+        className={`p-1.5 rounded-md hover:bg-hermes-surface/80 active:scale-95 transition-colors ${thumbsDown ? 'bg-hermes-surface' : ''}`}
         title="Bad response"
       >
         <ThumbsDown className={`w-3.5 h-3.5 ${thumbsDown ? 'text-hermes-error' : 'text-muted-foreground hover:text-hermes-cornsilk'}`} />
@@ -469,7 +469,7 @@ function ChatMessage({ message, showActions = false, webSearchResults = {} }: { 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
-      className={`flex gap-3 px-4 py-3 group ${isUser ? 'justify-end' : ''} border-b border-hermes-border/20`}
+      className={`relative flex gap-3 px-4 py-3 group ${isUser ? 'justify-end' : ''}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -480,11 +480,11 @@ function ChatMessage({ message, showActions = false, webSearchResults = {} }: { 
       )}
       <div className={`max-w-[80%] ${isUser ? 'order-first' : ''}`}>
         {isUser ? (
-          <div className="bg-hermes-surface rounded-2xl rounded-tr-sm px-4 py-3 border border-hermes-border/50">
+          <div className="bg-gradient-to-br from-hermes-surface to-hermes-surface/80 rounded-2xl rounded-tr-sm px-4 py-3 border border-hermes-border/50 shadow-sm shadow-black/10">
             <p className="text-hermes-cornsilk whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
           </div>
         ) : (
-          <div className={`${message.isStreaming ? 'streaming-cursor' : ''}`}>
+          <div className={`border-l-2 border-l-hermes-gold/30 pl-3 ${message.isStreaming ? 'streaming-cursor' : ''}`}>
             <MessageContent content={message.content} />
           </div>
         )}
@@ -509,7 +509,7 @@ function ChatMessage({ message, showActions = false, webSearchResults = {} }: { 
             <MessageActions content={message.content} messageId={message.id} />
           )}
         </AnimatePresence>
-        <span className="text-[10px] text-muted-foreground mt-1 block">
+        <span className="text-[11px] text-muted-foreground/70 mt-1 block">
           {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
         </span>
       </div>
@@ -518,6 +518,8 @@ function ChatMessage({ message, showActions = false, webSearchResults = {} }: { 
           <User className="w-4 h-4 text-hermes-cornsilk" />
         </div>
       )}
+      {/* Gradient message separator */}
+      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-hermes-border/30 to-transparent" />
     </motion.div>
   )
 }
@@ -1236,7 +1238,7 @@ export function ChatPanel() {
                           <button
                             key={suggestion.label}
                             onClick={() => setInput(suggestion.label)}
-                            className="interactive-card flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hermes-border text-xs text-muted-foreground hover:text-hermes-gold hover:border-hermes-bronze transition-all hover:bg-hermes-surface/30 cursor-pointer hover-lift"
+                            className="interactive-card flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hermes-border text-xs text-muted-foreground hover:text-hermes-gold hover:border-hermes-bronze transition-all hover:bg-hermes-surface/30 cursor-pointer hover-lift hover:shadow-[0_0_8px_rgba(255,215,0,0.15)]"
                           >
                             <Icon className="w-3 h-3" />
                             {suggestion.label}
@@ -1260,11 +1262,11 @@ export function ChatPanel() {
           )}
         </div>
 
-        {/* Bronze divider */}
-        <div className="h-px bg-hermes-bronze/40" />
+        {/* Gradient divider above input */}
+        <div className="h-[2px] bg-gradient-to-r from-transparent via-hermes-border to-transparent" />
 
         {/* Input area */}
-        <div className="px-4 py-3 bg-hermes-sidebar/30">
+        <div className="px-4 py-3 bg-hermes-sidebar/50">
           {/* Attachment chips */}
           <AnimatePresence>
             {attachments.length > 0 && (
@@ -1293,7 +1295,7 @@ export function ChatPanel() {
               onKeyDown={handleKeyDown}
               placeholder={isStreaming ? "Hermes is typing..." : "Message Hermes... (type @ to reference, /search to search the web)"}
               rows={1}
-              className="w-full resize-none rounded-xl bg-hermes-bg border border-hermes-border focus:border-hermes-bronze focus:ring-1 focus:ring-hermes-bronze/30 px-4 py-3 pr-12 text-sm text-hermes-cornsilk placeholder:text-muted-foreground outline-none transition-colors"
+              className="w-full resize-none rounded-xl bg-hermes-bg border border-hermes-border focus:border-hermes-bronze focus:ring-1 focus:ring-hermes-bronze/30 focus:shadow-[0_0_12px_rgba(255,215,0,0.12)] px-4 py-3 pr-12 text-sm text-hermes-cornsilk placeholder:text-muted-foreground outline-none transition-colors"
             />
           </div>
           <div className="flex items-center justify-between mt-2">

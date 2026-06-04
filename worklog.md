@@ -822,11 +822,110 @@ Replicating the Hermes Desktop app (by Nous Research) as a web application with 
 6. **Voice-to-Chat集成**: 语音面板录制的文本自动发送到Chat面板
 7. **AI Agent执行**: Agent面板真正调用LLM执行任务
 
-**修改文件:**
-- `src/app/api/tts/route.ts` — 新建
-- `src/app/api/asr/route.ts` — 新建
-- `src/components/hermes/voice-panel.tsx` — 新建
-- `src/lib/store.ts` — PanelType更新
-- `src/components/hermes/sidebar.tsx` — 导航项更新
+---
+
+## Task ID: 12 (PWA + Drag-Drop Sidebar + Visual Polish - 已完成)
+
+### Task ID: 12-a (PWA Support - 已完成)
+
+**新增PWA支持，应用可安装和离线工作：**
+
+1. ✅ **Web App Manifest** (`public/manifest.json`): name/short_name/description, standalone display, dark background (#0d1117), gold theme (#FFD700), SVG icon, 3个快捷方式 (New Chat/Voice Mode/Settings)
+2. ✅ **Service Worker** (`public/sw.js`): hermes-v1 cache, network-first for navigation, cache-first for static assets, offline fallback, old cache cleanup
+3. ✅ **PWA Register** (`src/components/hermes/pwa-register.tsx`): PWAContext + usePWA() hook, SW registration, beforeinstallprompt handling, toast install notification
+4. ✅ **Layout meta tags**: manifest link, theme-color, apple-mobile-web-app meta tags
+5. ✅ **Settings Panel**: "Install App" section in Advanced settings (conditional on !isInstalled && isInstallable), "App Installed" card when installed
+6. ✅ **Command Palette**: "Install App" command in Actions category
+
+**修改文件:** layout.tsx, settings-panel.tsx, command-palette.tsx, pwa-register.tsx (新建), manifest.json (新建), sw.js (新建)
+
+### Task ID: 12-b (Drag-Drop Sidebar Reordering - 已完成)
+
+**新增侧边栏拖拽排序功能：**
+
+1. ✅ **Zustand Store**: 添加sidebarOrder状态 + setSidebarOrder action, persist middleware持久化到localStorage
+2. ✅ **Drag-Drop Sidebar**: 完全重写sidebar.tsx, DraggableNavItem子组件, HTML5原生拖拽API
+3. ✅ **视觉反馈**: 拖拽项opacity-50 + scale-95 + dashed gold border, 放置目标2px gold top border indicator
+4. ✅ **拖拽手柄**: GripVertical(⋮⋮)图标hover时出现(展开模式)
+5. ✅ **Reset Order按钮**: 底部"Reset"按钮(与默认顺序不同时显示), RotateCcw图标
+6. ✅ **Page路由更新**: sidebarOrder决定面板标签和渲染顺序
+
+**修改文件:** store.ts, sidebar.tsx, page.tsx
+
+### Task ID: 12-c (Visual Style Polish - 已完成)
+
+**基于VLM QA发现的问题进行视觉优化（Chat 7→8/10）：**
+
+1. ✅ **消息分隔线**: 从border-b改为2px渐变divider (transparent → border color → transparent)
+2. ✅ **Chat输入区增强**: 渐变顶部分隔线, bg-hermes-sidebar/50背景, gold focus glow
+3. ✅ **工具活动卡片**: 3px border-l-hermes-teal左边界 + from-hermes-teal/5渐变背景
+4. ✅ **AI消息气泡**: 2px border-l-hermes-gold/30左边界锚定
+5. ✅ **用户消息气泡**: bg-gradient-to-br渐变 + shadow-sm阴影
+6. ✅ **时间戳**: text-[10px]→text-[11px], text-muted-foreground/70
+7. ✅ **操作按钮**: hover:bg-hermes-surface/80 + active:scale-95
+8. ✅ **空状态芯片**: hover:shadow-[0_0_8px_rgba(255,215,0,0.15)] glow
+9. ✅ **Files面板**: 文件夹图标w-5 h-5 + glow, hover金色左边框, 选中高亮, py-2间距
+10. ✅ **Light主题**: 14条新CSS规则 (button/toggle/tab/header/gradient/border-left/drop-shadow/glow等)
+
+**修改文件:** chat-panel.tsx, files-panel.tsx, globals.css
+
+---
+
+## 项目当前状态描述/判断（最新更新）
+
+**状态: 功能极其丰富，11个面板 + PWA + 拖拽排序，视觉质量优秀**
+
+- 11个侧边栏面板全部功能正常，支持拖拽排序
+- PWA支持: 可安装、离线工作、Install App入口
+- Chat面板VLM评分: 8/10 (从7/10提升)
+- Light主题VLM评分: 7-8/10
+- 全局命令面板 (Cmd+K) — 搜索、导航、操作一键触达
+- 键盘快捷键系统
+- 主题切换 (Light/Dark/System)
+- 通知中心 + 语音模式 (TTS/ASR)
+
+## 未解决问题或风险，建议下一阶段优先事项
+
+1. **国际化i18n**: 支持中英文切换
+2. **数据持久化**: Mock数据迁移到Prisma数据库
+3. **React Error Boundaries**: 防止单面板崩溃影响全局
+4. **React.lazy懒加载**: 减少初始包大小
+5. **Voice-to-Chat集成**: 语音面板录制的文本自动发送到Chat面板
+6. **AI Agent执行**: Agent面板真正调用LLM执行任务
+7. **更多微交互动画**: 页面切换、元素出现、数据加载动画增强
+8. **全局搜索增强**: 搜索所有面板内容（跨面板搜索）
+9. **通知推送**: 实时推送通知（WebSocket集成）
+10. **移动端优化**: 更好的触摸交互、底部导航栏
 - `src/app/page.tsx` — 面板路由集成
 - `src/components/hermes/chat-panel.tsx` — 修复JSX语法错误
+
+### Task ID: 12-c (Visual Style Polisher - 已完成)
+
+**修复VLM QA识别的Chat面板(7/10)、Files面板(7/10)、Light主题(7/10)视觉问题：**
+
+#### Chat面板视觉修复
+1. ✅ 渐变消息分隔线: 2px gradient from-transparent via-hermes-border/30 to-transparent
+2. ✅ 输入区增强: 渐变分隔线 + bg-hermes-sidebar/50 + 输入框focus金色glow
+3. ✅ 工具活动卡片增强: 3px左边框border-l-hermes-teal + 渐变背景from-hermes-teal/5
+4. ✅ 用户/AI消息气泡: AI消息border-l-hermes-gold/30; 用户消息渐变背景+阴影
+5. ✅ 时间戳: text-[11px] text-muted-foreground/70
+6. ✅ 消息操作按钮: hover:bg-hermes-surface/80 + active:scale-95
+7. ✅ 空状态建议芯片: hover:shadow-[0_0_8px_rgba(255,215,0,0.15)]
+
+#### Files面板视觉修复
+1. ✅ 文件夹图标: w-5 h-5 + drop-shadow发光
+2. ✅ 行hover: hover:border-l-2 hover:border-l-hermes-gold/30
+3. ✅ 选中文件: bg-hermes-gold/10 + border-l-2 border-l-hermes-gold
+4. ✅ 更好间距: py-2
+
+#### Light主题改进
+1. ✅ 按钮文字对比度: .light button color #1c2128
+2. ✅ Toggle开关: .light [data-state=checked] bg #b8860b
+3. ✅ Tab头: .light [role=tab][data-state=active] 2px底部边框
+4. ✅ Section标题: .light h2, h3 color #1c2128
+5. ✅ 14条额外Light主题CSS覆盖规则
+
+**修改文件:**
+- src/components/hermes/chat-panel.tsx — 8处视觉修复
+- src/components/hermes/files-panel.tsx — 4处视觉修复
+- src/app/globals.css — 14条Light主题新规则

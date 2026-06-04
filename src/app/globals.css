@@ -757,3 +757,73 @@ textarea:focus, input:focus, [contenteditable]:focus {
 .light .text-hermes-cornsilk\/70 { color: rgba(28, 33, 40, 0.7); }
 .light .text-hermes-cornsilk\/80 { color: rgba(28, 33, 40, 0.8); }
 .light .shadow-hermes-gold\/20 { --tw-shadow-color: rgba(184, 134, 11, 0.15); }
+
+/* ===== Light Theme Additional Polish ===== */
+
+/* Light theme: Ensure button text has proper contrast */
+.light button {
+  color: #1c2128;
+}
+
+/* Light theme: Toggle switch checked state - visible dark gold */
+.light [data-state="checked"] {
+  background-color: #b8860b;
+  color: #ffffff;
+}
+
+/* Light theme: Active tab with visible bottom border highlight */
+.light [role="tab"][data-state="active"] {
+  border-bottom: 2px solid #b8860b;
+  color: #1c2128;
+  font-weight: 600;
+}
+
+/* Light theme: Section headers with proper dark text */
+.light h2, .light h3 {
+  color: #1c2128;
+}
+
+/* Light theme: Gradient divider visibility */
+.light .bg-gradient-to-r.from-transparent.via-hermes-border {
+  --tw-gradient-via: #d0d7de;
+}
+
+/* Light theme: Teal left border for tool cards */
+.light .border-l-hermes-teal {
+  border-left-color: #0969da;
+}
+
+/* Light theme: Gold left border for AI messages */
+.light .border-l-hermes-gold\/30 {
+  border-left-color: rgba(184, 134, 11, 0.3);
+}
+
+/* Light theme: Gold left border for selected files */
+.light .border-l-hermes-gold {
+  border-left-color: #b8860b;
+}
+
+/* Light theme: Hover gold left border */
+.light .hover\:border-l-hermes-gold\/30:hover {
+  border-left-color: rgba(184, 134, 11, 0.3);
+}
+
+/* Light theme: Folder icon glow */
+.light .drop-shadow-\[0_0_4px_rgba\(255\2c 215\2c 0\2c 0\.3\)\] {
+  filter: drop-shadow(0 0 4px rgba(184, 134, 11, 0.3));
+}
+
+/* Light theme: Shadow-sm black/10 adjustment */
+.light .shadow-black\/10 {
+  --tw-shadow-color: rgba(0, 0, 0, 0.06);
+}
+
+/* Light theme: Input glow effect with dark gold */
+.light textarea:focus, .light input:focus {
+  box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.2), 0 0 12px rgba(184, 134, 11, 0.08) !important;
+}
+
+/* Light theme: Suggestion chip hover glow */
+.light .hover\:shadow-\[0_0_8px_rgba\(255\2c 215\2c 0\2c 0\.15\)\]:hover {
+  box-shadow: 0 0 8px rgba(184, 134, 11, 0.12);
+}

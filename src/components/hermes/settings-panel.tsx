@@ -35,6 +35,7 @@ import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { useAppStore } from '@/lib/store'
+import { usePWA } from '@/components/hermes/pwa-register'
 import { toast } from 'sonner'
 
 const MODELS = [
@@ -51,6 +52,7 @@ const MODELS = [
 export function SettingsPanel() {
   const { settings, updateSettings, selectedModel, setSelectedModel } = useAppStore()
   const { theme, setTheme } = useTheme()
+  const { isInstallable, isInstalled, installApp } = usePWA()
   const [activeTab, setActiveTab] = useState('providers')
   const [apiKeys, setApiKeys] = useState<Record<string, string>>({
     openai: '',
@@ -523,6 +525,44 @@ export function SettingsPanel() {
                   </div>
                   <Switch className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
+                <Separator className="bg-hermes-border" />
+                {/* Install App */}
+                {!isInstalled && isInstallable && (
+                  <div className="p-3 rounded-lg bg-hermes-gold/5 border border-hermes-gold/20">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-hermes-gold/10 border border-hermes-gold/30">
+                          <Download className="w-4 h-4 text-hermes-gold" />
+                        </div>
+                        <div>
+                          <div className="text-sm text-hermes-cornsilk">Install App</div>
+                          <div className="text-[10px] text-muted-foreground">Install Hermes as a desktop app for offline support</div>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        className="bg-hermes-gold text-hermes-bg hover:bg-hermes-gold/90 text-xs h-7 gap-1 cursor-pointer transition-all duration-200"
+                        onClick={installApp}
+                      >
+                        <Download className="w-3 h-3" />
+                        Install
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                {isInstalled && (
+                  <div className="p-3 rounded-lg bg-hermes-success/5 border border-hermes-success/20">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-hermes-success/10 border border-hermes-success/30">
+                        <Check className="w-4 h-4 text-hermes-success" />
+                      </div>
+                      <div>
+                        <div className="text-sm text-hermes-cornsilk">App Installed</div>
+                        <div className="text-[10px] text-muted-foreground">Hermes is installed as a desktop app</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <Separator className="bg-hermes-border" />
                 <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border">
                   <div className="flex items-center justify-between">

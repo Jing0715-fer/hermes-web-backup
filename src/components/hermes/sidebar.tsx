@@ -17,10 +17,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Zap,
-  X,
   Search,
+  GripVertical,
+  RotateCcw,
 } from 'lucide-react'
-import { useAppStore, type PanelType } from '@/lib/store'
+import { useAppStore, type PanelType, DEFAULT_SIDEBAR_ORDER } from '@/lib/store'
 import {
   Tooltip,
   TooltipContent,
@@ -37,6 +38,7 @@ import {
 } from '@/components/ui/sheet'
 import { ThemeToggle } from '@/components/hermes/theme-toggle'
 import { NotificationCenter } from '@/components/hermes/notification-center'
+import { useState, useCallback, useRef } from 'react'
 
 interface NavItem {
   id: PanelType
@@ -44,23 +46,168 @@ interface NavItem {
   label: string
 }
 
-const navItems: NavItem[] = [
-  { id: 'chat', icon: MessageSquare, label: 'Chat' },
-  { id: 'sessions', icon: History, label: 'Sessions' },
-  { id: 'files', icon: FolderOpen, label: 'File Browser' },
-  { id: 'skills', icon: Sparkles, label: 'Skills' },
-  { id: 'cron', icon: Clock, label: 'Cron' },
-  { id: 'memory', icon: Brain, label: 'Memory' },
-  { id: 'agents', icon: Users, label: 'Agents' },
-  { id: 'messaging', icon: Send, label: 'Messaging' },
-  { id: 'voice', icon: Mic, label: 'Voice' },
-  { id: 'profiles', icon: UserCog, label: 'Profiles' },
-  { id: 'settings', icon: Settings, label: 'Settings' },
-]
+const NAV_ITEM_MAP: Record<PanelType, NavItem> = {
+  chat: { id: 'chat', icon: MessageSquare, label: 'Chat' },
+  sessions: { id: 'sessions', icon: History, label: 'Sessions' },
+  files: { id: 'files', icon: FolderOpen, label: 'File Browser' },
+  skills: { id: 'skills', icon: Sparkles, label: 'Skills' },
+  cron: { id: 'cron', icon: Clock, label: 'Cron' },
+  memory: { id: 'memory', icon: Brain, label: 'Memory' },
+  agents: { id: 'agents', icon: Users, label: 'Agents' },
+  messaging: { id: 'messaging', icon: Send, label: 'Messaging' },
+  voice: { id: 'voice', icon: Mic, label: 'Voice' },
+  profiles: { id: 'profiles', icon: UserCog, label: 'Profiles' },
+  settings: { id: 'settings', icon: Settings, label: 'Settings' },
+}
+
+// Drag-and-drop nav item for desktop sidebar
+function DraggableNavItem({
+  item,
+  index,
+  isActive,
+  sidebarExpanded,
+  onNavigate,
+  draggedIndex,
+  dragOverIndex,
+  onDragStart,
+  onDragOver,
+  onDragEnter,
+  onDragLeave,
+  onDragEnd,
+  onDrop,
+}: {
+  item: NavItem
+  index: number
+  isActive: boolean
+  sidebarExpanded: boolean
+  onNavigate: () => void
+  draggedIndex: number | null
+  dragOverIndex: number | null
+  onDragStart: (e: React.DragEvent, index: number) => void
+  onDragOver: (e: React.DragEvent, index: number) => void
+  onDragEnter: (e: React.DragEvent, index: number) => void
+  onDragLeave: () => void
+  onDragEnd: () => void
+  onDrop: (e: React.DragEvent, index: number) => void
+}) {
+  const Icon = item.icon
+  const isDragging = draggedIndex === index
+  const isDropTarget = dragOverIndex === index && draggedIndex !== null && draggedIndex !== index
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div
+          draggable
+          onDragStart={(e) => onDragStart(e, index)}
+          onDragOver={(e) => onDragOver(e, index)}
+          onDragEnter={(e) => onDragEnter(e, index)}
+          onDragLeave={onDragLeave}
+          onDragEnd={onDragEnd}
+          onDrop={(e) => onDrop(e, index)}
+          className={`
+            group relative w-full flex items-center gap-2.5 rounded-lg transition-all duration-200
+            ${sidebarExpanded ? 'px-2.5' : 'px-0 justify-center'}
+            ${isActive
+              ? 'bg-hermes-surface text-hermes-gold shadow-sm border border-hermes-bronze/30'
+              : 'text-muted-foreground hover:bg-hermes-surface/50 hover:text-hermes-cornsilk border border-transparent'
+            }
+            ${isDragging ? 'opacity-50 scale-95 border-dashed border-hermes-gold/60' : ''}
+            ${isDropTarget ? 'border-t-2 border-t-[#FFD700]' : ''}
+            py-2 cursor-pointer
+          `}
+          onClick={onNavigate}
+        >
+          {/* Drop indicator line - top */}
+          {isDropTarget && (
+            <div className="absolute top-0 left-1 right-1 h-0.5 bg-[#FFD700] rounded-full" />
+          )}
+
+          <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`} />
+          <AnimatePresence>
+            {sidebarExpanded && (
+              <motion.span
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                className="text-xs font-medium whitespace-nowrap flex-1"
+              >
+                {item.label}
+              </motion.span>
+            )}
+          </AnimatePresence>
+
+          {/* Drag handle - visible on hover */}
+          {sidebarExpanded && (
+            <div className={`
+              flex items-center justify-center w-4 h-4 rounded opacity-0 group-hover:opacity-60
+              transition-opacity duration-150 flex-shrink-0
+              ${isDragging ? 'opacity-60' : ''}
+            `}>
+              <GripVertical className="w-3 h-3 text-muted-foreground" />
+            </div>
+          )}
+        </div>
+      </TooltipTrigger>
+      {!sidebarExpanded && (
+        <TooltipContent side="right" className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">
+          {item.label}
+        </TooltipContent>
+      )}
+    </Tooltip>
+  )
+}
 
 // Mobile sidebar using Sheet component
 function MobileSidebar() {
-  const { activePanel, setActivePanel, mobileSidebarOpen, setMobileSidebarOpen, voiceEnabled, toggleVoice } = useAppStore()
+  const { activePanel, setActivePanel, mobileSidebarOpen, setMobileSidebarOpen, voiceEnabled, toggleVoice, sidebarOrder, setSidebarOrder } = useAppStore()
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+
+  const orderedNavItems = sidebarOrder.map(id => NAV_ITEM_MAP[id])
+
+  const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
+    setDraggedIndex(index)
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', String(index))
+  }, [])
+
+  const handleDragOver = useCallback((e: React.DragEvent, index: number) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+  }, [])
+
+  const handleDragEnter = useCallback((e: React.DragEvent, index: number) => {
+    e.preventDefault()
+    setDragOverIndex(index)
+  }, [])
+
+  const handleDragLeave = useCallback(() => {
+    setDragOverIndex(null)
+  }, [])
+
+  const handleDrop = useCallback((e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault()
+    if (draggedIndex === null || draggedIndex === dropIndex) return
+
+    const newOrder = [...sidebarOrder]
+    const [removed] = newOrder.splice(draggedIndex, 1)
+    newOrder.splice(dropIndex, 0, removed)
+    setSidebarOrder(newOrder)
+
+    setDraggedIndex(null)
+    setDragOverIndex(null)
+  }, [draggedIndex, sidebarOrder, setSidebarOrder])
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedIndex(null)
+    setDragOverIndex(null)
+  }, [])
+
+  const isOrderChanged = sidebarOrder.some((id, i) => id !== DEFAULT_SIDEBAR_ORDER[i])
+  const handleResetOrder = useCallback(() => {
+    setSidebarOrder([...DEFAULT_SIDEBAR_ORDER])
+  }, [setSidebarOrder])
 
   return (
     <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
@@ -76,24 +223,34 @@ function MobileSidebar() {
 
         {/* Navigation - always showing labels */}
         <nav className="flex-1 py-2 px-2 overflow-y-auto custom-scrollbar">
-          {navItems.map((item) => {
+          {orderedNavItems.map((item, index) => {
             const Icon = item.icon
             const isActive = activePanel === item.id
 
             return (
               <button
                 key={item.id}
+                draggable
+                onDragStart={(e) => handleDragStart(e, index)}
+                onDragOver={(e) => handleDragOver(e, index)}
+                onDragEnter={(e) => handleDragEnter(e, index)}
+                onDragLeave={handleDragLeave}
+                onDragEnd={handleDragEnd}
+                onDrop={(e) => handleDrop(e, index)}
                 onClick={() => setActivePanel(item.id)}
                 className={`
-                  w-full flex items-center gap-3 rounded-lg px-3 py-2.5 mb-0.5 transition-all duration-150
+                  group relative w-full flex items-center gap-3 rounded-lg px-3 py-2.5 mb-0.5 transition-all duration-200
                   ${isActive
                     ? 'bg-hermes-surface text-hermes-gold shadow-sm border border-hermes-bronze/30'
-                    : 'text-muted-foreground hover:bg-hermes-surface/50 hover:text-hermes-cornsilk'
+                    : 'text-muted-foreground hover:bg-hermes-surface/50 hover:text-hermes-cornsilk border border-transparent'
                   }
+                  ${draggedIndex === index ? 'opacity-50 scale-95 border-dashed border-hermes-gold/60' : ''}
+                  ${dragOverIndex === index && draggedIndex !== null && draggedIndex !== index ? 'border-t-2 border-t-[#FFD700]' : ''}
                 `}
               >
                 <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`} />
-                <span className="text-sm font-medium whitespace-nowrap">{item.label}</span>
+                <span className="text-sm font-medium whitespace-nowrap flex-1">{item.label}</span>
+                <GripVertical className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-60 transition-opacity" />
               </button>
             )
           })}
@@ -133,6 +290,15 @@ function MobileSidebar() {
             </Avatar>
             <span className="text-sm text-hermes-cornsilk truncate">Hermes User</span>
           </div>
+          {isOrderChanged && (
+            <button
+              onClick={handleResetOrder}
+              className="flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-hermes-gold transition-colors"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Reset Order
+            </button>
+          )}
         </div>
       </SheetContent>
     </Sheet>
@@ -141,7 +307,57 @@ function MobileSidebar() {
 
 // Desktop sidebar (original)
 function DesktopSidebar() {
-  const { activePanel, setActivePanel, sidebarExpanded, toggleSidebar, voiceEnabled, toggleVoice } = useAppStore()
+  const { activePanel, setActivePanel, sidebarExpanded, toggleSidebar, voiceEnabled, toggleVoice, sidebarOrder, setSidebarOrder } = useAppStore()
+
+  // Drag state
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+
+  // Build ordered nav items from store
+  const orderedNavItems = sidebarOrder.map(id => NAV_ITEM_MAP[id])
+
+  const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
+    setDraggedIndex(index)
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', String(index))
+  }, [])
+
+  const handleDragOver = useCallback((e: React.DragEvent, index: number) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+  }, [])
+
+  const handleDragEnter = useCallback((e: React.DragEvent, index: number) => {
+    e.preventDefault()
+    setDragOverIndex(index)
+  }, [])
+
+  const handleDragLeave = useCallback(() => {
+    setDragOverIndex(null)
+  }, [])
+
+  const handleDrop = useCallback((e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault()
+    if (draggedIndex === null || draggedIndex === dropIndex) return
+
+    const newOrder = [...sidebarOrder]
+    const [removed] = newOrder.splice(draggedIndex, 1)
+    newOrder.splice(dropIndex, 0, removed)
+    setSidebarOrder(newOrder)
+
+    setDraggedIndex(null)
+    setDragOverIndex(null)
+  }, [draggedIndex, sidebarOrder, setSidebarOrder])
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedIndex(null)
+    setDragOverIndex(null)
+  }, [])
+
+  const isOrderChanged = sidebarOrder.some((id, i) => id !== DEFAULT_SIDEBAR_ORDER[i])
+  const handleResetOrder = useCallback(() => {
+    setSidebarOrder([...DEFAULT_SIDEBAR_ORDER])
+  }, [setSidebarOrder])
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -171,48 +387,24 @@ function DesktopSidebar() {
 
         {/* Navigation */}
         <nav className="flex-1 py-1.5 px-1.5 overflow-y-auto custom-scrollbar min-h-0">
-          {navItems.map((item) => {
-            const Icon = item.icon
-            const isActive = activePanel === item.id
-
-            return (
-              <Tooltip key={item.id}>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => setActivePanel(item.id)}
-                    className={`
-                      w-full flex items-center gap-2.5 rounded-lg transition-all duration-150
-                      ${sidebarExpanded ? 'px-2.5' : 'px-0 justify-center'}
-                      ${isActive
-                        ? 'bg-hermes-surface text-hermes-gold shadow-sm border border-hermes-bronze/30'
-                        : 'text-muted-foreground hover:bg-hermes-surface/50 hover:text-hermes-cornsilk'
-                      }
-                      py-2
-                    `}
-                  >
-                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`} />
-                    <AnimatePresence>
-                      {sidebarExpanded && (
-                        <motion.span
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -10 }}
-                          className="text-xs font-medium whitespace-nowrap"
-                        >
-                          {item.label}
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </button>
-                </TooltipTrigger>
-                {!sidebarExpanded && (
-                  <TooltipContent side="right" className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">
-                    {item.label}
-                  </TooltipContent>
-                )}
-              </Tooltip>
-            )
-          })}
+          {orderedNavItems.map((item, index) => (
+            <DraggableNavItem
+              key={item.id}
+              item={item}
+              index={index}
+              isActive={activePanel === item.id}
+              sidebarExpanded={sidebarExpanded}
+              onNavigate={() => setActivePanel(item.id)}
+              draggedIndex={draggedIndex}
+              dragOverIndex={dragOverIndex}
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDragEnter={handleDragEnter}
+              onDragLeave={handleDragLeave}
+              onDragEnd={handleDragEnd}
+              onDrop={handleDrop}
+            />
+          ))}
         </nav>
 
         {/* Bottom section */}
@@ -278,6 +470,17 @@ function DesktopSidebar() {
               <span className="text-xs text-hermes-cornsilk truncate">Hermes User</span>
             )}
           </div>
+
+          {/* Reset order button */}
+          {isOrderChanged && sidebarExpanded && (
+            <button
+              onClick={handleResetOrder}
+              className="flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-hermes-gold transition-colors px-1 pt-1"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Reset Order
+            </button>
+          )}
         </div>
 
         {/* Expand/Collapse toggle */}

@@ -186,7 +186,7 @@ function getExtension(name: string): string {
 /** Enhanced file icon based on extension */
 function getFileIcon(name: string) {
   const ext = getExtension(name)
-  const iconClass = 'w-4 h-4'
+  const iconClass = 'w-4 h-4' // file icons stay w-4 h-4
 
   // .tsx, .jsx → FileCode (teal)
   if (['tsx', 'jsx'].includes(ext))
@@ -314,10 +314,10 @@ function FileTreeNode({
       <div
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className={`w-full flex items-center gap-1.5 py-1.5 px-2 rounded transition-all duration-150 text-left cursor-pointer group ${
+        className={`w-full flex items-center gap-1.5 py-2 px-2 rounded transition-all duration-150 text-left cursor-pointer group ${
           isSelected
-            ? 'bg-hermes-gold/10 border border-hermes-bronze/30'
-            : 'hover:bg-hermes-surface/50 border border-transparent'
+            ? 'bg-hermes-gold/10 border-l-2 border-l-hermes-gold border border-hermes-bronze/30'
+            : 'hover:bg-hermes-surface/50 hover:border-l-2 hover:border-l-hermes-gold/30 border border-l-2 border-l-transparent'
         }`}
         style={{ paddingLeft: `${depth * 16 + 8}px` }}
       >
@@ -340,9 +340,9 @@ function FileTreeNode({
         {/* Icon */}
         {isDirectory ? (
           expanded ? (
-            <FolderOpen className="w-4 h-4 text-hermes-gold flex-shrink-0" />
+            <FolderOpen className="w-5 h-5 text-hermes-gold flex-shrink-0 drop-shadow-[0_0_4px_rgba(255,215,0,0.3)]" />
           ) : (
-            <Folder className="w-4 h-4 text-hermes-gold flex-shrink-0" />
+            <Folder className="w-5 h-5 text-hermes-gold flex-shrink-0 drop-shadow-[0_0_4px_rgba(255,215,0,0.3)]" />
           )
         ) : (
           getFileIcon(node.name)
@@ -781,10 +781,10 @@ export function FilesPanel() {
                   <div
                     key={file.path}
                     onClick={() => handleFileSelect(file.path)}
-                    className={`w-full flex items-center gap-2 py-1.5 px-2 rounded transition-all duration-150 cursor-pointer group ${
+                    className={`w-full flex items-center gap-2 py-2 px-2 rounded transition-all duration-150 cursor-pointer group ${
                       selectedPath === file.path
-                        ? 'bg-hermes-gold/10 border border-hermes-bronze/30'
-                        : 'hover:bg-hermes-surface/50 border border-transparent'
+                        ? 'bg-hermes-gold/10 border-l-2 border-l-hermes-gold border border-hermes-bronze/30'
+                        : 'hover:bg-hermes-surface/50 hover:border-l-2 hover:border-l-hermes-gold/30 border border-l-2 border-l-transparent'
                     }`}
                   >
                     {getFileIcon(file.name)}

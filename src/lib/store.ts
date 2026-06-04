@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 export type PanelType = 'chat' | 'sessions' | 'files' | 'skills' | 'cron' | 'memory' | 'agents' | 'messaging' | 'voice' | 'profiles' | 'settings'
 
@@ -127,14 +128,20 @@ export interface FileNode {
   modified?: string
 }
 
+export const DEFAULT_SIDEBAR_ORDER: PanelType[] = [
+  'chat', 'sessions', 'files', 'skills', 'cron', 'memory', 'agents', 'messaging', 'voice', 'profiles', 'settings'
+]
+
 interface AppState {
   // Navigation
   activePanel: PanelType
   sidebarExpanded: boolean
   mobileSidebarOpen: boolean
+  sidebarOrder: PanelType[]
   setActivePanel: (panel: PanelType) => void
   toggleSidebar: () => void
   setMobileSidebarOpen: (open: boolean) => void
+  setSidebarOrder: (order: PanelType[]) => void
 
   // Sessions
   sessions: Session[]
@@ -395,72 +402,84 @@ The trend is clearly moving toward **autonomous, self-improving agents** that ca
   ],
 }
 
-export const useAppStore = create<AppState>((set) => ({
-  // Navigation
-  activePanel: 'chat',
-  sidebarExpanded: false,
-  mobileSidebarOpen: false,
-  setActivePanel: (panel) => set({ activePanel: panel, mobileSidebarOpen: false }),
-  toggleSidebar: () => set((state) => ({ sidebarExpanded: !state.sidebarExpanded })),
-  setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      // Navigation
+      activePanel: 'chat',
+      sidebarExpanded: false,
+      mobileSidebarOpen: false,
+      sidebarOrder: DEFAULT_SIDEBAR_ORDER,
+      setActivePanel: (panel) => set({ activePanel: panel, mobileSidebarOpen: false }),
+      toggleSidebar: () => set((state) => ({ sidebarExpanded: !state.sidebarExpanded })),
+      setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
+      setSidebarOrder: (order) => set({ sidebarOrder: order }),
 
-  // Sessions
-  sessions: defaultSessions,
-  activeSessionId: 'session-1',
-  setSessions: (sessions) => set({ sessions }),
-  addSession: (session) => set((state) => ({
-    sessions: [session, ...state.sessions],
-    activeSessionId: session.id,
-    activePanel: 'chat',
-  })),
-  deleteSession: (id) => set((state) => ({
-    sessions: state.sessions.filter((s) => s.id !== id),
-    activeSessionId: state.activeSessionId === id
-      ? state.sessions[0]?.id || null
-      : state.activeSessionId,
-  })),
-  setActiveSession: (id) => set({ activeSessionId: id, activePanel: 'chat' }),
+      // Sessions
+      sessions: defaultSessions,
+      activeSessionId: 'session-1',
+      setSessions: (sessions) => set({ sessions }),
+      addSession: (session) => set((state) => ({
+        sessions: [session, ...state.sessions],
+        activeSessionId: session.id,
+        activePanel: 'chat',
+      })),
+      deleteSession: (id) => set((state) => ({
+        sessions: state.sessions.filter((s) => s.id !== id),
+        activeSessionId: state.activeSessionId === id
+          ? state.sessions[0]?.id || null
+          : state.activeSessionId,
+      })),
+      setActiveSession: (id) => set({ activeSessionId: id, activePanel: 'chat' }),
 
-  // Messages
-  messages: demoMessages,
-  addMessage: (sessionId, message) => set((state) => ({
-    messages: {
-      ...state.messages,
-      [sessionId]: [...(state.messages[sessionId] || []), message],
-    },
-  })),
-  updateMessage: (sessionId, messageId, updates) => set((state) => ({
-    messages: {
-      ...state.messages,
-      [sessionId]: (state.messages[sessionId] || []).map((m) =>
-        m.id === messageId ? { ...m, ...updates } : m
-      ),
-    },
-  })),
-  clearMessages: (sessionId) => set((state) => ({
-    messages: {
-      ...state.messages,
-      [sessionId]: [],
-    },
-  })),
+      // Messages
+      messages: demoMessages,
+      addMessage: (sessionId, message) => set((state) => ({
+        messages: {
+          ...state.messages,
+          [sessionId]: [...(state.messages[sessionId] || []), message],
+        },
+      })),
+      updateMessage: (sessionId, messageId, updates) => set((state) => ({
+        messages: {
+          ...state.messages,
+          [sessionId]: (state.messages[sessionId] || []).map((m) =>
+            m.id === messageId ? { ...m, ...updates } : m
+          ),
+        },
+      })),
+      clearMessages: (sessionId) => set((state) => ({
+        messages: {
+          ...state.messages,
+          [sessionId]: [],
+        },
+      })),
 
-  // Chat
-  isStreaming: false,
-  setIsStreaming: (streaming) => set({ isStreaming: streaming }),
-  selectedModel: 'hermes-3-llama-3.1-70b',
-  setSelectedModel: (model) => set({ selectedModel: model }),
+      // Chat
+      isStreaming: false,
+      setIsStreaming: (streaming) => set({ isStreaming: streaming }),
+      selectedModel: 'hermes-3-llama-3.1-70b',
+      setSelectedModel: (model) => set({ selectedModel: model }),
 
-  // Voice
-  voiceEnabled: false,
-  toggleVoice: () => set((state) => ({ voiceEnabled: !state.voiceEnabled })),
+      // Voice
+      voiceEnabled: false,
+      toggleVoice: () => set((state) => ({ voiceEnabled: !state.voiceEnabled })),
 
-  // Settings
-  settings: defaultSettings,
-  updateSettings: (updates) => set((state) => ({
-    settings: { ...state.settings, ...updates },
-  })),
+      // Settings
+      settings: defaultSettings,
+      updateSettings: (updates) => set((state) => ({
+        settings: { ...state.settings, ...updates },
+      })),
 
-  // Preview rail
-  showPreviewRail: false,
-  togglePreviewRail: () => set((state) => ({ showPreviewRail: !state.showPreviewRail })),
-}))
+      // Preview rail
+      showPreviewRail: false,
+      togglePreviewRail: () => set((state) => ({ showPreviewRail: !state.showPreviewRail })),
+    }),
+    {
+      name: 'hermes-store',
+      partialize: (state) => ({
+        sidebarOrder: state.sidebarOrder,
+      }),
+    }
+  )
+)

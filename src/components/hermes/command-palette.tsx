@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useAppStore, type PanelType } from '@/lib/store'
+import { usePWA } from '@/components/hermes/pwa-register'
 import {
   CommandDialog,
   CommandInput,
@@ -69,6 +70,7 @@ export function CommandPalette() {
     messages,
     sessions,
   } = useAppStore()
+  const { isInstallable, isInstalled, installApp } = usePWA()
 
   // Register Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -178,6 +180,10 @@ export function CommandPalette() {
     { id: 'toggle-sidebar', label: 'Toggle Sidebar', icon: PanelLeftOpen, shortcut: '⌘B', action: () => { toggleSidebar(); setOpen(false) }, category: 'Actions' },
     { id: 'toggle-voice', label: `${voiceEnabled ? 'Disable' : 'Enable'} Voice`, icon: voiceEnabled ? MicOff : Mic, action: () => { toggleVoice(); toast.success(voiceEnabled ? 'Voice disabled' : 'Voice enabled'); setOpen(false) }, category: 'Actions' },
     { id: 'toggle-preview', label: 'Toggle Preview Rail', icon: PanelRightOpen, action: () => { togglePreviewRail(); setOpen(false) }, category: 'Actions' },
+    // PWA Install (conditional)
+    ...(!isInstalled && isInstallable ? [
+      { id: 'install-app', label: 'Install App', description: 'Install Hermes as a desktop app', icon: Download, action: () => { installApp(); setOpen(false) }, category: 'Actions' },
+    ] : []),
     // Export
     { id: 'export-md', label: 'Export Chat as Markdown', description: 'Download current conversation as .md file', icon: FileText, shortcut: '⌘⇧E', action: handleExportChat, category: 'Export' },
     { id: 'export-json', label: 'Export Chat as JSON', description: 'Download current conversation as .json file', icon: Download, action: handleExportJSON, category: 'Export' },
