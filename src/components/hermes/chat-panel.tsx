@@ -26,9 +26,21 @@ import {
   Zap,
   PanelRightOpen,
   PanelRightClose,
+  Upload,
+  FileText,
+  Folder,
+  Globe,
+  GitBranch,
+  ThumbsUp,
+  ThumbsDown,
+  RefreshCw,
+  MessageSquare,
+  Code,
+  Terminal,
+  Search,
+  Sparkles,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Badge } from '@/components/ui/badge'
 import {
   DropdownMenu,
@@ -42,6 +54,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { toast } from 'sonner'
 
 const MODELS = [
   { id: 'hermes-3-llama-3.1-70b', name: 'Hermes 3 Llama 3.1 70B', provider: 'Nous' },
@@ -52,6 +65,87 @@ const MODELS = [
   { id: 'claude-3-haiku', name: 'Claude 3 Haiku', provider: 'Anthropic' },
   { id: 'llama-3.1-405b', name: 'Llama 3.1 405B', provider: 'OpenRouter' },
 ]
+
+// Reference items for @ popup
+interface ReferenceItem {
+  id: string
+  name: string
+  type: 'file' | 'folder' | 'url' | 'git'
+  icon: React.ElementType
+  path: string
+}
+
+const REFERENCE_ITEMS: ReferenceItem[] = [
+  { id: '1', name: 'README.md', type: 'file', icon: FileText, path: '/project/README.md' },
+  { id: '2', name: 'package.json', type: 'file', icon: FileText, path: '/project/package.json' },
+  { id: '3', name: 'src/', type: 'folder', icon: Folder, path: '/project/src/' },
+  { id: '4', name: 'components/', type: 'folder', icon: Folder, path: '/project/src/components/' },
+  { id: '5', name: 'api/routes.ts', type: 'file', icon: FileText, path: '/project/src/app/api/routes.ts' },
+  { id: '6', name: 'docs.nousresearch.com', type: 'url', icon: Globe, path: 'https://docs.nousresearch.com' },
+  { id: '7', name: 'main...feature-x', type: 'git', icon: GitBranch, path: 'main...feature-x' },
+  { id: '8', name: 'store.ts', type: 'file', icon: FileText, path: '/project/src/lib/store.ts' },
+]
+
+// Simulated tool activities
+const SIMULATED_TOOLS = [
+  {
+    name: 'web_search',
+    input: '{"query": "latest AI research papers 2025"}',
+    output: '{"results": ["Attention Is All You Need - Revisited", "Scaling Laws for Neural Language Models Update", "Multi-modal Agent Architectures"], "count": 3}',
+  },
+  {
+    name: 'file_read',
+    input: '{"path": "/project/src/app/page.tsx"}',
+    output: '{"content": "export default function Home() { ... }", "lines": 54}',
+  },
+  {
+    name: 'terminal_execute',
+    input: '{"command": "npm run build"}',
+    output: '{"stdout": "Build completed successfully in 12.3s", "exitCode": 0}',
+  },
+  {
+    name: 'browser_navigate',
+    input: '{"url": "https://github.com/NousResearch"}',
+    output: '{"title": "Nous Research - GitHub", "status": 200}',
+  },
+]
+
+// Suggestion chips for empty state
+const SUGGESTION_CHIPS = [
+  { label: 'Write a Python script', icon: Code, category: 'Get Started' },
+  { label: 'Search the web for AI news', icon: Search, category: 'Get Started' },
+  { label: 'Analyze my project files', icon: FileText, category: 'Get Started' },
+  { label: 'Run a terminal command', icon: Terminal, category: 'Explore' },
+  { label: 'Create a cron job', icon: Zap, category: 'Explore' },
+  { label: 'Browse agent skills', icon: Sparkles, category: 'Explore' },
+]
+
+function TypingIndicator() {
+  return (
+    <div className="flex gap-3 px-4 py-3">
+      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-hermes-gold/20 to-hermes-bronze/20 border border-hermes-bronze/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+        <Bot className="w-4 h-4 text-hermes-gold" />
+      </div>
+      <div className="flex items-center gap-1.5 px-4 py-3">
+        {[0, 1, 2].map((i) => (
+          <motion.span
+            key={i}
+            className="w-2 h-2 rounded-full bg-hermes-gold"
+            animate={{
+              y: [0, -6, 0],
+            }}
+            transition={{
+              duration: 0.6,
+              repeat: Infinity,
+              delay: i * 0.15,
+              ease: 'easeInOut',
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
 
 function ToolActivityCard({ activity }: { activity: { id: string; name: string; status: string; input?: string; output?: string; timestamp: number } }) {
   const [expanded, setExpanded] = useState(false)
@@ -93,13 +187,13 @@ function ToolActivityCard({ activity }: { activity: { id: string; name: string; 
             {activity.input && (
               <div className="px-3 py-2 border-b border-hermes-border">
                 <span className="text-xs text-muted-foreground font-medium">Input</span>
-                <pre className="text-xs text-hermes-cornsilk mt-1 whitespace-pre-wrap">{activity.input}</pre>
+                <pre className="text-xs text-hermes-cornsilk mt-1 whitespace-pre-wrap font-mono bg-hermes-bg/50 p-2 rounded">{activity.input}</pre>
               </div>
             )}
             {activity.output && (
               <div className="px-3 py-2">
                 <span className="text-xs text-muted-foreground font-medium">Output</span>
-                <pre className="text-xs text-hermes-cornsilk mt-1 whitespace-pre-wrap">{activity.output}</pre>
+                <pre className="text-xs text-hermes-cornsilk mt-1 whitespace-pre-wrap font-mono bg-hermes-bg/50 p-2 rounded">{activity.output}</pre>
               </div>
             )}
           </motion.div>
@@ -125,6 +219,72 @@ function CopyButton({ text }: { text: string }) {
     >
       {copied ? <Check className="w-3.5 h-3.5 text-hermes-success" /> : <Copy className="w-3.5 h-3.5 text-muted-foreground" />}
     </button>
+  )
+}
+
+function MessageActions({ content, messageId }: { content: string; messageId: string }) {
+  const [copied, setCopied] = useState(false)
+  const [thumbsUp, setThumbsUp] = useState(false)
+  const [thumbsDown, setThumbsDown] = useState(false)
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(content)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  const handleRegenerate = () => {
+    toast.info('Regenerating response...', {
+      description: 'The AI will generate a new response.',
+    })
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 4 }}
+      className="flex items-center gap-0.5 mt-1"
+    >
+      <button
+        onClick={handleCopy}
+        className="p-1.5 rounded-md hover:bg-hermes-surface transition-colors"
+        title="Copy"
+      >
+        {copied ? (
+          <Check className="w-3.5 h-3.5 text-hermes-success" />
+        ) : (
+          <Copy className="w-3.5 h-3.5 text-muted-foreground hover:text-hermes-cornsilk" />
+        )}
+      </button>
+      <button
+        onClick={handleRegenerate}
+        className="p-1.5 rounded-md hover:bg-hermes-surface transition-colors"
+        title="Regenerate"
+      >
+        <RefreshCw className="w-3.5 h-3.5 text-muted-foreground hover:text-hermes-cornsilk" />
+      </button>
+      <button
+        onClick={() => {
+          setThumbsUp(!thumbsUp)
+          setThumbsDown(false)
+        }}
+        className={`p-1.5 rounded-md hover:bg-hermes-surface transition-colors ${thumbsUp ? 'bg-hermes-surface' : ''}`}
+        title="Good response"
+      >
+        <ThumbsUp className={`w-3.5 h-3.5 ${thumbsUp ? 'text-hermes-gold' : 'text-muted-foreground hover:text-hermes-cornsilk'}`} />
+      </button>
+      <button
+        onClick={() => {
+          setThumbsDown(!thumbsDown)
+          setThumbsUp(false)
+        }}
+        className={`p-1.5 rounded-md hover:bg-hermes-surface transition-colors ${thumbsDown ? 'bg-hermes-surface' : ''}`}
+        title="Bad response"
+      >
+        <ThumbsDown className={`w-3.5 h-3.5 ${thumbsDown ? 'text-hermes-error' : 'text-muted-foreground hover:text-hermes-cornsilk'}`} />
+      </button>
+    </motion.div>
   )
 }
 
@@ -213,16 +373,19 @@ function MessageContent({ content }: { content: string }) {
   )
 }
 
-function ChatMessage({ message }: { message: { id: string; role: string; content: string; timestamp: number; toolActivities?: { id: string; name: string; status: string; input?: string; output?: string; timestamp: number }[]; isStreaming?: boolean } }) {
+function ChatMessage({ message, showActions = false }: { message: { id: string; role: string; content: string; timestamp: number; toolActivities?: { id: string; name: string; status: string; input?: string; output?: string; timestamp: number }[]; isStreaming?: boolean }; showActions?: boolean }) {
   const isUser = message.role === 'user'
   const isAssistant = message.role === 'assistant'
+  const [hovered, setHovered] = useState(false)
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
-      className={`flex gap-3 px-4 py-3 ${isUser ? 'justify-end' : ''}`}
+      className={`flex gap-3 px-4 py-3 group ${isUser ? 'justify-end' : ''}`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       {isAssistant && (
         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-hermes-gold/20 to-hermes-bronze/20 border border-hermes-bronze/30 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -246,6 +409,12 @@ function ChatMessage({ message }: { message: { id: string; role: string; content
             ))}
           </div>
         )}
+        {/* Message actions for assistant messages */}
+        <AnimatePresence>
+          {isAssistant && !message.isStreaming && hovered && showActions && message.content && (
+            <MessageActions content={message.content} messageId={message.id} />
+          )}
+        </AnimatePresence>
         <span className="text-[10px] text-muted-foreground mt-1 block">
           {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
         </span>
@@ -255,6 +424,96 @@ function ChatMessage({ message }: { message: { id: string; role: string; content
           <User className="w-4 h-4 text-hermes-cornsilk" />
         </div>
       )}
+    </motion.div>
+  )
+}
+
+// @ Reference Popup component
+function ReferencePopup({
+  items,
+  onSelect,
+  onClose,
+  position,
+}: {
+  items: ReferenceItem[]
+  onSelect: (item: ReferenceItem) => void
+  onClose: () => void
+  position: { top: number; left: number }
+}) {
+  const popupRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
+        onClose()
+      }
+    }
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [onClose])
+
+  return (
+    <motion.div
+      ref={popupRef}
+      initial={{ opacity: 0, y: 4, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 4, scale: 0.97 }}
+      transition={{ duration: 0.15 }}
+      className="fixed z-50 w-72 rounded-lg border border-hermes-border bg-hermes-surface shadow-xl overflow-hidden"
+      style={{ top: position.top, left: position.left }}
+    >
+      <div className="px-3 py-2 border-b border-hermes-border bg-hermes-bg/50">
+        <span className="text-xs font-medium text-muted-foreground">Reference</span>
+      </div>
+      <div className="max-h-56 overflow-y-auto custom-scrollbar py-1">
+        {items.map((item) => {
+          const Icon = item.icon
+          return (
+            <button
+              key={item.id}
+              onClick={() => onSelect(item)}
+              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-hermes-surface/80 transition-colors text-left"
+            >
+              <Icon className="w-4 h-4 text-hermes-teal flex-shrink-0" />
+              <span className="text-sm text-hermes-cornsilk truncate flex-1">{item.name}</span>
+              <Badge
+                variant="outline"
+                className="text-[10px] border-hermes-border text-muted-foreground flex-shrink-0"
+              >
+                {item.type}
+              </Badge>
+            </button>
+          )
+        })}
+      </div>
+    </motion.div>
+  )
+}
+
+// Attachment chip component
+function AttachmentChip({ name, onRemove }: { name: string; onRemove: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-hermes-surface border border-hermes-border text-xs"
+    >
+      <FileText className="w-3 h-3 text-hermes-teal" />
+      <span className="text-hermes-cornsilk max-w-[120px] truncate">{name}</span>
+      <button
+        onClick={onRemove}
+        className="p-0.5 rounded-full hover:bg-hermes-border transition-colors"
+      >
+        <X className="w-3 h-3 text-muted-foreground hover:text-hermes-cornsilk" />
+      </button>
     </motion.div>
   )
 }
@@ -278,10 +537,21 @@ export function ChatPanel() {
   } = useAppStore()
 
   const [input, setInput] = useState('')
-  const [isTyping, setIsTyping] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const scrollAreaRef = useRef<HTMLDivElement>(null)
+  const chatAreaRef = useRef<HTMLDivElement>(null)
+
+  // Drag & drop state
+  const [isDragOver, setIsDragOver] = useState(false)
+  const [attachments, setAttachments] = useState<{ id: string; name: string }[]>([])
+
+  // @ reference popup state
+  const [showReferencePopup, setShowReferencePopup] = useState(false)
+  const [referencePopupPosition, setReferencePopupPosition] = useState({ top: 0, left: 0 })
+  const [referenceFilter, setReferenceFilter] = useState('')
+
+  // Typing indicator state
+  const [showTypingIndicator, setShowTypingIndicator] = useState(false)
 
   const currentMessages = activeSessionId ? (messages[activeSessionId] || []) : []
   const currentSession = sessions.find((s) => s.id === activeSessionId)
@@ -290,7 +560,7 @@ export function ChatPanel() {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' })
     }
-  }, [currentMessages])
+  }, [currentMessages, showTypingIndicator])
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -298,6 +568,130 @@ export function ChatPanel() {
       textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + 'px'
     }
   }, [input])
+
+  // Show typing indicator briefly when streaming starts
+  useEffect(() => {
+    if (isStreaming) {
+      setShowTypingIndicator(true)
+      const timer = setTimeout(() => setShowTypingIndicator(false), 1500)
+      return () => clearTimeout(timer)
+    } else {
+      setShowTypingIndicator(false)
+    }
+  }, [isStreaming])
+
+  // Drag & Drop handlers
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragOver(true)
+  }, [])
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragOver(false)
+  }, [])
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragOver(false)
+
+    const files = Array.from(e.dataTransfer.files)
+    if (files.length > 0) {
+      const newAttachments = files.map((file) => ({
+        id: `att-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        name: file.name,
+      }))
+      setAttachments((prev) => [...prev, ...newAttachments])
+      toast.success(`${files.length} file${files.length > 1 ? 's' : ''} attached`)
+    }
+  }, [])
+
+  const removeAttachment = useCallback((id: string) => {
+    setAttachments((prev) => prev.filter((a) => a.id !== id))
+  }, [])
+
+  // @ reference detection
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value
+    setInput(value)
+
+    // Check if user just typed @
+    const cursorPos = e.target.selectionStart
+    const textBeforeCursor = value.slice(0, cursorPos)
+    const atMatch = textBeforeCursor.match(/@(\w*)$/)
+
+    if (atMatch) {
+      setReferenceFilter(atMatch[1])
+      setShowReferencePopup(true)
+
+      // Calculate popup position relative to the textarea
+      const textarea = textareaRef.current
+      if (textarea) {
+        const rect = textarea.getBoundingClientRect()
+        setReferencePopupPosition({
+          top: rect.top - 10,
+          left: Math.min(rect.left + 20, window.innerWidth - 300),
+        })
+      }
+    } else {
+      setShowReferencePopup(false)
+    }
+  }, [])
+
+  const handleReferenceSelect = useCallback((item: ReferenceItem) => {
+    const textarea = textareaRef.current
+    if (!textarea) return
+
+    const cursorPos = textarea.selectionStart
+    const textBeforeCursor = input.slice(0, cursorPos)
+    const atMatch = textBeforeCursor.match(/@(\w*)$/)
+
+    if (atMatch) {
+      const replaceStart = cursorPos - atMatch[0].length
+      const newValue = input.slice(0, replaceStart) + `@${item.name} ` + input.slice(cursorPos)
+      setInput(newValue)
+      setShowReferencePopup(false)
+
+      // Focus back on textarea
+      setTimeout(() => {
+        textarea.focus()
+        const newPos = replaceStart + item.name.length + 2
+        textarea.setSelectionRange(newPos, newPos)
+      }, 0)
+    }
+  }, [input])
+
+  // Simulated tool activity injection during streaming
+  const injectSimulatedTool = useCallback((sessionId: string, messageId: string, currentToolCount: number) => {
+    if (currentToolCount >= 2) return // Max 2 simulated tools per message
+    const tool = SIMULATED_TOOLS[Math.floor(Math.random() * SIMULATED_TOOLS.length)]
+    const runningActivity = {
+      id: `tool-${Date.now()}`,
+      name: tool.name,
+      status: 'running' as const,
+      input: tool.input,
+      timestamp: Date.now(),
+    }
+
+    const currentMsg = messages[sessionId]?.find((m) => m.id === messageId)
+    updateMessage(sessionId, messageId, {
+      toolActivities: [...(currentMsg?.toolActivities || []), runningActivity],
+    })
+
+    // Complete the tool after a delay
+    setTimeout(() => {
+      const updatedMsg = messages[sessionId]?.find((m) => m.id === messageId)
+      if (updatedMsg) {
+        const updatedActivities = (updatedMsg.toolActivities || []).map((a) =>
+          a.id === runningActivity.id ? { ...a, status: 'completed' as const, output: tool.output } : a
+        )
+        updateMessage(sessionId, messageId, { toolActivities: updatedActivities })
+      }
+    }, 2000 + Math.random() * 2000)
+  }, [messages, updateMessage])
 
   const handleSend = useCallback(async () => {
     if (!input.trim() || isStreaming || !activeSessionId) return
@@ -324,6 +718,11 @@ export function ChatPanel() {
     }
 
     addMessage(activeSessionId, assistantMessage)
+
+    // Simulate tool activity injection after a short delay
+    setTimeout(() => {
+      injectSimulatedTool(activeSessionId, assistantMessageId, 0)
+    }, 1500)
 
     try {
       const response = await fetch('/api/chat', {
@@ -391,12 +790,15 @@ export function ChatPanel() {
     } finally {
       setIsStreaming(false)
     }
-  }, [input, isStreaming, activeSessionId, selectedModel, currentMessages, addMessage, updateMessage, setIsStreaming, messages])
+  }, [input, isStreaming, activeSessionId, selectedModel, currentMessages, addMessage, updateMessage, setIsStreaming, messages, injectSimulatedTool])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSend()
+    }
+    if (e.key === 'Escape') {
+      setShowReferencePopup(false)
     }
   }
 
@@ -412,8 +814,58 @@ export function ChatPanel() {
     addSession(newSession)
   }
 
+  // Filtered reference items
+  const filteredReferences = REFERENCE_ITEMS.filter((item) =>
+    item.name.toLowerCase().includes(referenceFilter.toLowerCase())
+  )
+
   return (
-    <div className="flex h-full">
+    <div
+      className="flex h-full relative"
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {/* Drag & Drop overlay */}
+      <AnimatePresence>
+        {isDragOver && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-0 z-40 flex items-center justify-center bg-hermes-bg/80 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.9 }}
+              className="flex flex-col items-center gap-4 p-10 rounded-2xl border-2 border-dashed border-hermes-gold/50 bg-hermes-bg/50"
+            >
+              <div className="w-16 h-16 rounded-2xl bg-hermes-gold/10 flex items-center justify-center">
+                <Upload className="w-8 h-8 text-hermes-gold" />
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-semibold text-hermes-gold">Drop files here</p>
+                <p className="text-sm text-muted-foreground mt-1">Files will be attached to your message</p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* @ Reference popup */}
+      <AnimatePresence>
+        {showReferencePopup && filteredReferences.length > 0 && (
+          <ReferencePopup
+            items={filteredReferences}
+            onSelect={handleReferenceSelect}
+            onClose={() => setShowReferencePopup(false)}
+            position={referencePopupPosition}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Main chat area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
@@ -492,35 +944,51 @@ export function ChatPanel() {
         </div>
 
         {/* Messages area */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar">
+        <div ref={chatAreaRef} className="flex-1 overflow-y-auto custom-scrollbar">
           {currentMessages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center gap-4 px-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-hermes-gold/20 to-hermes-bronze/20 border border-hermes-bronze/30 flex items-center justify-center">
-                <Zap className="w-8 h-8 text-hermes-gold" />
+            <div className="h-full flex flex-col items-center justify-center gap-4 px-4 animate-fade-in-up">
+              {/* Logo with glow pulse */}
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-hermes-gold/20 to-hermes-bronze/20 border border-hermes-bronze/30 flex items-center justify-center animate-glow-pulse">
+                <Zap className="w-10 h-10 text-hermes-gold" />
               </div>
               <div className="text-center">
-                <h2 className="text-xl font-bold text-hermes-gold mb-2">Welcome to Hermes</h2>
+                <h2 className="text-2xl font-bold text-hermes-gold mb-2">Welcome to Hermes</h2>
                 <p className="text-sm text-muted-foreground max-w-md">
                   Your AI agent workspace. Start a conversation, use tools, or manage your agents — all in one place.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2 justify-center max-w-lg mt-4">
-                {['Write a Python script', 'Search the web for AI news', 'Analyze my project files', 'Create a cron job'].map((suggestion) => (
-                  <button
-                    key={suggestion}
-                    onClick={() => setInput(suggestion)}
-                    className="px-3 py-1.5 rounded-full border border-hermes-border text-xs text-muted-foreground hover:text-hermes-gold hover:border-hermes-bronze transition-colors"
-                  >
-                    {suggestion}
-                  </button>
+
+              {/* Suggestion chips grouped by category */}
+              <div className="max-w-lg mt-4 space-y-3">
+                {['Get Started', 'Explore'].map((category) => (
+                  <div key={category}>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{category}</p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      {SUGGESTION_CHIPS.filter((s) => s.category === category).map((suggestion) => {
+                        const Icon = suggestion.icon
+                        return (
+                          <button
+                            key={suggestion.label}
+                            onClick={() => setInput(suggestion.label)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hermes-border text-xs text-muted-foreground hover:text-hermes-gold hover:border-hermes-bronze transition-all hover:bg-hermes-surface/30"
+                          >
+                            <Icon className="w-3 h-3" />
+                            {suggestion.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
           ) : (
             <div className="py-4">
               {currentMessages.map((message) => (
-                <ChatMessage key={message.id} message={message} />
+                <ChatMessage key={message.id} message={message} showActions />
               ))}
+              {/* Typing indicator */}
+              {showTypingIndicator && <TypingIndicator />}
               <div ref={messagesEndRef} />
             </div>
           )}
@@ -531,13 +999,33 @@ export function ChatPanel() {
 
         {/* Input area */}
         <div className="px-4 py-3 bg-hermes-sidebar/30">
+          {/* Attachment chips */}
+          <AnimatePresence>
+            {attachments.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="flex flex-wrap gap-2 mb-2"
+              >
+                {attachments.map((att) => (
+                  <AttachmentChip
+                    key={att.id}
+                    name={att.name}
+                    onRemove={() => removeAttachment(att.id)}
+                  />
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <div className="relative">
             <textarea
               ref={textareaRef}
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              placeholder="Message Hermes..."
+              placeholder="Message Hermes... (type @ to reference files)"
               rows={1}
               className="w-full resize-none rounded-xl bg-hermes-bg border border-hermes-border focus:border-hermes-bronze focus:ring-1 focus:ring-hermes-bronze/30 px-4 py-3 pr-12 text-sm text-hermes-cornsilk placeholder:text-muted-foreground outline-none transition-colors"
             />

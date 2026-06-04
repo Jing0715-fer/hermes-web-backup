@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Zap,
+  X,
 } from 'lucide-react'
 import { useAppStore, type PanelType } from '@/lib/store'
 import {
@@ -27,6 +28,12 @@ import {
 } from '@/components/ui/tooltip'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Switch } from '@/components/ui/switch'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 
 interface NavItem {
   id: PanelType
@@ -47,7 +54,83 @@ const navItems: NavItem[] = [
   { id: 'settings', icon: Settings, label: 'Settings' },
 ]
 
-export function Sidebar() {
+// Mobile sidebar using Sheet component
+function MobileSidebar() {
+  const { activePanel, setActivePanel, mobileSidebarOpen, setMobileSidebarOpen, voiceEnabled, toggleVoice } = useAppStore()
+
+  return (
+    <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
+      <SheetContent side="left" className="w-64 bg-hermes-sidebar border-hermes-border p-0">
+        <SheetHeader className="px-4 pt-4 pb-2 border-b border-hermes-border">
+          <SheetTitle className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-hermes-gold to-hermes-bronze flex items-center justify-center">
+              <Zap className="w-4 h-4 text-hermes-bg" />
+            </div>
+            <span className="text-hermes-gold font-bold text-lg">Hermes</span>
+          </SheetTitle>
+        </SheetHeader>
+
+        {/* Navigation - always showing labels */}
+        <nav className="flex-1 py-2 px-2 overflow-y-auto custom-scrollbar">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const isActive = activePanel === item.id
+
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActivePanel(item.id)}
+                className={`
+                  w-full flex items-center gap-3 rounded-lg px-3 py-2.5 mb-0.5 transition-all duration-150
+                  ${isActive
+                    ? 'bg-hermes-surface text-hermes-gold shadow-sm border border-hermes-bronze/30'
+                    : 'text-muted-foreground hover:bg-hermes-surface/50 hover:text-hermes-cornsilk'
+                  }
+                `}
+              >
+                <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`} />
+                <span className="text-sm font-medium whitespace-nowrap">{item.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+
+        {/* Bottom section */}
+        <div className="border-t border-hermes-border p-3 space-y-3">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={toggleVoice}
+              className={`p-1.5 rounded-lg transition-colors ${
+                voiceEnabled
+                  ? 'text-hermes-gold bg-hermes-gold/10'
+                  : 'text-muted-foreground hover:text-hermes-cornsilk hover:bg-hermes-surface/50'
+              }`}
+            >
+              {voiceEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+            </button>
+            <span className="text-xs text-muted-foreground">Voice</span>
+            <Switch
+              checked={voiceEnabled}
+              onCheckedChange={toggleVoice}
+              className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border ml-auto"
+            />
+          </div>
+          <div className="flex items-center gap-3">
+            <Avatar className="w-7 h-7 border border-hermes-bronze/50">
+              <AvatarFallback className="bg-hermes-surface text-hermes-gold text-[10px] font-bold">
+                H
+              </AvatarFallback>
+            </Avatar>
+            <span className="text-sm text-hermes-cornsilk truncate">Hermes User</span>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+// Desktop sidebar (original)
+function DesktopSidebar() {
   const { activePanel, setActivePanel, sidebarExpanded, toggleSidebar, voiceEnabled, toggleVoice } = useAppStore()
 
   return (
@@ -181,5 +264,20 @@ export function Sidebar() {
         </button>
       </motion.aside>
     </TooltipProvider>
+  )
+}
+
+export function Sidebar() {
+  return (
+    <>
+      {/* Desktop sidebar - hidden on mobile */}
+      <div className="hidden md:block h-full">
+        <DesktopSidebar />
+      </div>
+      {/* Mobile sidebar - shown on mobile */}
+      <div className="md:hidden">
+        <MobileSidebar />
+      </div>
+    </>
   )
 }

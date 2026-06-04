@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   UserCog,
   Plus,
@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Sparkles,
   Settings,
+  Loader2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -21,9 +22,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Switch } from '@/components/ui/switch'
+import { toast } from 'sonner'
 
 interface Profile {
   id: string
@@ -37,31 +40,19 @@ interface Profile {
 
 const MOCK_PROFILES: Profile[] = [
   {
-    id: '1',
-    name: 'Default',
-    isActive: true,
+    id: '1', name: 'Default', isActive: true,
     description: 'Default profile with full access to all features',
-    hasIsolatedConfig: false,
-    hasIsolatedSkills: false,
-    hasIsolatedSessions: false,
+    hasIsolatedConfig: false, hasIsolatedSkills: false, hasIsolatedSessions: false,
   },
   {
-    id: '2',
-    name: 'Work',
-    isActive: false,
+    id: '2', name: 'Work', isActive: false,
     description: 'Work profile with isolated sessions and custom tools',
-    hasIsolatedConfig: true,
-    hasIsolatedSkills: true,
-    hasIsolatedSessions: true,
+    hasIsolatedConfig: true, hasIsolatedSkills: true, hasIsolatedSessions: true,
   },
   {
-    id: '3',
-    name: 'Research',
-    isActive: false,
+    id: '3', name: 'Research', isActive: false,
     description: 'Research-focused profile with web search and analysis tools',
-    hasIsolatedConfig: true,
-    hasIsolatedSkills: false,
-    hasIsolatedSessions: true,
+    hasIsolatedConfig: true, hasIsolatedSkills: false, hasIsolatedSessions: true,
   },
 ]
 
@@ -70,11 +61,25 @@ export function ProfilesPanel() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [newProfileName, setNewProfileName] = useState('')
   const [newProfileDesc, setNewProfileDesc] = useState('')
+  const [newIsolatedConfig, setNewIsolatedConfig] = useState(false)
+  const [newIsolatedSkills, setNewIsolatedSkills] = useState(false)
+  const [newIsolatedSessions, setNewIsolatedSessions] = useState(false)
+  const [switchingProfile, setSwitchingProfile] = useState(false)
+  const [switchingTo, setSwitchingTo] = useState<string | null>(null)
 
   const switchProfile = (id: string) => {
-    setProfiles((prev) =>
-      prev.map((p) => ({ ...p, isActive: p.id === id }))
-    )
+    setSwitchingProfile(true)
+    setSwitchingTo(id)
+
+    // Simulate a brief loading state
+    setTimeout(() => {
+      setProfiles((prev) =>
+        prev.map((p) => ({ ...p, isActive: p.id === id }))
+      )
+      setSwitchingProfile(false)
+      setSwitchingTo(null)
+      toast.success('Profile Switched', { description: `Now using ${profiles.find((p) => p.id === id)?.name} profile.` })
+    }, 800)
   }
 
   const deleteProfile = (id: string) => {
@@ -95,32 +100,56 @@ export function ProfilesPanel() {
       name: newProfileName.trim(),
       isActive: false,
       description: newProfileDesc.trim() || 'Custom profile',
-      hasIsolatedConfig: false,
-      hasIsolatedSkills: false,
-      hasIsolatedSessions: false,
+      hasIsolatedConfig: newIsolatedConfig,
+      hasIsolatedSkills: newIsolatedSkills,
+      hasIsolatedSessions: newIsolatedSessions,
     }
     setProfiles((prev) => [...prev, newProfile])
     setNewProfileName('')
     setNewProfileDesc('')
+    setNewIsolatedConfig(false)
+    setNewIsolatedSkills(false)
+    setNewIsolatedSessions(false)
     setDialogOpen(false)
   }
 
   return (
-    <div className="h-full flex flex-col p-4">
+    <div className="h-full flex flex-col p-4 relative">
+      {/* Loading overlay for profile switch */}
+      <AnimatePresence>
+        {switchingProfile && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-0 z-50 bg-hermes-bg/80 backdrop-blur-sm flex items-center justify-center rounded-lg"
+          >
+            <motion.div
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.8 }}
+              className="flex flex-col items-center gap-3"
+            >
+              <Loader2 className="w-8 h-8 text-hermes-gold animate-spin" />
+              <span className="text-sm text-hermes-gold">Switching profile...</span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-bold text-hermes-gold">Profiles</h2>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8">
-              <Plus className="w-4 h-4 mr-1" /> New Profile
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="bg-hermes-surface border-hermes-border">
+          <Button size="sm" className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8" onClick={() => setDialogOpen(true)}>
+            <Plus className="w-4 h-4 mr-1" /> New Profile
+          </Button>
+          <DialogContent className="bg-hermes-surface border-hermes-border max-w-md">
             <DialogHeader>
               <DialogTitle className="text-hermes-gold">Create Profile</DialogTitle>
               <DialogDescription className="text-muted-foreground">Create a new isolated profile</DialogDescription>
             </DialogHeader>
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div>
                 <label className="text-xs text-muted-foreground mb-1 block">Profile Name</label>
                 <Input
@@ -132,12 +161,60 @@ export function ProfilesPanel() {
               </div>
               <div>
                 <label className="text-xs text-muted-foreground mb-1 block">Description</label>
-                <Input
+                <Textarea
                   value={newProfileDesc}
                   onChange={(e) => setNewProfileDesc(e.target.value)}
                   placeholder="What is this profile for?"
-                  className="bg-hermes-bg border-hermes-border text-hermes-cornsilk"
+                  className="bg-hermes-bg border-hermes-border text-hermes-cornsilk resize-none"
+                  rows={2}
                 />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground mb-2 block">Isolation Settings</label>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-hermes-bg border border-hermes-border">
+                    <div className="flex items-center gap-2">
+                      <Settings className="w-4 h-4 text-hermes-teal" />
+                      <div>
+                        <span className="text-xs text-hermes-cornsilk">Isolated Config</span>
+                        <p className="text-[10px] text-muted-foreground">Separate provider and model settings</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={newIsolatedConfig}
+                      onCheckedChange={setNewIsolatedConfig}
+                      className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-hermes-bg border border-hermes-border">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-hermes-teal" />
+                      <div>
+                        <span className="text-xs text-hermes-cornsilk">Isolated Skills</span>
+                        <p className="text-[10px] text-muted-foreground">Separate installed skills</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={newIsolatedSkills}
+                      onCheckedChange={setNewIsolatedSkills}
+                      className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-hermes-bg border border-hermes-border">
+                    <div className="flex items-center gap-2">
+                      <MessageSquare className="w-4 h-4 text-hermes-teal" />
+                      <div>
+                        <span className="text-xs text-hermes-cornsilk">Isolated Sessions</span>
+                        <p className="text-[10px] text-muted-foreground">Separate chat sessions</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={newIsolatedSessions}
+                      onCheckedChange={setNewIsolatedSessions}
+                      className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
             <DialogFooter>
@@ -153,30 +230,53 @@ export function ProfilesPanel() {
         {profiles.map((profile) => (
           <motion.div
             key={profile.id}
+            layout
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
           >
             <Card className={`bg-hermes-surface border-hermes-border hover:border-hermes-bronze/30 transition-colors ${profile.isActive ? 'ring-1 ring-hermes-gold/30' : ''}`}>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 ${
                       profile.isActive
                         ? 'bg-hermes-gold/20 border border-hermes-gold/40'
+                        : switchingTo === profile.id
+                        ? 'bg-hermes-gold/10 border border-hermes-gold/20'
                         : 'bg-hermes-bg border border-hermes-border'
                     }`}>
-                      <UserCog className={`w-5 h-5 ${profile.isActive ? 'text-hermes-gold' : 'text-muted-foreground'}`} />
+                      <UserCog className={`w-5 h-5 transition-colors duration-300 ${profile.isActive ? 'text-hermes-gold' : 'text-muted-foreground'}`} />
                     </div>
                     <div>
                       <CardTitle className="text-sm text-hermes-gold">{profile.name}</CardTitle>
                       <CardDescription className="text-[10px]">{profile.description}</CardDescription>
                     </div>
                   </div>
-                  {profile.isActive && (
-                    <Badge className="bg-hermes-gold/20 text-hermes-gold border-hermes-gold/30 text-[10px]">
-                      <Check className="w-3 h-3 mr-0.5" /> Active
-                    </Badge>
-                  )}
+                  <AnimatePresence mode="wait">
+                    {profile.isActive ? (
+                      <motion.div
+                        key="active"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      >
+                        <Badge className="bg-hermes-gold/20 text-hermes-gold border-hermes-gold/30 text-[10px]">
+                          <Check className="w-3 h-3 mr-0.5" /> Active
+                        </Badge>
+                      </motion.div>
+                    ) : switchingTo === profile.id ? (
+                      <motion.div
+                        key="switching"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                      >
+                        <Loader2 className="w-4 h-4 text-hermes-gold animate-spin" />
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </div>
               </CardHeader>
               <CardContent className="pt-0">
@@ -208,6 +308,7 @@ export function ProfilesPanel() {
                       size="sm"
                       variant="outline"
                       onClick={() => switchProfile(profile.id)}
+                      disabled={switchingProfile}
                       className="h-7 text-xs border-hermes-border text-muted-foreground hover:text-hermes-gold"
                     >
                       Switch to Profile
