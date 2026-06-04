@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Zap,
   X,
+  Search,
 } from 'lucide-react'
 import { useAppStore, type PanelType } from '@/lib/store'
 import {
@@ -34,6 +35,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { ThemeToggle } from '@/components/hermes/theme-toggle'
+import { NotificationCenter } from '@/components/hermes/notification-center'
 
 interface NavItem {
   id: PanelType
@@ -94,6 +97,12 @@ function MobileSidebar() {
             )
           })}
         </nav>
+
+        {/* Quick actions */}
+        <div className="px-3 py-2 border-t border-hermes-border flex items-center gap-1">
+          <ThemeToggle showLabel />
+          <NotificationCenter />
+        </div>
 
         {/* Bottom section */}
         <div className="border-t border-hermes-border p-3 space-y-3">
@@ -206,7 +215,26 @@ function DesktopSidebar() {
         </nav>
 
         {/* Bottom section */}
-        <div className="border-t border-hermes-border p-2 space-y-2 flex-shrink-0">
+        <div className="border-t border-hermes-border p-2 space-y-1.5 flex-shrink-0">
+          {/* Theme + Notifications row */}
+          <div className={`flex items-center gap-1 ${sidebarExpanded ? '' : 'justify-center'}`}>
+            <ThemeToggle showLabel={sidebarExpanded} />
+            <NotificationCenter />
+            {sidebarExpanded && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
+                    className="p-1.5 rounded-lg text-muted-foreground hover:text-hermes-cornsilk hover:bg-hermes-surface/50 transition-colors"
+                  >
+                    <Search className="w-4 h-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right" className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">Command Palette (⌘K)</TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+
           {/* Voice toggle */}
           <div className={`flex items-center gap-2 ${sidebarExpanded ? '' : 'justify-center'}`}>
             <Tooltip>

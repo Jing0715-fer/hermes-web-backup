@@ -39,6 +39,8 @@ import {
   Terminal,
   Search,
   Sparkles,
+  Download,
+  Share,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -814,6 +816,60 @@ export function ChatPanel() {
     addSession(newSession)
   }
 
+  const handleExportChat = () => {
+    if (!activeSessionId || currentMessages.length === 0) {
+      toast.error('No messages to export')
+      return
+    }
+
+    const session = sessions.find(s => s.id === activeSessionId)
+    const markdown = `# ${session?.name || 'Chat Export'}\n\nExported: ${new Date().toLocaleString()}\nModel: ${selectedModel}\n\n---\n\n${currentMessages
+      .map((m) => {
+        const role = m.role === 'user' ? '👤 User' : m.role === 'assistant' ? '🤖 Assistant' : '🔧 System'
+        const time = new Date(m.timestamp).toLocaleTimeString()
+        return `### ${role} (${time})\n\n${m.content}\n`
+      })
+      .join('\n---\n\n')}`
+
+    const blob = new Blob([markdown], { type: 'text/markdown' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `hermes-chat-${new Date().toISOString().slice(0, 10)}.md`
+    a.click()
+    URL.revokeObjectURL(url)
+    toast.success('Chat exported as Markdown')
+  }
+
+  const handleExportJSON = () => {
+    if (!activeSessionId || currentMessages.length === 0) {
+      toast.error('No messages to export')
+      return
+    }
+
+    const data = {
+      sessionId: activeSessionId,
+      sessionName: sessions.find(s => s.id === activeSessionId)?.name,
+      model: selectedModel,
+      exportedAt: new Date().toISOString(),
+      messages: currentMessages.map(m => ({
+        role: m.role,
+        content: m.content,
+        timestamp: new Date(m.timestamp).toISOString(),
+        toolActivities: m.toolActivities || [],
+      })),
+    }
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `hermes-chat-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+    toast.success('Chat exported as JSON')
+  }
+
   // Filtered reference items
   const filteredReferences = REFERENCE_ITEMS.filter((item) =>
     item.name.toLowerCase().includes(referenceFilter.toLowerCase())
@@ -925,6 +981,40 @@ export function ChatPanel() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Attach File</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-gold">
+                        <Share className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48 bg-hermes-surface border-hermes-border">
+                      <DropdownMenuItem
+                        onClick={() => handleExportChat()}
+                        className="text-hermes-cornsilk focus:bg-hermes-gold/10 focus:text-hermes-gold gap-2"
+                      >
+                        <FileText className="w-4 h-4 text-hermes-teal" />
+                        <div>
+                          <div className="text-sm">Export as Markdown</div>
+                          <div className="text-[10px] text-muted-foreground">.md file</div>
+                        </div>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => handleExportJSON()}
+                        className="text-hermes-cornsilk focus:bg-hermes-gold/10 focus:text-hermes-gold gap-2"
+                      >
+                        <Download className="w-4 h-4 text-hermes-amber" />
+                        <div>
+                          <div className="text-sm">Export as JSON</div>
+                          <div className="text-[10px] text-muted-foreground">.json file</div>
+                        </div>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TooltipTrigger>
+                <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Export Chat</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>

@@ -90,6 +90,40 @@
   --sidebar-ring: #CD7F32;
 }
 
+.light {
+  --background: #f8f9fa;
+  --foreground: #1c2128;
+  --card: #ffffff;
+  --card-foreground: #1c2128;
+  --popover: #ffffff;
+  --popover-foreground: #1c2128;
+  --primary: #b8860b;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f1f3;
+  --secondary-foreground: #1c2128;
+  --muted: #f0f1f3;
+  --muted-foreground: #57606a;
+  --accent: #f0f1f3;
+  --accent-foreground: #b8860b;
+  --destructive: #cf222e;
+  --border: #d0d7de;
+  --input: #d0d7de;
+  --ring: #b8860b;
+  --chart-1: #b8860b;
+  --chart-2: #0969da;
+  --chart-3: #1a7f37;
+  --chart-4: #9a6700;
+  --chart-5: #cf222e;
+  --sidebar: #f0f1f3;
+  --sidebar-foreground: #1c2128;
+  --sidebar-primary: #b8860b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #b8860b;
+  --sidebar-border: #d0d7de;
+  --sidebar-ring: #b8860b;
+}
+
 .dark {
   --background: #0d1117;
   --foreground: #FFF8DC;
@@ -258,6 +292,107 @@ textarea:focus, input:focus, [contenteditable]:focus {
 .animate-fade-in-up {
   animation: fade-in-up 0.35s ease-out;
 }
+
+/* Subtle scale animation for interactive elements */
+@keyframes subtle-scale {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+/* Slide in from left */
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in-left {
+  animation: slide-in-left 0.2s ease-out;
+}
+
+/* Slide in from right */
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in-right {
+  animation: slide-in-right 0.2s ease-out;
+}
+
+/* Badge bounce animation */
+@keyframes badge-bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* Notification dot pulse */
+@keyframes notif-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Better hover transitions for cards */
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Subtle border glow on hover */
+.hover-glow {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hover-glow:hover {
+  border-color: rgba(255, 215, 0, 0.3);
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.05);
+}
+
+/* Active press effect */
+.press-effect:active {
+  transform: scale(0.97);
+}
+
+/* Light theme overrides for hermes-specific colors */
+.light .bg-hermes-bg { background-color: #f8f9fa; }
+.light .bg-hermes-sidebar { background-color: #f0f1f3; }
+.light .bg-hermes-surface { background-color: #ffffff; }
+.light .border-hermes-border { border-color: #d0d7de; }
+.light .text-hermes-cornsilk { color: #1c2128; }
+.light .text-hermes-gold { color: #b8860b; }
+.light .text-hermes-bronze { color: #9a6700; }
+.light .text-hermes-amber { color: #9a6700; }
+.light .text-hermes-teal { color: #0969da; }
+.light .text-hermes-success { color: #1a7f37; }
+.light .text-hermes-error { color: #cf222e; }
+.light .text-hermes-warning { color: #9a6700; }
+.light .text-muted-foreground { color: #57606a; }
+.light .from-hermes-gold { --tw-gradient-from: #b8860b; }
+.light .to-hermes-bronze { --tw-gradient-to: #9a6700; }
+.light .border-hermes-bronze { border-color: #9a6700; }
+
+/* Custom command palette styling for dark theme */
+.dark [cmdk-root] {
+  background: #1c2128;
+  border: 1px solid #30363d;
+}
+.dark [cmdk-input] {
+  color: #FFF8DC;
+}
+.dark [cmdk-item][aria-selected="true"] {
+  background: rgba(255, 215, 0, 0.1);
+  color: #FFD700;
+}
+
+/* Light theme command palette */
+.light [cmdk-root] {
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+}
+.light [cmdk-input] {
+  color: #1c2128;
+}
+
 
 /* Typing indicator bounce */
 @keyframes typing-bounce {

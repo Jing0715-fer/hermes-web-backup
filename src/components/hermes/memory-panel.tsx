@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useMemo, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   Brain,
   Save,
@@ -10,14 +10,83 @@ import {
   Settings,
   Database,
   BarChart3,
+  Search,
+  Plus,
+  Trash2,
+  Pencil,
+  Check,
+  X,
+  Pin,
+  PinOff,
+  Clock,
+  HardDrive,
+  Zap,
+  BookOpen,
+  Shield,
+  FolderOpen,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Input } from '@/components/ui/input'
+import { Progress } from '@/components/ui/progress'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { formatDistanceToNow } from 'date-fns'
 
-const MOCK_MEMORY = {
-  'USER.md': {
+// ─── Types ────────────────────────────────────────────────────────
+
+type MemoryType = 'user' | 'memory' | 'system' | 'custom'
+
+interface MemoryEntry {
+  id: string
+  name: string
+  type: MemoryType
+  content: string
+  updatedAt: number
+  createdAt: number
+  pinned: boolean
+  size: number // in bytes
+}
+
+// ─── Mock Data ────────────────────────────────────────────────────
+
+const INITIAL_MEMORIES: MemoryEntry[] = [
+  {
+    id: 'mem-user-1',
+    name: 'USER.md',
     type: 'user',
     content: `# User Profile
 - Name: Hermes User
@@ -26,8 +95,13 @@ const MOCK_MEMORY = {
 - Interests: AI, Web Development, Open Source
 - Communication Style: Concise, technical`,
     updatedAt: Date.now() - 3600000,
+    createdAt: Date.now() - 86400000 * 7,
+    pinned: true,
+    size: 178,
   },
-  'MEMORY.md': {
+  {
+    id: 'mem-memory-1',
+    name: 'MEMORY.md',
     type: 'memory',
     content: `# Persistent Memory
 ## Recent Context
@@ -46,8 +120,13 @@ const MOCK_MEMORY = {
 - Prefer functional components over class components
 - Use Tailwind CSS for styling`,
     updatedAt: Date.now() - 7200000,
+    createdAt: Date.now() - 86400000 * 5,
+    pinned: false,
+    size: 412,
   },
-  'SYSTEM.md': {
+  {
+    id: 'mem-system-1',
+    name: 'SYSTEM.md',
     type: 'system',
     content: `# System Instructions
 You are Hermes, an advanced AI assistant created by Nous Research.
@@ -64,132 +143,643 @@ You are Hermes, an advanced AI assistant created by Nous Research.
 - Show tool activities transparently
 - Ask for clarification when needed`,
     updatedAt: Date.now() - 86400000,
+    createdAt: Date.now() - 86400000 * 14,
+    pinned: false,
+    size: 356,
+  },
+  {
+    id: 'mem-custom-1',
+    name: 'project-context.md',
+    type: 'custom',
+    content: `# Project Context
+## Architecture
+- Next.js 16 App Router with Server Components
+- Prisma ORM with SQLite for persistence
+- Socket.io for real-time communication
+
+## API Endpoints
+- /api/chat - Main chat endpoint with streaming
+- /api/memory - Memory CRUD operations
+- /api/skills - Skills management
+- /api/agents - Agent task delegation
+
+## Current Sprint
+- Memory panel enhancement
+- Search and filter capabilities
+- Inline editing and pinning`,
+    updatedAt: Date.now() - 1800000,
+    createdAt: Date.now() - 86400000 * 2,
+    pinned: true,
+    size: 445,
+  },
+  {
+    id: 'mem-custom-2',
+    name: 'api-reference.md',
+    type: 'custom',
+    content: `# API Reference Notes
+## Authentication
+- NextAuth.js v4 with JWT strategy
+- Session-based with CSRF protection
+
+## Rate Limiting
+- 100 requests per minute per user
+- 10 concurrent connections max
+
+## Response Format
+- JSON with status, data, error fields
+- Streaming SSE for chat endpoints`,
+    updatedAt: Date.now() - 14400000,
+    createdAt: Date.now() - 86400000 * 3,
+    pinned: false,
+    size: 267,
+  },
+]
+
+const MAX_MEMORY_SIZE = 10240 // 10KB simulated limit
+
+// ─── Helpers ──────────────────────────────────────────────────────
+
+const TYPE_CONFIG: Record<MemoryType, { icon: typeof Brain; label: string; color: string; bgColor: string; borderColor: string }> = {
+  user: {
+    icon: User,
+    label: 'User',
+    color: 'text-hermes-gold',
+    bgColor: 'bg-hermes-gold/10',
+    borderColor: 'border-hermes-gold/30',
+  },
+  memory: {
+    icon: Brain,
+    label: 'Memory',
+    color: 'text-hermes-teal',
+    bgColor: 'bg-hermes-teal/10',
+    borderColor: 'border-hermes-teal/30',
+  },
+  system: {
+    icon: Shield,
+    label: 'System',
+    color: 'text-hermes-warning',
+    bgColor: 'bg-hermes-warning/10',
+    borderColor: 'border-hermes-warning/30',
+  },
+  custom: {
+    icon: FolderOpen,
+    label: 'Custom',
+    color: 'text-hermes-success',
+    bgColor: 'bg-hermes-success/10',
+    borderColor: 'border-hermes-success/30',
   },
 }
 
+function formatRelativeTime(timestamp: number): string {
+  try {
+    return formatDistanceToNow(timestamp, { addSuffix: true })
+  } catch {
+    return new Date(timestamp).toLocaleDateString()
+  }
+}
+
+function formatByteSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  return `${(bytes / 1024).toFixed(1)} KB`
+}
+
+// ─── Component ────────────────────────────────────────────────────
+
 export function MemoryPanel() {
-  const [activeTab, setActiveTab] = useState('USER.md')
-  const [editContent, setEditContent] = useState(MOCK_MEMORY['USER.md'].content)
-  const [isEditing, setIsEditing] = useState(false)
+  const [memories, setMemories] = useState<MemoryEntry[]>(INITIAL_MEMORIES)
+  const [search, setSearch] = useState('')
+  const [filterType, setFilterType] = useState<'all' | MemoryType>('all')
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editContent, setEditContent] = useState('')
+  const [addDialogOpen, setAddDialogOpen] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newType, setNewType] = useState<MemoryType>('custom')
+  const [newContent, setNewContent] = useState('')
 
-  const handleTabChange = (tab: string) => {
-    setActiveTab(tab)
-    setEditContent(MOCK_MEMORY[tab as keyof typeof MOCK_MEMORY]?.content || '')
-    setIsEditing(false)
-  }
+  // ─── Computed ────────────────────────────────────────────────
 
-  const stats = {
-    totalEntries: Object.keys(MOCK_MEMORY).length,
-    totalSize: Object.values(MOCK_MEMORY).reduce((acc, m) => acc + m.content.length, 0),
-    lastUpdated: Math.max(...Object.values(MOCK_MEMORY).map((m) => m.updatedAt)),
-  }
+  const filteredMemories = useMemo(() => {
+    let result = memories
+
+    // Filter by type
+    if (filterType !== 'all') {
+      result = result.filter((m) => m.type === filterType)
+    }
+
+    // Filter by search
+    if (search.trim()) {
+      const q = search.toLowerCase()
+      result = result.filter(
+        (m) =>
+          m.name.toLowerCase().includes(q) ||
+          m.content.toLowerCase().includes(q)
+      )
+    }
+
+    // Sort: pinned first, then by updatedAt descending
+    return [...result].sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
+      return b.updatedAt - a.updatedAt
+    })
+  }, [memories, filterType, search])
+
+  const totalSize = useMemo(
+    () => memories.reduce((acc, m) => acc + m.size, 0),
+    [memories]
+  )
+
+  const usagePercent = useMemo(
+    () => Math.min((totalSize / MAX_MEMORY_SIZE) * 100, 100),
+    [totalSize]
+  )
+
+  // ─── Handlers ────────────────────────────────────────────────
+
+  const startEdit = useCallback((entry: MemoryEntry) => {
+    setEditingId(entry.id)
+    setEditContent(entry.content)
+  }, [])
+
+  const cancelEdit = useCallback(() => {
+    setEditingId(null)
+    setEditContent('')
+  }, [])
+
+  const saveEdit = useCallback(() => {
+    if (!editingId) return
+    setMemories((prev) =>
+      prev.map((m) =>
+        m.id === editingId
+          ? { ...m, content: editContent, updatedAt: Date.now(), size: new Blob([editContent]).size }
+          : m
+      )
+    )
+    setEditingId(null)
+    setEditContent('')
+  }, [editingId, editContent])
+
+  const deleteMemory = useCallback((id: string) => {
+    setMemories((prev) => prev.filter((m) => m.id !== id))
+    if (editingId === id) cancelEdit()
+  }, [editingId, cancelEdit])
+
+  const togglePin = useCallback((id: string) => {
+    setMemories((prev) =>
+      prev.map((m) =>
+        m.id === id ? { ...m, pinned: !m.pinned } : m
+      )
+    )
+  }, [])
+
+  const addMemory = useCallback(() => {
+    if (!newName.trim() || !newContent.trim()) return
+    const entry: MemoryEntry = {
+      id: `mem-${Date.now()}`,
+      name: newName.trim().endsWith('.md') ? newName.trim() : `${newName.trim()}.md`,
+      type: newType,
+      content: newContent,
+      updatedAt: Date.now(),
+      createdAt: Date.now(),
+      pinned: false,
+      size: new Blob([newContent]).size,
+    }
+    setMemories((prev) => [entry, ...prev])
+    setNewName('')
+    setNewContent('')
+    setNewType('custom')
+    setAddDialogOpen(false)
+  }, [newName, newContent, newType])
+
+  const handleEditKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault()
+        saveEdit()
+      } else if (e.key === 'Escape') {
+        cancelEdit()
+      }
+    },
+    [saveEdit, cancelEdit]
+  )
+
+  // ─── Render ──────────────────────────────────────────────────
 
   return (
     <div className="h-full flex flex-col p-4">
+      {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-bold text-hermes-gold">Memory</h2>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="border-hermes-border text-muted-foreground">
-            <Database className="w-3 h-3 mr-1" />
-            {stats.totalEntries} entries
-          </Badge>
+        <h2 className="text-lg font-bold text-hermes-gold flex items-center gap-2">
+          <Brain className="w-5 h-5" />
+          Memory
+        </h2>
+        <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button
+              size="sm"
+              className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8"
+            >
+              <Plus className="w-4 h-4 mr-1" /> Add Memory
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="bg-hermes-surface border-hermes-border sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="text-hermes-gold">Add New Memory</DialogTitle>
+              <DialogDescription className="text-muted-foreground">
+                Create a new memory entry. It will be stored persistently.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <div className="flex gap-3">
+                <div className="flex-1">
+                  <label className="text-xs text-muted-foreground mb-1.5 block">Name</label>
+                  <Input
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="e.g. project-notes"
+                    className="bg-hermes-bg border-hermes-border focus:border-hermes-bronze text-hermes-cornsilk placeholder:text-muted-foreground"
+                  />
+                </div>
+                <div className="w-32">
+                  <label className="text-xs text-muted-foreground mb-1.5 block">Type</label>
+                  <Select value={newType} onValueChange={(v) => setNewType(v as MemoryType)}>
+                    <SelectTrigger className="bg-hermes-bg border-hermes-border text-hermes-cornsilk">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-hermes-surface border-hermes-border">
+                      <SelectItem value="user" className="text-hermes-cornsilk focus:text-hermes-gold">
+                        <span className="flex items-center gap-2"><User className="w-3 h-3 text-hermes-gold" /> User</span>
+                      </SelectItem>
+                      <SelectItem value="memory" className="text-hermes-cornsilk focus:text-hermes-gold">
+                        <span className="flex items-center gap-2"><Brain className="w-3 h-3 text-hermes-teal" /> Memory</span>
+                      </SelectItem>
+                      <SelectItem value="system" className="text-hermes-cornsilk focus:text-hermes-gold">
+                        <span className="flex items-center gap-2"><Shield className="w-3 h-3 text-hermes-warning" /> System</span>
+                      </SelectItem>
+                      <SelectItem value="custom" className="text-hermes-cornsilk focus:text-hermes-gold">
+                        <span className="flex items-center gap-2"><FolderOpen className="w-3 h-3 text-hermes-success" /> Custom</span>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground mb-1.5 block">Content</label>
+                <textarea
+                  value={newContent}
+                  onChange={(e) => setNewContent(e.target.value)}
+                  placeholder="Write your memory content in Markdown..."
+                  rows={8}
+                  className="w-full p-3 rounded-lg bg-hermes-bg border border-hermes-border focus:border-hermes-bronze text-sm text-hermes-cornsilk font-mono resize-y outline-none placeholder:text-muted-foreground"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setAddDialogOpen(false)}
+                className="border-hermes-border text-muted-foreground"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={addMemory}
+                disabled={!newName.trim() || !newContent.trim()}
+                className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold"
+              >
+                <Plus className="w-4 h-4 mr-1" /> Create
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Memory Usage Indicator */}
+      <Card className="bg-hermes-surface border-hermes-border mb-4 hover-lift hover-glow">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <HardDrive className="w-4 h-4 text-hermes-teal" />
+              <span className="text-xs text-muted-foreground">Memory Usage</span>
+            </div>
+            <span className="text-xs font-medium text-hermes-cornsilk">
+              {formatByteSize(totalSize)} / {formatByteSize(MAX_MEMORY_SIZE)}
+            </span>
+          </div>
+          <Progress
+            value={usagePercent}
+            className="h-1.5 bg-hermes-border"
+          />
+          <div className="flex items-center justify-between mt-2">
+            <div className="flex items-center gap-3">
+              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                <FileText className="w-3 h-3" />
+                {memories.length} entries
+              </span>
+              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                <Pin className="w-3 h-3" />
+                {memories.filter((m) => m.pinned).length} pinned
+              </span>
+            </div>
+            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <Zap className="w-3 h-3 text-hermes-gold" />
+              {usagePercent.toFixed(0)}% used
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Search + Filter */}
+      <div className="flex gap-2 mb-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search memories..."
+            className="pl-9 bg-hermes-bg border-hermes-border focus:border-hermes-bronze text-hermes-cornsilk placeholder:text-muted-foreground h-8 text-xs"
+          />
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-3 mb-4">
-        <Card className="bg-hermes-surface border-hermes-border">
-          <CardContent className="p-3 text-center">
-            <FileText className="w-5 h-5 mx-auto text-hermes-teal mb-1" />
-            <div className="text-lg font-bold text-hermes-gold">{stats.totalEntries}</div>
-            <div className="text-[10px] text-muted-foreground">Entries</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-hermes-surface border-hermes-border">
-          <CardContent className="p-3 text-center">
-            <BarChart3 className="w-5 h-5 mx-auto text-hermes-amber mb-1" />
-            <div className="text-lg font-bold text-hermes-gold">{(stats.totalSize / 1024).toFixed(1)}</div>
-            <div className="text-[10px] text-muted-foreground">KB Total</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-hermes-surface border-hermes-border">
-          <CardContent className="p-3 text-center">
-            <Save className="w-5 h-5 mx-auto text-hermes-success mb-1" />
-            <div className="text-lg font-bold text-hermes-gold">Active</div>
-            <div className="text-[10px] text-muted-foreground">Provider</div>
-          </CardContent>
-        </Card>
+      {/* Filter Tabs */}
+      <div className="flex gap-1 mb-4 overflow-x-auto pb-1">
+        {(['all', 'user', 'memory', 'system'] as const).map((type) => {
+          const isActive = filterType === type
+          const count =
+            type === 'all'
+              ? memories.length
+              : memories.filter((m) => m.type === type).length
+          const config = type !== 'all' ? TYPE_CONFIG[type] : null
+          const Icon = config?.icon ?? BookOpen
+          return (
+            <button
+              key={type}
+              onClick={() => setFilterType(type)}
+              className={`
+                flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium
+                transition-all duration-150 whitespace-nowrap
+                ${
+                  isActive
+                    ? 'bg-hermes-gold/15 text-hermes-gold border border-hermes-gold/30'
+                    : 'bg-hermes-surface text-muted-foreground border border-hermes-border hover:text-hermes-cornsilk hover:border-hermes-bronze/40'
+                }
+              `}
+            >
+              <Icon className="w-3 h-3" />
+              {type === 'all' ? 'All' : config?.label}
+              <span
+                className={`
+                  ml-0.5 px-1.5 py-0 rounded-full text-[10px]
+                  ${isActive ? 'bg-hermes-gold/20 text-hermes-gold' : 'bg-hermes-bg text-muted-foreground'}
+                `}
+              >
+                {count}
+              </span>
+            </button>
+          )
+        })}
       </div>
 
-      {/* Memory tabs */}
-      <Tabs value={activeTab} onValueChange={handleTabChange} className="flex-1 flex flex-col min-h-0">
-        <TabsList className="bg-hermes-surface border border-hermes-border h-auto p-1">
-          {Object.entries(MOCK_MEMORY).map(([key, val]) => (
-            <TabsTrigger
-              key={key}
-              value={key}
-              className="data-[state=active]:bg-hermes-bg data-[state=active]:text-hermes-gold text-xs"
-            >
-              {val.type === 'user' ? <User className="w-3 h-3 mr-1" /> : val.type === 'memory' ? <Brain className="w-3 h-3 mr-1" /> : <Settings className="w-3 h-3 mr-1" />}
-              {key}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      {/* Memory Entries */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar space-y-3 min-h-0">
+        <AnimatePresence mode="popLayout">
+          {filteredMemories.map((entry) => {
+            const config = TYPE_CONFIG[entry.type]
+            const TypeIcon = config.icon
+            const isEditing = editingId === entry.id
 
-        {Object.entries(MOCK_MEMORY).map(([key, val]) => (
-          <TabsContent key={key} value={key} className="flex-1 min-h-0 mt-3">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-muted-foreground">
-                Updated {new Date(val.updatedAt).toLocaleString()}
-              </span>
-              <div className="flex gap-2">
-                {isEditing ? (
-                  <>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setIsEditing(false)
-                        setEditContent(val.content)
-                      }}
-                      className="h-7 text-xs border-hermes-border text-muted-foreground"
+            return (
+              <motion.div
+                key={entry.id}
+                layout
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, x: -20, scale: 0.95 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Card
+                  className={`
+                    bg-hermes-surface border-hermes-border overflow-hidden
+                    hover-lift hover-glow cursor-default
+                    ${entry.pinned ? 'border-hermes-gold/20' : ''}
+                  `}
+                >
+                  {/* Card Header */}
+                  <div className="flex items-center gap-2 px-4 pt-3 pb-2">
+                    {/* Type Icon */}
+                    <div
+                      className={`
+                        w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0
+                        ${config.bgColor} ${config.borderColor} border
+                      `}
                     >
-                      Cancel
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={() => setIsEditing(false)}
-                      className="h-7 text-xs bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold"
-                    >
-                      <Save className="w-3 h-3 mr-1" /> Save
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setIsEditing(true)}
-                    className="h-7 text-xs border-hermes-border text-muted-foreground hover:text-hermes-gold"
-                  >
-                    Edit
-                  </Button>
-                )}
-              </div>
-            </div>
-            {isEditing ? (
-              <textarea
-                value={editContent}
-                onChange={(e) => setEditContent(e.target.value)}
-                className="w-full h-64 p-3 rounded-lg bg-hermes-bg border border-hermes-border focus:border-hermes-bronze text-sm text-hermes-cornsilk font-mono resize-y outline-none"
-              />
-            ) : (
-              <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border overflow-y-auto custom-scrollbar max-h-64">
-                <pre className="text-sm text-hermes-cornsilk whitespace-pre-wrap font-mono">{val.content}</pre>
-              </div>
-            )}
-          </TabsContent>
-        ))}
-      </Tabs>
+                      <TypeIcon className={`w-3.5 h-3.5 ${config.color}`} />
+                    </div>
+
+                    {/* Name & Badge */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-hermes-cornsilk truncate">
+                          {entry.name}
+                        </span>
+                        <Badge
+                          className={`
+                            text-[10px] px-1.5 py-0 border rounded-md font-medium
+                            ${config.bgColor} ${config.color} ${config.borderColor}
+                          `}
+                          variant="outline"
+                        >
+                          {config.label}
+                        </Badge>
+                        {entry.pinned && (
+                          <Pin className="w-3 h-3 text-hermes-gold fill-hermes-gold flex-shrink-0" />
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                          <Clock className="w-2.5 h-2.5" />
+                          {formatRelativeTime(entry.updatedAt)}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {formatByteSize(entry.size)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex items-center gap-0.5 flex-shrink-0">
+                      {isEditing ? (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 text-muted-foreground hover:text-hermes-error"
+                            onClick={cancelEdit}
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 text-hermes-success hover:text-hermes-success"
+                            onClick={saveEdit}
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </Button>
+                        </>
+                      ) : (
+                        <AlertDialog>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 w-7 p-0 text-muted-foreground hover:text-hermes-cornsilk opacity-0 group-hover:opacity-100"
+                                style={{ opacity: undefined }}
+                              >
+                                <Zap className="w-3.5 h-3.5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="bg-hermes-surface border-hermes-border"
+                            >
+                              <DropdownMenuItem
+                                className="text-hermes-cornsilk focus:text-hermes-gold"
+                                onClick={() => startEdit(entry)}
+                              >
+                                <Pencil className="w-4 h-4 mr-2" /> Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-hermes-cornsilk focus:text-hermes-gold"
+                                onClick={() => togglePin(entry.id)}
+                              >
+                                {entry.pinned ? (
+                                  <>
+                                    <PinOff className="w-4 h-4 mr-2" /> Unpin
+                                  </>
+                                ) : (
+                                  <>
+                                    <Pin className="w-4 h-4 mr-2" /> Pin
+                                  </>
+                                )}
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator className="bg-hermes-border" />
+                              <AlertDialogTrigger asChild>
+                                <DropdownMenuItem
+                                  className="text-hermes-error focus:text-hermes-error"
+                                  onSelect={(e) => e.preventDefault()}
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" /> Delete
+                                </DropdownMenuItem>
+                              </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                          <AlertDialogContent className="bg-hermes-surface border-hermes-border">
+                            <AlertDialogHeader>
+                              <AlertDialogTitle className="text-hermes-gold">
+                                Delete Memory
+                              </AlertDialogTitle>
+                              <AlertDialogDescription className="text-muted-foreground">
+                                Are you sure you want to delete &quot;{entry.name}&quot;? This action
+                                cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="bg-hermes-bg border-hermes-border text-hermes-cornsilk">
+                                Cancel
+                              </AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => deleteMemory(entry.id)}
+                                className="bg-hermes-error text-white hover:bg-hermes-error/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="px-4 pb-3">
+                    {isEditing ? (
+                      <div className="relative">
+                        <textarea
+                          value={editContent}
+                          onChange={(e) => setEditContent(e.target.value)}
+                          onKeyDown={handleEditKeyDown}
+                          rows={6}
+                          className="w-full p-3 rounded-lg bg-hermes-bg border border-hermes-bronze/40 text-sm text-hermes-cornsilk font-mono resize-y outline-none focus:border-hermes-bronze"
+                          autoFocus
+                        />
+                        <div className="flex items-center justify-between mt-1.5">
+                          <span className="text-[10px] text-muted-foreground">
+                            Ctrl+Enter to save, Esc to cancel
+                          </span>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={cancelEdit}
+                              className="h-6 text-[10px] border-hermes-border text-muted-foreground px-2"
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={saveEdit}
+                              className="h-6 text-[10px] bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold px-2"
+                            >
+                              <Save className="w-3 h-3 mr-1" /> Save
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        className="p-3 rounded-lg bg-hermes-bg border border-hermes-border/50 cursor-pointer group/content"
+                        onClick={() => startEdit(entry)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') startEdit(entry)
+                        }}
+                      >
+                        <pre className="text-xs text-hermes-cornsilk/80 whitespace-pre-wrap font-mono line-clamp-4 max-h-24 overflow-hidden">
+                          {entry.content}
+                        </pre>
+                        <div className="mt-2 flex items-center gap-1 text-[10px] text-muted-foreground opacity-0 group-hover/content:opacity-100 transition-opacity">
+                          <Pencil className="w-2.5 h-2.5" />
+                          Click to edit
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              </motion.div>
+            )
+          })}
+        </AnimatePresence>
+
+        {/* Empty State */}
+        {filteredMemories.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex flex-col items-center justify-center py-12 text-center"
+          >
+            <Database className="w-10 h-10 text-hermes-border mb-3" />
+            <p className="text-sm text-muted-foreground mb-1">No memories found</p>
+            <p className="text-xs text-muted-foreground/60">
+              {search || filterType !== 'all'
+                ? 'Try adjusting your search or filter'
+                : 'Add a new memory to get started'}
+            </p>
+          </motion.div>
+        )}
+      </div>
     </div>
   )
 }

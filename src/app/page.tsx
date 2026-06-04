@@ -1,6 +1,7 @@
 'use client'
 
 import { useAppStore, type PanelType } from '@/lib/store'
+import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts'
 import { Sidebar } from '@/components/hermes/sidebar'
 import { ChatPanel } from '@/components/hermes/chat-panel'
 import { SessionsPanel } from '@/components/hermes/sessions-panel'
@@ -13,9 +14,20 @@ import { MessagingPanel } from '@/components/hermes/messaging-panel'
 import { ProfilesPanel } from '@/components/hermes/profiles-panel'
 import { SettingsPanel } from '@/components/hermes/settings-panel'
 import { StatusBar } from '@/components/hermes/status-bar'
+import { CommandPalette } from '@/components/hermes/command-palette'
+import { FilePreviewPanel, getDemoFileContent } from '@/components/hermes/file-preview'
+import { ThemeToggle } from '@/components/hermes/theme-toggle'
+import { NotificationCenter } from '@/components/hermes/notification-center'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, MessageSquare, History, FolderOpen, Sparkles, Clock, Brain, Users, Send, UserCog, Settings } from 'lucide-react'
+import { Menu, MessageSquare, History, FolderOpen, Sparkles, Clock, Brain, Users, Send, UserCog, Settings, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useState, useCallback, useEffect } from 'react'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 const PANEL_COMPONENTS: Record<string, React.ComponentType> = {
   chat: ChatPanel,
@@ -44,9 +56,44 @@ const PANEL_LABELS: Record<PanelType, string> = {
 }
 
 export default function Home() {
-  const { activePanel, setMobileSidebarOpen } = useAppStore()
+  const { activePanel, setMobileSidebarOpen, showPreviewRail } = useAppStore()
   const ActivePanel = PANEL_COMPONENTS[activePanel] || ChatPanel
   const panelLabel = PANEL_LABELS[activePanel] || 'Chat'
+
+  // File preview state
+  const [previewFile, setPreviewFile] = useState<{ name: string; path: string; content: string; language: string } | null>(null)
+
+  // Initialize keyboard shortcuts
+  useKeyboardShortcuts()
+
+  // Handle export chat event from command palette
+  useEffect(() => {
+    const handleExport = () => {
+      // Dispatch to chat panel
+      const event = new CustomEvent('hermes:trigger-export')
+      document.dispatchEvent(event)
+    }
+    document.addEventListener('hermes:export-chat', handleExport)
+    return () => document.removeEventListener('hermes:export-chat', handleExport)
+  }, [])
+
+  // Handle file preview events from files panel
+  useEffect(() => {
+    const handleFileSelect = (e: CustomEvent) => {
+      const { path } = e.detail
+      const demoFile = getDemoFileContent(path)
+      if (demoFile) {
+        setPreviewFile({
+          name: path.split('/').pop() || 'file',
+          path,
+          content: demoFile.content,
+          language: demoFile.language,
+        })
+      }
+    }
+    document.addEventListener('hermes:file-select' as string, handleFileSelect as EventListener)
+    return () => document.removeEventListener('hermes:file-select' as string, handleFileSelect as EventListener)
+  }, [])
 
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-hermes-bg">
@@ -64,21 +111,71 @@ export default function Home() {
               <Menu className="w-5 h-5" />
             </Button>
             <span className="text-sm font-medium text-hermes-gold">{panelLabel}</span>
+            <div className="ml-auto flex items-center gap-1">
+              <ThemeToggle />
+              <NotificationCenter />
+            </div>
           </div>
 
-          {/* Main panel content */}
-          <div className="flex-1 min-h-0 overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activePanel}
-                initial={{ opacity: 0, x: 8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -8 }}
-                transition={{ duration: 0.15, ease: 'easeInOut' }}
-                className="h-full"
-              >
-                <ActivePanel />
-              </motion.div>
+          {/* Desktop top bar with search, theme, notifications */}
+          <div className="hidden md:flex items-center justify-between h-10 px-4 border-b border-hermes-border bg-hermes-sidebar/30 flex-shrink-0">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="font-medium text-hermes-cornsilk/70">{panelLabel}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground hover:text-hermes-gold h-7 gap-1.5 text-xs px-2"
+                      onClick={() => {
+                        // Trigger command palette via keyboard shortcut simulation
+                        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))
+                      }}
+                    >
+                      <Search className="w-3 h-3" />
+                      <span className="hidden lg:inline">Search</span>
+                      <kbd className="hidden lg:inline ml-1 text-[9px] text-muted-foreground/60 bg-hermes-surface px-1.5 py-0.5 rounded border border-hermes-border">⌘K</kbd>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">Command Palette (⌘K)</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <ThemeToggle showLabel />
+              <NotificationCenter />
+            </div>
+          </div>
+
+          {/* Main content area with optional preview rail */}
+          <div className="flex-1 min-h-0 overflow-hidden flex">
+            <div className="flex-1 min-w-0">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activePanel}
+                  initial={{ opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -8 }}
+                  transition={{ duration: 0.15, ease: 'easeInOut' }}
+                  className="h-full"
+                >
+                  <ActivePanel />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* File Preview Rail */}
+            <AnimatePresence>
+              {previewFile && (
+                <FilePreviewPanel
+                  fileName={previewFile.name}
+                  filePath={previewFile.path}
+                  content={previewFile.content}
+                  language={previewFile.language}
+                  onClose={() => setPreviewFile(null)}
+                />
+              )}
             </AnimatePresence>
           </div>
         </div>
@@ -86,6 +183,9 @@ export default function Home() {
 
       {/* Status bar at the bottom */}
       <StatusBar />
+
+      {/* Command Palette overlay */}
+      <CommandPalette />
     </div>
   )
 }
