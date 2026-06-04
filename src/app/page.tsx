@@ -20,6 +20,7 @@ import { FilePreviewPanel, getDemoFileContent } from '@/components/hermes/file-p
 import { ThemeToggle } from '@/components/hermes/theme-toggle'
 import { NotificationCenter } from '@/components/hermes/notification-center'
 import { PanelErrorBoundary } from '@/components/hermes/panel-error-boundary'
+import { WelcomeScreen } from '@/components/hermes/welcome-screen'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, MessageSquare, History, FolderOpen, Sparkles, Clock, Brain, Users, Send, Mic, UserCog, Settings, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -206,6 +207,9 @@ export default function Home() {
 
       {/* Command Palette overlay */}
       <CommandPalette />
+
+      {/* Welcome / Onboarding overlay */}
+      <WelcomeScreen />
     </div>
   )
 }

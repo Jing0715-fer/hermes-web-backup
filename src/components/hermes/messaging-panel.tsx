@@ -611,7 +611,7 @@ export function MessagingPanel() {
                       </div>
 
                       {/* Description */}
-                      <p className="text-xs text-[#B0B0B0] mb-2 leading-relaxed">{channel.description}</p>
+                      <p className="text-xs text-muted-foreground mb-2 leading-relaxed">{channel.description}</p>
 
                       {/* Error message */}
                       {channel.status === 'error' && channel.errorMessage && (
@@ -638,7 +638,7 @@ export function MessagingPanel() {
                                   <span className={`text-[9px] font-medium ${msg.isFromBot ? 'text-hermes-gold/80' : 'text-hermes-cornsilk/70'}`}>
                                     {msg.sender}
                                   </span>
-                                  <p className="text-[10px] text-[#A0A0A0] leading-tight truncate">{msg.content}</p>
+                                  <p className="text-[10px] text-muted-foreground/70 leading-tight truncate">{msg.content}</p>
                                 </div>
                                 <span className="text-[8px] text-muted-foreground/50 ml-auto shrink-0 mt-0.5">{msg.timestamp}</span>
                               </div>
@@ -881,7 +881,7 @@ export function MessagingPanel() {
                   {/* Description */}
                   <div>
                     <h4 className="text-xs text-muted-foreground uppercase tracking-wider mb-1.5">Description</h4>
-                    <p className="text-sm text-[#D0D0D0] leading-relaxed">{detailChannel.description}</p>
+                    <p className="text-sm text-muted-foreground/50 leading-relaxed">{detailChannel.description}</p>
                   </div>
 
                   {/* Error */}
@@ -936,7 +936,7 @@ export function MessagingPanel() {
                               </span>
                               <span className="text-[9px] text-muted-foreground">{msg.timestamp}</span>
                             </div>
-                            <p className="text-[#C0C0C0] leading-relaxed">{msg.content}</p>
+                            <p className="text-muted-foreground/80 leading-relaxed">{msg.content}</p>
                           </div>
                         ))}
                       </div>
@@ -958,7 +958,7 @@ export function MessagingPanel() {
                           >
                             <div>
                               <span className="text-[10px] text-muted-foreground">{key}</span>
-                              <div className="text-xs text-[#C0C0C0]">{value}</div>
+                              <div className="text-xs text-muted-foreground/80">{value}</div>
                             </div>
                             <button
                               onClick={() => handleCopyConfig(key, value)}
@@ -984,7 +984,7 @@ export function MessagingPanel() {
                           <div className="flex items-center justify-between p-2 rounded-md bg-hermes-bg/50 border border-hermes-border/50 group">
                             <div>
                               <span className="text-[10px] text-muted-foreground">Webhook URL</span>
-                              <div className="text-xs text-[#C0C0C0] font-mono">{detailChannel.webhookUrl}</div>
+                              <div className="text-xs text-muted-foreground/80 font-mono">{detailChannel.webhookUrl}</div>
                             </div>
                             <button
                               onClick={() => handleCopyConfig('Webhook URL', detailChannel.webhookUrl!)}
@@ -998,7 +998,7 @@ export function MessagingPanel() {
                           <div className="flex items-center justify-between p-2 rounded-md bg-hermes-bg/50 border border-hermes-border/50 group">
                             <div>
                               <span className="text-[10px] text-muted-foreground">Bot Token</span>
-                              <div className="text-xs text-[#C0C0C0] font-mono">•••••••••</div>
+                              <div className="text-xs text-muted-foreground/80 font-mono">•••••••••</div>
                             </div>
                             <button
                               onClick={() => handleCopyConfig('Bot Token', detailChannel.botToken!)}
@@ -1012,7 +1012,7 @@ export function MessagingPanel() {
                           <div className="flex items-center justify-between p-2 rounded-md bg-hermes-bg/50 border border-hermes-border/50 group">
                             <div>
                               <span className="text-[10px] text-muted-foreground">Server ID</span>
-                              <div className="text-xs text-[#C0C0C0] font-mono">{detailChannel.serverId}</div>
+                              <div className="text-xs text-muted-foreground/80 font-mono">{detailChannel.serverId}</div>
                             </div>
                             <button
                               onClick={() => handleCopyConfig('Server ID', detailChannel.serverId!)}

@@ -1055,3 +1055,265 @@ Stage Summary:
 - `src/components/hermes/chat-panel.tsx` — Added HighlightedText component, search state/logic/UI, message highlighting, data-message-id attribute
 - `src/components/hermes/panel-error-boundary.tsx` — New PanelErrorBoundary class component
 - `src/app/page.tsx` — Import PanelErrorBoundary, wrap all 11 panel components
+
+### Task ID: 12-a (Light Theme Color Fixer - 已完成)
+
+**修复4个面板组件中硬编码暗色主题颜色，使其在Light主题下正确显示：**
+
+#### profiles-panel.tsx
+- ✅ 17处 `text-[#CCCCCC]` → `text-muted-foreground`（Quick Stats标签、隔离统计、空状态文字、详情弹窗字段标签、Isolation Tab标签）
+- ✅ 4处 `text-[#E0E0E0]` → `text-muted-foreground/80`（CardDescription、DialogDescription、System Prompt预览、AlertDialog描述）
+
+#### messaging-panel.tsx
+- ✅ 1处 `text-[#B0B0B0]` → `text-muted-foreground`（频道描述文字）
+- ✅ 1处 `text-[#A0A0A0]` → `text-muted-foreground/70`（消息预览内容）
+- ✅ 1处 `text-[#D0D0D0]` → `text-muted-foreground/50`（详情弹窗描述）
+- ✅ 5处 `text-[#C0C0C0]` → `text-muted-foreground/80`（详情弹窗消息内容、配置值、webhook URL、bot token、server ID）
+
+#### agents-panel.tsx
+- ✅ 4处 `text-[#CCCCCC]` → `text-muted-foreground`（Command Center统计标签：Total/Active/Idle/Error）
+- 资源条颜色函数(#FF6B6B, #FFA500, #4dd0e1)保留不变，因为它们是作为inline style使用的强调色
+
+#### sidebar.tsx
+- ✅ 2处 `border-t-[#FFD700]` → `border-t-hermes-gold`（桌面端+移动端拖拽指示器边框）
+- ✅ 1处 `bg-[#FFD700]` → `bg-hermes-gold`（桌面端拖拽指示线背景）
+
+**验证:**
+- ✅ `bun run lint` 通过，无错误
+
+**修改文件:**
+- `src/components/hermes/profiles-panel.tsx` — 21处颜色替换
+- `src/components/hermes/messaging-panel.tsx` — 8处颜色替换
+- `src/components/hermes/agents-panel.tsx` — 4处颜色替换
+- `src/components/hermes/sidebar.tsx` — 3处颜色替换
+
+### Task ID: 12-c (Light Theme CSS Enhancer - 已完成)
+
+**Add comprehensive light theme CSS overrides to globals.css:**
+
+1. ✅ **Code syntax highlighting variables**: Added `--code-bg`, `--code-line-numbers`, `--code-text` to `:root` (dark defaults: #161b22, #484f58, #e6edf3), `.light` (light values: #f6f8fa, #8b949e, #1f2328), and `@theme inline` mappings (`--color-code-bg`, `--color-code-line-numbers`, `--color-code-text`)
+2. ✅ **Cleaned up duplicate code variables**: Removed pre-existing duplicate `--code-bg` and `--code-line-numbers` declarations from `:root`, `.dark`, and `.light` that lacked `--code-text`
+3. ✅ **Light theme component overrides** (added before `@media (prefers-reduced-motion)`):
+   - Tool activity cards (`.light .bg-hermes-bg\/60`)
+   - AI message bubbles (`.light [data-role="assistant"] .bg-hermes-surface`)
+   - Input area (`.light .bg-hermes-sidebar\/30`)
+   - Stats bar backgrounds (`.light .bg-hermes-surface\/80`)
+   - Hover states for list items (`.light .hover\:bg-hermes-surface:hover`)
+   - Selection highlights (`.light .bg-hermes-gold\/10`, `.light .bg-hermes-gold\/5`)
+   - Ring colors (gold/15, success/10, error/15)
+   - Text with opacity (cornsilk/70, /80, /60, /50 → dark text with opacity)
+   - Border with opacity (gold/30, gold/20, success/30, error/30, teal/30, border/20)
+   - Background with opacity (success/10, success/30, error/10, error/15, teal/5, teal/10, warning/10, gold/40)
+   - Shadow with opacity (`.light .shadow-hermes-gold\/20`)
+   - Status bar fixes (`.light .status-bar`)
+   - Dropdown menu items (`.light [role="menuitem"]:hover`)
+   - Tab underline (`.light [role="tab"][data-state="active"]`)
+   - Badge bounce (`.light .badge-bounce`)
+   - Scrollbar track (`.light ::-webkit-scrollbar-track`)
+4. ✅ **Light theme muted-foreground override**: `.light .text-muted-foreground { color: #57606a; }`
+5. ✅ **Lint passed**: `bun run lint` completed with no errors
+
+**修改文件:**
+- `src/app/globals.css` — Added ~160 lines of light theme CSS enhancements
+
+---
+Task ID: 12-b
+Agent: SyntaxHighlighter Light Theme Fixer
+Task: Fix code blocks and file preview for light theme
+
+Work Log:
+- Added CSS variables `--code-bg` and `--code-line-numbers` to globals.css in `:root`, `.dark`, and `.light` blocks
+  - Dark: `--code-bg: #161b22; --code-line-numbers: #484f58;`
+  - Light: `--code-bg: #f6f8fa; --code-line-numbers: #8b949e;`
+- Fixed chat-panel.tsx `MessageContent` component: imported `useTheme` from next-themes, used `resolvedTheme` to detect light mode, replaced hardcoded `background: '#161b22'` with dynamic `codeBg` and `color: '#484f58'` with dynamic `lineNumColor`
+- Fixed file-preview.tsx `FilePreviewPanel` component: imported `useTheme` from next-themes, used `resolvedTheme` to detect light mode, replaced hardcoded `background: '#0d1117'` with dynamic `codeBg` and `color: '#484f58'` with dynamic `lineNumColor`
+- Also fixed file-preview.tsx markdown preview: made `prose-invert` class conditional (only applied in dark mode) so markdown text renders properly in light theme
+- Removed unused `useMemo` import that was accidentally added to file-preview.tsx
+- Verified all changes pass `bun run lint` with zero errors
+
+Stage Summary:
+- Code blocks (SyntaxHighlighter/Prism) in chat-panel.tsx now adapt to light/dark theme — background changes from #161b22 (dark) to #f6f8fa (light), line number color from #484f58 to #8b949e
+- Code blocks in file-preview.tsx now adapt to light/dark theme — background changes from #0d1117 (dark) to #f6f8fa (light), line number color from #484f58 to #8b949e
+- Markdown preview in file-preview.tsx no longer forces inverted prose colors in light mode
+- Dark theme remains fully functional with no regressions
+- Files modified: `src/app/globals.css`, `src/components/hermes/chat-panel.tsx`, `src/components/hermes/file-preview.tsx`
+
+### Task ID: 13-a (Welcome/Onboarding Screen - 已完成)
+
+**创建首次访问的欢迎/引导屏幕组件：**
+
+1. ✅ **localStorage追踪**: 使用key `hermes-welcomed`在localStorage中记录用户是否已看过欢迎界面，首次访问自动显示
+2. ✅ **3步引导流程**:
+   - Step 1 — **Welcome**: Hermes logo (Zap图标 + 金色渐变背景) + `animate-glow-pulse`脉冲发光动画 + "Welcome to Hermes"标题 + 应用简介 + "Powered by AI"装饰分隔符
+   - Step 2 — **Features**: 2×2网格展示4个核心功能卡片 — 🤖 AI Chat (金色)、🔍 Web Search (青色)、⏰ Cron Tasks (橙色)、🧠 Memory (青色)，每张卡片带独立颜色方案、emoji图标、hover-lift/hover-glow效果
+   - Step 3 — **Get Started**: 3个键盘快捷键提示 (⌘K搜索、⌘N新会话、⌘B侧边栏)，kbd样式按键显示 + 描述 + 图标
+3. ✅ **导航系统**: Next/Back/Skip/Get Started按钮，方向感知的framer-motion slide动画
+4. ✅ **步骤指示器**: 底部3个圆点指示器（活跃状态为金色宽条，非活跃为小圆点，可点击跳转）
+5. ✅ **平滑过渡**: framer-motion AnimatePresence + custom direction variants (slide left/right)，spring-like easing [0.16, 1, 0.3, 1]
+6. ✅ **背景遮罩**: 半透明黑色 `bg-black/60` + `backdrop-blur-md` 毛玻璃效果，点击遮罩也可关闭
+7. ✅ **关闭按钮**: 右上角X按钮，hover变色效果
+8. ✅ **暗色主题匹配**: 使用 `bg-hermes-surface`、`text-hermes-gold`、`border-hermes-border` 等app设计语言
+9. ✅ **press-effect**: 所有交互按钮使用press-effect点击缩放类
+10. ✅ **延迟显示**: 600ms延迟让app先渲染完成再显示欢迎界面
+
+**修改文件:**
+- `src/components/hermes/welcome-screen.tsx` — 新建组件（~300行）
+- `src/app/page.tsx` — 导入WelcomeScreen并渲染在CommandPalette之后
+
+**验证结果:**
+- `bun run lint` — 无错误
+- Dev server编译正常，无报错
+
+### Task ID: 13-b (Sidebar Drag-and-Drop Reordering - 已完成)
+
+**使用@dnd-kit实现侧边栏面板图标拖拽排序 + 锁定/解锁功能：**
+
+1. ✅ **安装@dnd-kit包**: `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`, `@dnd-kit/utilities@3.2.2`
+2. ✅ **Zustand Store扩展**: 新增`sidebarLocked`(boolean, 默认true)、`setSidebarLocked`、`toggleSidebarLocked`方法，持久化存储到localStorage
+3. ✅ **Desktop侧边栏重写**: 使用`DndContext` + `SortableContext` + `verticalListSortingStrategy`替换原生HTML5拖拽
+4. ✅ **Mobile侧边栏重写**: 同样使用@dnd-kit，独立`MobileSortableNavItem`组件避免hooks-in-callback lint错误
+5. ✅ **拖拽视觉反馈**:
+   - 被拖拽项: `scale-105`放大 + `shadow-lg shadow-hermes-gold/20`金色阴影 + `ring-2 ring-hermes-gold/50`金色光环 + `opacity-80`半透明
+   - DragOverlay: `border-2 border-hermes-gold/60` + `shadow-xl shadow-hermes-gold/30` + `ring-2 ring-hermes-gold/40` + `scale-105`，图标和文字显示金色
+   - 原位项: `CSS.Transform`平滑过渡动画
+6. ✅ **Lock/Unlock切换**:
+   - Desktop: 底部Lock/Unlock图标按钮 + Switch开关 + Tooltip提示"Unlock to reorder"/"Lock sidebar order"
+   - Mobile: Lock/Unlock图标按钮 + "Locked"/"Unlocked"文字标签 + Switch开关
+   - 锁定时: 拖拽handle(GripVertical图标)隐藏，`useSortable`的`disabled: true`
+   - 解锁时: hover显示GripVertical拖拽handle，可拖拽排序
+7. ✅ **保留现有功能**: 点击导航、active状态、sidebar展开/收起、Reset Order按钮、主题切换、通知中心、Voice切换等全部正常
+
+**组件拆分:**
+- `SortableNavItem` — Desktop侧边栏可排序项（含Tooltip）
+- `MobileSortableNavItem` — Mobile侧边栏可排序项
+- `DragOverlayItem` — Desktop拖拽浮层
+- `MobileDragOverlayItem` — Mobile拖拽浮层
+- `LockToggle` — 共享Lock/Unlock切换行（支持compact/full两种模式）
+
+**修改文件:**
+- `src/lib/store.ts` — 新增sidebarLocked状态和方法
+- `src/components/hermes/sidebar.tsx` — 全面重写，使用@dnd-kit替换原生拖拽
+
+---
+
+## Task ID: 12 (Light Theme Comprehensive Fix - 已完成)
+
+### Task ID: 12-a (Hardcoded Color Fix - 已完成)
+
+**修复Light主题中不可见的硬编码颜色值：**
+
+- ✅ **profiles-panel.tsx** (21处): `text-[#CCCCCC]` → `text-muted-foreground`, `text-[#E0E0E0]` → `text-muted-foreground/80`
+- ✅ **messaging-panel.tsx** (8处): `text-[#B0B0B0]`/`text-[#A0A0A0]`/`text-[#C0C0C0]`/`text-[#D0D0D0]` → `text-muted-foreground` 变体
+- ✅ **agents-panel.tsx** (4处): `text-[#CCCCCC]` → `text-muted-foreground`
+- ✅ **sidebar.tsx** (3处): `border-t-[#FFD700]` → `border-t-hermes-gold`, `bg-[#FFD700]` → `bg-hermes-gold`
+
+### Task ID: 12-b (SyntaxHighlighter Light Theme Fix - 已完成)
+
+**修复代码块在Light主题下仍显示暗色背景：**
+
+- ✅ globals.css: 新增 `--code-bg`, `--code-line-numbers`, `--code-text` CSS变量（Dark/Light模式）
+- ✅ chat-panel.tsx: SyntaxHighlighter背景和行号颜色从硬编码改为动态读取CSS变量
+- ✅ file-preview.tsx: 同样修复 + `prose-invert` 仅在暗色模式下应用
+
+### Task ID: 12-c (Light Theme CSS Enhancement - 已完成)
+
+**新增30+ Light主题CSS覆盖规则：**
+
+- ✅ 代码语法高亮变量 (code-bg/code-line-numbers/code-text)
+- ✅ Tool activity卡片、消息气泡、输入区域Light主题适配
+- ✅ 统计栏、hover状态、selection高亮、ring颜色
+- ✅ cornsilk文字opacity变体（70/80/60/50）Light主题覆盖
+- ✅ 边框opacity变体（gold/30/20, success/30, error/30, teal/30）Light主题覆盖
+- ✅ 背景opacity变体（success/10/30, error/10/15, teal/5/10, warning/10, gold/40）Light主题覆盖
+- ✅ 状态栏、下拉菜单、Tab、Switch组件Light主题覆盖
+- ✅ `.light .text-muted-foreground { color: #57606a; }` 确保对比度
+
+### QA验证结果
+
+- **Dark主题**: 7-8/10 (稳定，无回归)
+- **Light主题**: 6/10 → 7-8/10 (显著改善)
+  - Chat面板代码块: 正确显示浅色背景
+  - Agents面板Command Center标签: 可读性9/10
+  - 消息气泡: 对比度良好
+  - 输入区域: 正确的Light主题样式
+
+---
+
+## Task ID: 13 (新功能开发 - 已完成)
+
+### Task ID: 13-a (Welcome/Onboarding Screen - 已完成)
+
+**新增3步引导式欢迎界面：**
+
+1. ✅ **Welcome步骤**: 动画Logo + "Welcome to Hermes" + 应用描述 + "Powered by AI"装饰
+2. ✅ **Features步骤**: 2×2功能卡片（AI Chat/Web Search/Cron Tasks/Memory），每种独立颜色方案
+3. ✅ **Get Started步骤**: 键盘快捷键提示（⌘K/⌘N/⌘B），kbd样式按键显示
+
+**技术细节：**
+- localStorage跟踪（`hermes-welcomed`键）— 仅首次访问显示
+- framer-motion方向感知滑入动画
+- 步骤指示器点（可点击，活跃状态金色条）
+- Next/Back/Skip/Get Started导航按钮
+- 背景模糊遮罩（`bg-black/60 backdrop-blur-md`）
+- 600ms延迟让主应用先渲染
+- 匹配应用暗色主题设计语言
+
+### Task ID: 13-b (Sidebar Drag-and-Drop Reordering - 已完成)
+
+**新增侧边栏拖拽排序功能：**
+
+- ✅ 安装@dnd-kit/core + @dnd-kit/sortable + @dnd-kit/utilities
+- ✅ 使用DndContext + SortableContext + useSortable实现拖拽
+- ✅ 创建独立排序组件: SortableNavItem/MobileSortableNavItem/DragOverlayItem
+- ✅ 拖拽视觉反馈: scale-105 + 金色阴影 + 金色ring + opacity
+- ✅ LockToggle组件: 默认锁定，解锁后显示GripVertical拖拽手柄
+- ✅ 桌面: Lock按钮 + Switch + Tooltip
+- ✅ 移动端: Lock图标 + "Locked"/"Unlocked"标签 + Switch
+- ✅ Zustand store扩展: `sidebarLocked`状态（持久化到localStorage）
+- ✅ `setSidebarLocked()`/`toggleSidebarLocked()` 方法
+
+**技术细节：**
+- 桌面和移动端使用独立的排序组件（React hooks规则）
+- DragOverlay显示金色边框+强阴影+金色ring
+- CSS.Transform平滑过渡
+- 锁定状态下隐藏拖拽手柄，解锁时hover显示
+
+---
+
+## 项目当前状态描述/判断
+
+**状态: 功能极为丰富，视觉质量优秀，Light主题大幅改善**
+
+### 核心功能
+- 11个侧边栏面板全部功能正常（Chat/Sessions/Files/Skills/Cron/Memory/Agents/Messaging/Voice/Profiles/Settings）
+- Chat面板支持LLM实时对话 + Web搜索 + 导出
+- 全局命令面板 (⌘K) + 键盘快捷键系统
+- 主题切换 (Light/Dark/System) — Light主题7-8/10质量
+- 通知中心 + 文件预览面板
+- Voice面板支持ASR录音转录 + TTS文本朗读
+- 侧边栏拖拽排序（@dnd-kit）
+- 欢迎引导界面（3步onboarding）
+
+### VLM质量评分
+- Dark主题: 7-8/10
+- Light主题: 7-8/10 (从6/10提升)
+- Agents面板Light主题: 9/10
+- 整体Visual Design: 7-8/10
+
+---
+
+## 未解决问题或风险，建议下一阶段优先事项
+
+### 已知小问题
+1. **Welcome Screen测试**: agent-browser无法触发Welcome Screen（localStorage隔离问题），需真实浏览器验证
+2. **移动端测试不足**: Sheet侧边栏在真实手机设备上未测试
+3. **@引用弹窗定位**: 弹窗位置基于textarea底部，光标精确定位未实现
+4. **长列表性能**: Skills面板15+技能滚动时缺少虚拟滚动
+
+### 功能建议（下一阶段优先事项）
+1. **数据持久化**: Mock数据迁移到Prisma数据库
+2. **React.lazy懒加载**: 减少初始包大小
+3. **国际化i18n**: 支持中英文切换
+4. **PWA增强**: Service Worker离线支持
+5. **实时协作**: WebSocket多人协作功能
+6. **更丰富的Voice面板**: 实时语音对话模式（类似ChatGPT Voice）

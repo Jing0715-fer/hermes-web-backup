@@ -2,6 +2,26 @@
 
 import { motion, AnimatePresence } from 'framer-motion'
 import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragStartEvent,
+  DragEndEvent,
+  DragOverlay,
+  UniqueIdentifier,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import {
   MessageSquare,
   History,
   FolderOpen,
@@ -20,6 +40,8 @@ import {
   Search,
   GripVertical,
   RotateCcw,
+  Lock,
+  Unlock,
 } from 'lucide-react'
 import { useAppStore, type PanelType, DEFAULT_SIDEBAR_ORDER } from '@/lib/store'
 import {
@@ -38,7 +60,7 @@ import {
 } from '@/components/ui/sheet'
 import { ThemeToggle } from '@/components/hermes/theme-toggle'
 import { NotificationCenter } from '@/components/hermes/notification-center'
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback } from 'react'
 
 interface NavItem {
   id: PanelType
@@ -60,51 +82,43 @@ const NAV_ITEM_MAP: Record<PanelType, NavItem> = {
   settings: { id: 'settings', icon: Settings, label: 'Settings' },
 }
 
-// Drag-and-drop nav item for desktop sidebar
-function DraggableNavItem({
+// ─── Desktop: Sortable nav item ────────────────────────────────────────────────
+function SortableNavItem({
   item,
-  index,
   isActive,
   sidebarExpanded,
   onNavigate,
-  draggedIndex,
-  dragOverIndex,
-  onDragStart,
-  onDragOver,
-  onDragEnter,
-  onDragLeave,
-  onDragEnd,
-  onDrop,
+  isLocked,
 }: {
   item: NavItem
-  index: number
   isActive: boolean
   sidebarExpanded: boolean
   onNavigate: () => void
-  draggedIndex: number | null
-  dragOverIndex: number | null
-  onDragStart: (e: React.DragEvent, index: number) => void
-  onDragOver: (e: React.DragEvent, index: number) => void
-  onDragEnter: (e: React.DragEvent, index: number) => void
-  onDragLeave: () => void
-  onDragEnd: () => void
-  onDrop: (e: React.DragEvent, index: number) => void
+  isLocked: boolean
 }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id, disabled: isLocked })
+
   const Icon = item.icon
-  const isDragging = draggedIndex === index
-  const isDropTarget = dragOverIndex === index && draggedIndex !== null && draggedIndex !== index
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : undefined,
+  }
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <div
-          draggable
-          onDragStart={(e) => onDragStart(e, index)}
-          onDragOver={(e) => onDragOver(e, index)}
-          onDragEnter={(e) => onDragEnter(e, index)}
-          onDragLeave={onDragLeave}
-          onDragEnd={onDragEnd}
-          onDrop={(e) => onDrop(e, index)}
+          ref={setNodeRef}
+          style={style}
           className={`
             group relative w-full flex items-center gap-2.5 rounded-lg transition-all duration-200
             ${sidebarExpanded ? 'px-2.5' : 'px-0 justify-center'}
@@ -112,18 +126,33 @@ function DraggableNavItem({
               ? 'bg-hermes-surface text-hermes-gold shadow-sm border border-hermes-bronze/30'
               : 'text-muted-foreground hover:bg-hermes-surface/50 hover:text-hermes-cornsilk border border-transparent'
             }
-            ${isDragging ? 'opacity-50 scale-95 border-dashed border-hermes-gold/60' : ''}
-            ${isDropTarget ? 'border-t-2 border-t-[#FFD700]' : ''}
+            ${isDragging
+              ? 'opacity-80 scale-105 shadow-lg shadow-hermes-gold/20 ring-2 ring-hermes-gold/50 bg-hermes-surface'
+              : ''
+            }
             py-2 cursor-pointer
           `}
           onClick={onNavigate}
         >
-          {/* Drop indicator line - top */}
-          {isDropTarget && (
-            <div className="absolute top-0 left-1 right-1 h-0.5 bg-[#FFD700] rounded-full" />
+          {/* Drag handle - only visible when unlocked */}
+          {!isLocked && sidebarExpanded && (
+            <div
+              className={`
+                flex items-center justify-center w-4 h-4 rounded
+                opacity-0 group-hover:opacity-80
+                transition-opacity duration-150 flex-shrink-0 cursor-grab active:cursor-grabbing
+                ${isDragging ? 'opacity-80' : ''}
+                text-muted-foreground hover:text-hermes-gold
+              `}
+              {...attributes}
+              {...listeners}
+            >
+              <GripVertical className="w-3 h-3" />
+            </div>
           )}
 
           <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`} />
+
           <AnimatePresence>
             {sidebarExpanded && (
               <motion.span
@@ -136,17 +165,6 @@ function DraggableNavItem({
               </motion.span>
             )}
           </AnimatePresence>
-
-          {/* Drag handle - visible on hover */}
-          {sidebarExpanded && (
-            <div className={`
-              flex items-center justify-center w-4 h-4 rounded opacity-0 group-hover:opacity-60
-              transition-opacity duration-150 flex-shrink-0
-              ${isDragging ? 'opacity-60' : ''}
-            `}>
-              <GripVertical className="w-3 h-3 text-muted-foreground" />
-            </div>
-          )}
         </div>
       </TooltipTrigger>
       {!sidebarExpanded && (
@@ -158,50 +176,240 @@ function DraggableNavItem({
   )
 }
 
-// Mobile sidebar using Sheet component
-function MobileSidebar() {
-  const { activePanel, setActivePanel, mobileSidebarOpen, setMobileSidebarOpen, voiceEnabled, toggleVoice, sidebarOrder, setSidebarOrder } = useAppStore()
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+// ─── Mobile: Sortable nav item ────────────────────────────────────────────────
+function MobileSortableNavItem({
+  item,
+  isActive,
+  isLocked,
+  onNavigate,
+}: {
+  item: NavItem
+  isActive: boolean
+  isLocked: boolean
+  onNavigate: () => void
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id, disabled: isLocked })
 
+  const Icon = item.icon
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : undefined,
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`
+        group relative w-full flex items-center gap-3 rounded-lg px-3 py-2.5 mb-0.5 transition-all duration-200
+        ${isActive
+          ? 'bg-hermes-surface text-hermes-gold shadow-sm border border-hermes-bronze/30'
+          : 'text-muted-foreground hover:bg-hermes-surface/50 hover:text-hermes-cornsilk border border-transparent'
+        }
+        ${isDragging
+          ? 'opacity-80 scale-105 shadow-lg shadow-hermes-gold/20 ring-2 ring-hermes-gold/50 bg-hermes-surface'
+          : ''
+        }
+      `}
+    >
+      {/* Drag handle */}
+      {!isLocked && (
+        <div
+          className="flex items-center justify-center w-4 h-4 opacity-0 group-hover:opacity-80 transition-opacity cursor-grab active:cursor-grabbing text-muted-foreground hover:text-hermes-gold flex-shrink-0"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="w-3 h-3" />
+        </div>
+      )}
+      <Icon
+        className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''} cursor-pointer`}
+        onClick={onNavigate}
+      />
+      <span
+        className="text-sm font-medium whitespace-nowrap flex-1 cursor-pointer"
+        onClick={onNavigate}
+      >
+        {item.label}
+      </span>
+    </div>
+  )
+}
+
+// ─── Drag overlay item ──────────────────────────────────────────────────────────
+function DragOverlayItem({
+  item,
+  sidebarExpanded,
+}: {
+  item: NavItem
+  sidebarExpanded: boolean
+}) {
+  const Icon = item.icon
+  return (
+    <div
+      className={`
+        flex items-center gap-2.5 rounded-lg py-2 px-2.5
+        bg-hermes-surface border-2 border-hermes-gold/60
+        shadow-xl shadow-hermes-gold/30
+        ring-2 ring-hermes-gold/40
+        scale-105
+        transition-all duration-100
+        ${sidebarExpanded ? '' : 'justify-center px-0'}
+      `}
+    >
+      <GripVertical className="w-3 h-3 text-hermes-gold flex-shrink-0" />
+      <Icon className="w-[18px] h-[18px] flex-shrink-0 text-hermes-gold" />
+      {sidebarExpanded && (
+        <span className="text-xs font-medium whitespace-nowrap text-hermes-gold">
+          {item.label}
+        </span>
+      )}
+    </div>
+  )
+}
+
+// ─── Mobile Drag overlay item ───────────────────────────────────────────────────
+function MobileDragOverlayItem({ item }: { item: NavItem }) {
+  const Icon = item.icon
+  return (
+    <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 bg-hermes-surface border-2 border-hermes-gold/60 shadow-xl shadow-hermes-gold/30 ring-2 ring-hermes-gold/40 scale-105">
+      <GripVertical className="w-3 h-3 text-hermes-gold" />
+      <Icon className="w-[18px] h-[18px] text-hermes-gold" />
+      <span className="text-sm font-medium text-hermes-gold">{item.label}</span>
+    </div>
+  )
+}
+
+// ─── Lock/Unlock toggle row (shared) ──────────────────────────────────────────
+function LockToggle({
+  sidebarLocked,
+  toggleSidebarLocked,
+  sidebarExpanded,
+  compact = false,
+}: {
+  sidebarLocked: boolean
+  toggleSidebarLocked: () => void
+  sidebarExpanded: boolean
+  compact?: boolean
+}) {
+  if (compact) {
+    // Desktop sidebar compact mode
+    return (
+      <div className={`flex items-center gap-1 ${sidebarExpanded ? '' : 'justify-center'}`}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={toggleSidebarLocked}
+              className={`p-1.5 rounded-lg transition-colors ${
+                sidebarLocked
+                  ? 'text-muted-foreground hover:text-hermes-cornsilk hover:bg-hermes-surface/50'
+                  : 'text-hermes-gold bg-hermes-gold/10'
+              }`}
+            >
+              {sidebarLocked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right" className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">
+            {sidebarLocked ? 'Unlock to reorder' : 'Lock sidebar order'}
+          </TooltipContent>
+        </Tooltip>
+        {sidebarExpanded && (
+          <div className="flex items-center gap-2 flex-1">
+            <span className="text-[10px] text-muted-foreground">
+              {sidebarLocked ? 'Locked' : 'Edit'}
+            </span>
+            <Switch
+              checked={!sidebarLocked}
+              onCheckedChange={() => toggleSidebarLocked()}
+              className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border"
+            />
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  // Mobile sidebar full mode
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        onClick={toggleSidebarLocked}
+        className={`p-1.5 rounded-lg transition-colors ${
+          sidebarLocked
+            ? 'text-muted-foreground hover:text-hermes-cornsilk hover:bg-hermes-surface/50'
+            : 'text-hermes-gold bg-hermes-gold/10'
+        }`}
+      >
+        {sidebarLocked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+      </button>
+      <span className="text-xs text-muted-foreground">
+        {sidebarLocked ? 'Locked' : 'Unlocked'}
+      </span>
+      <Switch
+        checked={!sidebarLocked}
+        onCheckedChange={() => toggleSidebarLocked()}
+        className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border ml-auto"
+      />
+    </div>
+  )
+}
+
+// ─── Mobile sidebar ────────────────────────────────────────────────────────────
+function MobileSidebar() {
+  const {
+    activePanel,
+    setActivePanel,
+    mobileSidebarOpen,
+    setMobileSidebarOpen,
+    voiceEnabled,
+    toggleVoice,
+    sidebarOrder,
+    setSidebarOrder,
+    sidebarLocked,
+    toggleSidebarLocked,
+  } = useAppStore()
+
+  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
   const orderedNavItems = sidebarOrder.map(id => NAV_ITEM_MAP[id])
 
-  const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
-    setDraggedIndex(index)
-    e.dataTransfer.effectAllowed = 'move'
-    e.dataTransfer.setData('text/plain', String(index))
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const handleDragStart = useCallback((event: DragStartEvent) => {
+    setActiveId(event.active.id)
   }, [])
 
-  const handleDragOver = useCallback((e: React.DragEvent, index: number) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'move'
-  }, [])
+  const handleDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event
+    setActiveId(null)
 
-  const handleDragEnter = useCallback((e: React.DragEvent, index: number) => {
-    e.preventDefault()
-    setDragOverIndex(index)
-  }, [])
+    if (over && active.id !== over.id) {
+      const oldIndex = sidebarOrder.indexOf(active.id as PanelType)
+      const newIndex = sidebarOrder.indexOf(over.id as PanelType)
+      const newOrder = arrayMove(sidebarOrder, oldIndex, newIndex)
+      setSidebarOrder(newOrder)
+    }
+  }, [sidebarOrder, setSidebarOrder])
 
-  const handleDragLeave = useCallback(() => {
-    setDragOverIndex(null)
-  }, [])
-
-  const handleDrop = useCallback((e: React.DragEvent, dropIndex: number) => {
-    e.preventDefault()
-    if (draggedIndex === null || draggedIndex === dropIndex) return
-
-    const newOrder = [...sidebarOrder]
-    const [removed] = newOrder.splice(draggedIndex, 1)
-    newOrder.splice(dropIndex, 0, removed)
-    setSidebarOrder(newOrder)
-
-    setDraggedIndex(null)
-    setDragOverIndex(null)
-  }, [draggedIndex, sidebarOrder, setSidebarOrder])
-
-  const handleDragEnd = useCallback(() => {
-    setDraggedIndex(null)
-    setDragOverIndex(null)
+  const handleDragCancel = useCallback(() => {
+    setActiveId(null)
   }, [])
 
   const isOrderChanged = sidebarOrder.some((id, i) => id !== DEFAULT_SIDEBAR_ORDER[i])
@@ -221,40 +429,37 @@ function MobileSidebar() {
           </SheetTitle>
         </SheetHeader>
 
-        {/* Navigation - always showing labels */}
-        <nav className="flex-1 py-2 px-2 overflow-y-auto custom-scrollbar">
-          {orderedNavItems.map((item, index) => {
-            const Icon = item.icon
-            const isActive = activePanel === item.id
-
-            return (
-              <button
-                key={item.id}
-                draggable
-                onDragStart={(e) => handleDragStart(e, index)}
-                onDragOver={(e) => handleDragOver(e, index)}
-                onDragEnter={(e) => handleDragEnter(e, index)}
-                onDragLeave={handleDragLeave}
-                onDragEnd={handleDragEnd}
-                onDrop={(e) => handleDrop(e, index)}
-                onClick={() => setActivePanel(item.id)}
-                className={`
-                  group relative w-full flex items-center gap-3 rounded-lg px-3 py-2.5 mb-0.5 transition-all duration-200
-                  ${isActive
-                    ? 'bg-hermes-surface text-hermes-gold shadow-sm border border-hermes-bronze/30'
-                    : 'text-muted-foreground hover:bg-hermes-surface/50 hover:text-hermes-cornsilk border border-transparent'
-                  }
-                  ${draggedIndex === index ? 'opacity-50 scale-95 border-dashed border-hermes-gold/60' : ''}
-                  ${dragOverIndex === index && draggedIndex !== null && draggedIndex !== index ? 'border-t-2 border-t-[#FFD700]' : ''}
-                `}
-              >
-                <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`} />
-                <span className="text-sm font-medium whitespace-nowrap flex-1">{item.label}</span>
-                <GripVertical className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-60 transition-opacity" />
-              </button>
-            )
-          })}
-        </nav>
+        {/* Navigation */}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
+        >
+          <SortableContext
+            items={sidebarOrder}
+            strategy={verticalListSortingStrategy}
+            disabled={sidebarLocked}
+          >
+            <nav className="flex-1 py-2 px-2 overflow-y-auto custom-scrollbar">
+              {orderedNavItems.map((item) => (
+                <MobileSortableNavItem
+                  key={item.id}
+                  item={item}
+                  isActive={activePanel === item.id}
+                  isLocked={sidebarLocked}
+                  onNavigate={() => setActivePanel(item.id)}
+                />
+              ))}
+            </nav>
+          </SortableContext>
+          <DragOverlay>
+            {activeId ? (
+              <MobileDragOverlayItem item={NAV_ITEM_MAP[activeId as PanelType]} />
+            ) : null}
+          </DragOverlay>
+        </DndContext>
 
         {/* Quick actions */}
         <div className="px-3 py-2 border-t border-hermes-border flex items-center gap-1">
@@ -264,6 +469,13 @@ function MobileSidebar() {
 
         {/* Bottom section */}
         <div className="border-t border-hermes-border p-3 space-y-3">
+          {/* Lock/Unlock toggle */}
+          <LockToggle
+            sidebarLocked={sidebarLocked}
+            toggleSidebarLocked={toggleSidebarLocked}
+            sidebarExpanded={true}
+          />
+
           <div className="flex items-center gap-3">
             <button
               onClick={toggleVoice}
@@ -305,53 +517,53 @@ function MobileSidebar() {
   )
 }
 
-// Desktop sidebar (original)
+// ─── Desktop sidebar ──────────────────────────────────────────────────────────
 function DesktopSidebar() {
-  const { activePanel, setActivePanel, sidebarExpanded, toggleSidebar, voiceEnabled, toggleVoice, sidebarOrder, setSidebarOrder } = useAppStore()
+  const {
+    activePanel,
+    setActivePanel,
+    sidebarExpanded,
+    toggleSidebar,
+    voiceEnabled,
+    toggleVoice,
+    sidebarOrder,
+    setSidebarOrder,
+    sidebarLocked,
+    toggleSidebarLocked,
+  } = useAppStore()
 
-  // Drag state
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
-
-  // Build ordered nav items from store
+  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
   const orderedNavItems = sidebarOrder.map(id => NAV_ITEM_MAP[id])
 
-  const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
-    setDraggedIndex(index)
-    e.dataTransfer.effectAllowed = 'move'
-    e.dataTransfer.setData('text/plain', String(index))
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const handleDragStart = useCallback((event: DragStartEvent) => {
+    setActiveId(event.active.id)
   }, [])
 
-  const handleDragOver = useCallback((e: React.DragEvent, index: number) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'move'
-  }, [])
+  const handleDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event
+    setActiveId(null)
 
-  const handleDragEnter = useCallback((e: React.DragEvent, index: number) => {
-    e.preventDefault()
-    setDragOverIndex(index)
-  }, [])
+    if (over && active.id !== over.id) {
+      const oldIndex = sidebarOrder.indexOf(active.id as PanelType)
+      const newIndex = sidebarOrder.indexOf(over.id as PanelType)
+      const newOrder = arrayMove(sidebarOrder, oldIndex, newIndex)
+      setSidebarOrder(newOrder)
+    }
+  }, [sidebarOrder, setSidebarOrder])
 
-  const handleDragLeave = useCallback(() => {
-    setDragOverIndex(null)
-  }, [])
-
-  const handleDrop = useCallback((e: React.DragEvent, dropIndex: number) => {
-    e.preventDefault()
-    if (draggedIndex === null || draggedIndex === dropIndex) return
-
-    const newOrder = [...sidebarOrder]
-    const [removed] = newOrder.splice(draggedIndex, 1)
-    newOrder.splice(dropIndex, 0, removed)
-    setSidebarOrder(newOrder)
-
-    setDraggedIndex(null)
-    setDragOverIndex(null)
-  }, [draggedIndex, sidebarOrder, setSidebarOrder])
-
-  const handleDragEnd = useCallback(() => {
-    setDraggedIndex(null)
-    setDragOverIndex(null)
+  const handleDragCancel = useCallback(() => {
+    setActiveId(null)
   }, [])
 
   const isOrderChanged = sidebarOrder.some((id, i) => id !== DEFAULT_SIDEBAR_ORDER[i])
@@ -386,29 +598,51 @@ function DesktopSidebar() {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 py-1.5 px-1.5 overflow-y-auto custom-scrollbar min-h-0">
-          {orderedNavItems.map((item, index) => (
-            <DraggableNavItem
-              key={item.id}
-              item={item}
-              index={index}
-              isActive={activePanel === item.id}
-              sidebarExpanded={sidebarExpanded}
-              onNavigate={() => setActivePanel(item.id)}
-              draggedIndex={draggedIndex}
-              dragOverIndex={dragOverIndex}
-              onDragStart={handleDragStart}
-              onDragOver={handleDragOver}
-              onDragEnter={handleDragEnter}
-              onDragLeave={handleDragLeave}
-              onDragEnd={handleDragEnd}
-              onDrop={handleDrop}
-            />
-          ))}
-        </nav>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
+        >
+          <SortableContext
+            items={sidebarOrder}
+            strategy={verticalListSortingStrategy}
+            disabled={sidebarLocked}
+          >
+            <nav className="flex-1 py-1.5 px-1.5 overflow-y-auto custom-scrollbar min-h-0">
+              {orderedNavItems.map((item) => (
+                <SortableNavItem
+                  key={item.id}
+                  item={item}
+                  isActive={activePanel === item.id}
+                  sidebarExpanded={sidebarExpanded}
+                  onNavigate={() => setActivePanel(item.id)}
+                  isLocked={sidebarLocked}
+                />
+              ))}
+            </nav>
+          </SortableContext>
+          <DragOverlay>
+            {activeId ? (
+              <DragOverlayItem
+                item={NAV_ITEM_MAP[activeId as PanelType]}
+                sidebarExpanded={sidebarExpanded}
+              />
+            ) : null}
+          </DragOverlay>
+        </DndContext>
 
         {/* Bottom section */}
         <div className="border-t border-hermes-border p-2 space-y-1.5 flex-shrink-0">
+          {/* Lock/Unlock toggle */}
+          <LockToggle
+            sidebarLocked={sidebarLocked}
+            toggleSidebarLocked={toggleSidebarLocked}
+            sidebarExpanded={sidebarExpanded}
+            compact
+          />
+
           {/* Theme + Notifications row */}
           <div className={`flex items-center gap-1 ${sidebarExpanded ? '' : 'justify-center'}`}>
             <ThemeToggle showLabel={sidebarExpanded} />

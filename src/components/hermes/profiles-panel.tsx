@@ -483,23 +483,23 @@ export function ProfilesPanel() {
       {/* Quick Stats Bar */}
       <div className="grid grid-cols-4 gap-2 mb-4">
         <div className="bg-hermes-surface border border-hermes-border rounded-lg p-2.5 text-center">
-          <div className="text-[11px] text-[#CCCCCC] mb-1">Total</div>
+          <div className="text-[11px] text-muted-foreground mb-1">Total</div>
           <div className="text-base font-bold text-hermes-gold">{profiles.length}</div>
         </div>
         <div className="bg-hermes-surface border border-hermes-border rounded-lg p-2.5 text-center">
-          <div className="text-[11px] text-[#CCCCCC] mb-1">Active</div>
+          <div className="text-[11px] text-muted-foreground mb-1">Active</div>
           <div className="text-sm font-bold text-hermes-success truncate" title={activeProfile?.name}>
             {activeProfile?.name || '—'}
           </div>
         </div>
         <div className="bg-hermes-surface border border-hermes-border rounded-lg p-2.5 text-center">
-          <div className="text-[11px] text-[#CCCCCC] mb-1">Isolated</div>
+          <div className="text-[11px] text-muted-foreground mb-1">Isolated</div>
           <div className="text-base font-bold text-hermes-teal">
             {profiles.filter((p) => p.hasIsolatedConfig || p.hasIsolatedSkills || p.hasIsolatedSessions).length}
           </div>
         </div>
         <div className="bg-hermes-surface border border-hermes-border rounded-lg p-2.5 text-center">
-          <div className="text-[11px] text-[#CCCCCC] mb-1">Shared</div>
+          <div className="text-[11px] text-muted-foreground mb-1">Shared</div>
           <div className="text-base font-bold text-hermes-cornsilk">
             {profiles.filter((p) => !p.hasIsolatedConfig && !p.hasIsolatedSkills && !p.hasIsolatedSessions).length}
           </div>
@@ -510,17 +510,17 @@ export function ProfilesPanel() {
       <div className="flex items-center gap-3 mb-4 px-1">
         <div className="flex items-center gap-1.5">
           <Settings className="w-3 h-3 text-hermes-teal" />
-          <span className="text-[11px] text-[#CCCCCC]">{isolatedConfigCount} config</span>
+          <span className="text-[11px] text-muted-foreground">{isolatedConfigCount} config</span>
         </div>
         <Separator orientation="vertical" className="h-3 bg-hermes-border" />
         <div className="flex items-center gap-1.5">
           <Sparkles className="w-3 h-3 text-hermes-teal" />
-          <span className="text-[11px] text-[#CCCCCC]">{isolatedSkillsCount} skills</span>
+          <span className="text-[11px] text-muted-foreground">{isolatedSkillsCount} skills</span>
         </div>
         <Separator orientation="vertical" className="h-3 bg-hermes-border" />
         <div className="flex items-center gap-1.5">
           <MessageSquare className="w-3 h-3 text-hermes-teal" />
-          <span className="text-[11px] text-[#CCCCCC]">{isolatedSessionsCount} sessions</span>
+          <span className="text-[11px] text-muted-foreground">{isolatedSessionsCount} sessions</span>
         </div>
       </div>
 
@@ -538,7 +538,7 @@ export function ProfilesPanel() {
               <div className="w-16 h-16 rounded-2xl bg-hermes-surface border border-hermes-border flex items-center justify-center mb-4">
                 <UserCog className="w-8 h-8 text-muted-foreground" />
               </div>
-              <p className="text-sm text-[#CCCCCC] mb-1">
+              <p className="text-sm text-muted-foreground mb-1">
                 {searchQuery ? 'No profiles match your search' : 'No custom profiles yet'}
               </p>
               <p className="text-xs text-muted-foreground mb-4">
@@ -636,7 +636,7 @@ export function ProfilesPanel() {
                             )}
                           </AnimatePresence>
                         </div>
-                        <CardDescription className="text-[11px] text-[#E0E0E0] mt-0.5 line-clamp-1">
+                        <CardDescription className="text-[11px] text-muted-foreground/80 mt-0.5 line-clamp-1">
                           {profile.description}
                         </CardDescription>
                       </div>
@@ -869,7 +869,7 @@ export function ProfilesPanel() {
                         </Badge>
                       )}
                     </div>
-                    <DialogDescription className="text-[#E0E0E0] text-xs mt-0.5">
+                    <DialogDescription className="text-muted-foreground/80 text-xs mt-0.5">
                       {selectedProfile.description}
                     </DialogDescription>
                   </div>
@@ -905,35 +905,35 @@ export function ProfilesPanel() {
                     <div className="flex items-center justify-between p-2.5 rounded-lg bg-hermes-bg border border-hermes-border">
                       <div className="flex items-center gap-2">
                         <Cpu className="w-4 h-4 text-hermes-teal" />
-                        <span className="text-xs text-[#CCCCCC]">Model</span>
+                        <span className="text-xs text-muted-foreground">Model</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{selectedProfile.config.model}</span>
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-lg bg-hermes-bg border border-hermes-border">
                       <div className="flex items-center gap-2">
                         <ThermometerSun className="w-4 h-4 text-hermes-warning" />
-                        <span className="text-xs text-[#CCCCCC]">Temperature</span>
+                        <span className="text-xs text-muted-foreground">Temperature</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{selectedProfile.config.temperature}</span>
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-lg bg-hermes-bg border border-hermes-border">
                       <div className="flex items-center gap-2">
                         <Maximize2 className="w-4 h-4 text-hermes-teal" />
-                        <span className="text-xs text-[#CCCCCC]">Max Tokens</span>
+                        <span className="text-xs text-muted-foreground">Max Tokens</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{selectedProfile.config.maxTokens.toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-lg bg-hermes-bg border border-hermes-border">
                       <div className="flex items-center gap-2">
                         <FileText className="w-4 h-4 text-hermes-bronze" />
-                        <span className="text-xs text-[#CCCCCC]">Created</span>
+                        <span className="text-xs text-muted-foreground">Created</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk">{formatDate(selectedProfile.createdAt)}</span>
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-lg bg-hermes-bg border border-hermes-border">
                       <div className="flex items-center gap-2">
                         <FileText className="w-4 h-4 text-hermes-bronze" />
-                        <span className="text-xs text-[#CCCCCC]">Modified</span>
+                        <span className="text-xs text-muted-foreground">Modified</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk">{formatDate(selectedProfile.lastModified)}</span>
                     </div>
@@ -942,7 +942,7 @@ export function ProfilesPanel() {
                   {/* System Prompt preview */}
                   <div>
                     <label className="text-xs text-muted-foreground mb-1.5 block">System Prompt</label>
-                    <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border text-xs text-[#E0E0E0] leading-relaxed">
+                    <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border text-xs text-muted-foreground/80 leading-relaxed">
                       {selectedProfile.config.systemPrompt}
                     </div>
                   </div>
@@ -1006,7 +1006,7 @@ export function ProfilesPanel() {
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-shrink-0">
                             {field.icon}
-                            <span className="text-xs text-[#CCCCCC] whitespace-nowrap">{field.label}</span>
+                            <span className="text-xs text-muted-foreground whitespace-nowrap">{field.label}</span>
                           </div>
                           {field.type === 'toggle' ? (
                             <Switch
@@ -1165,19 +1165,19 @@ export function ProfilesPanel() {
                         <div className={`text-lg font-bold ${selectedProfile.hasIsolatedConfig ? 'text-hermes-teal' : 'text-muted-foreground'}`}>
                           {selectedProfile.hasIsolatedConfig ? '✓' : '—'}
                         </div>
-                        <div className="text-[10px] text-[#CCCCCC]">Config</div>
+                        <div className="text-[10px] text-muted-foreground">Config</div>
                       </div>
                       <div className="text-center p-2 rounded-md bg-hermes-surface border border-hermes-border">
                         <div className={`text-lg font-bold ${selectedProfile.hasIsolatedSkills ? 'text-hermes-teal' : 'text-muted-foreground'}`}>
                           {selectedProfile.hasIsolatedSkills ? '✓' : '—'}
                         </div>
-                        <div className="text-[10px] text-[#CCCCCC]">Skills</div>
+                        <div className="text-[10px] text-muted-foreground">Skills</div>
                       </div>
                       <div className="text-center p-2 rounded-md bg-hermes-surface border border-hermes-border">
                         <div className={`text-lg font-bold ${selectedProfile.hasIsolatedSessions ? 'text-hermes-teal' : 'text-muted-foreground'}`}>
                           {selectedProfile.hasIsolatedSessions ? '✓' : '—'}
                         </div>
-                        <div className="text-[10px] text-[#CCCCCC]">Sessions</div>
+                        <div className="text-[10px] text-muted-foreground">Sessions</div>
                       </div>
                     </div>
                   </div>
@@ -1233,7 +1233,7 @@ export function ProfilesPanel() {
         <AlertDialogContent className="bg-hermes-surface border-hermes-border">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-hermes-gold">Delete Profile</AlertDialogTitle>
-            <AlertDialogDescription className="text-[#E0E0E0]">
+            <AlertDialogDescription className="text-muted-foreground/80">
               Are you sure you want to delete <span className="text-hermes-gold font-semibold">{deleteTarget?.name}</span>?
               This action cannot be undone. All isolated settings, skills, and sessions for this profile will be removed.
             </AlertDialogDescription>

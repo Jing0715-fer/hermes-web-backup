@@ -138,10 +138,13 @@ interface AppState {
   sidebarExpanded: boolean
   mobileSidebarOpen: boolean
   sidebarOrder: PanelType[]
+  sidebarLocked: boolean
   setActivePanel: (panel: PanelType) => void
   toggleSidebar: () => void
   setMobileSidebarOpen: (open: boolean) => void
   setSidebarOrder: (order: PanelType[]) => void
+  setSidebarLocked: (locked: boolean) => void
+  toggleSidebarLocked: () => void
 
   // Sessions
   sessions: Session[]
@@ -410,10 +413,14 @@ export const useAppStore = create<AppState>()(
       sidebarExpanded: false,
       mobileSidebarOpen: false,
       sidebarOrder: DEFAULT_SIDEBAR_ORDER,
+      sidebarLocked: true,
       setActivePanel: (panel) => set({ activePanel: panel, mobileSidebarOpen: false }),
       toggleSidebar: () => set((state) => ({ sidebarExpanded: !state.sidebarExpanded })),
       setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
       setSidebarOrder: (order) => set({ sidebarOrder: order }),
+      setSidebarLocked: (locked) => set({ sidebarLocked: locked }),
+      toggleSidebarLocked: () => set((state) => ({ sidebarLocked: !state.sidebarLocked })),
+
 
       // Sessions
       sessions: defaultSessions,
@@ -479,6 +486,7 @@ export const useAppStore = create<AppState>()(
       name: 'hermes-store',
       partialize: (state) => ({
         sidebarOrder: state.sidebarOrder,
+        sidebarLocked: state.sidebarLocked,
       }),
     }
   )

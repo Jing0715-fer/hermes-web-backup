@@ -18,6 +18,11 @@
   --hermes-error: #ef5350;
   --hermes-warning: #ffa726;
 
+  /* Code syntax highlighting */
+  --code-bg: #161b22;
+  --code-line-numbers: #484f58;
+  --code-text: #e6edf3;
+
   /* Shadcn/ui variables */
   --radius: 0.625rem;
   --background: #0d1117;
@@ -117,6 +122,11 @@
   --hermes-error: #cf222e;
   --hermes-warning: #9a6700;
 
+  /* Code syntax highlighting */
+  --code-bg: #f6f8fa;
+  --code-line-numbers: #8b949e;
+  --code-text: #1f2328;
+
   /* Shadcn/ui variables */
   --background: #f8f9fa;
   --foreground: #1c2128;
@@ -201,6 +211,9 @@
   --color-hermes-sidebar: var(--hermes-sidebar);
   --color-hermes-surface: var(--hermes-surface);
   --color-hermes-border: var(--hermes-border);
+  --color-code-bg: var(--code-bg);
+  --color-code-line-numbers: var(--code-line-numbers);
+  --color-code-text: var(--code-text);
 }
 
 @layer base {
@@ -790,6 +803,167 @@ textarea:focus, input:focus, [contenteditable]:focus {
 }
 .animate-shake {
   animation: shake 0.4s ease-in-out;
+}
+
+/* ===== Light Theme Comprehensive Overrides ===== */
+
+/* Light theme: Tool activity cards */
+.light .bg-hermes-bg\/60 {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+/* Light theme: Message bubbles - AI responses */
+.light [data-role="assistant"] .bg-hermes-surface {
+  background-color: #f6f8fa;
+}
+
+/* Light theme: Input area */
+.light .bg-hermes-sidebar\/30 {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Light theme: Stats bar backgrounds */
+.light .bg-hermes-surface\/80 {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+/* Light theme: Hover states for list items */
+.light .hover\:bg-hermes-surface:hover {
+  background-color: #f0f1f3;
+}
+
+/* Light theme: Selection highlight */
+.light .bg-hermes-gold\/10 {
+  background-color: rgba(184, 134, 11, 0.08);
+}
+
+.light .bg-hermes-gold\/5 {
+  background-color: rgba(184, 134, 11, 0.04);
+}
+
+/* Light theme: Ring colors */
+.light .ring-hermes-gold\/15 {
+  --tw-ring-color: rgba(184, 134, 11, 0.15);
+}
+
+.light .ring-hermes-success\/10 {
+  --tw-ring-color: rgba(26, 127, 55, 0.1);
+}
+
+.light .ring-hermes-error\/15 {
+  --tw-ring-color: rgba(207, 34, 46, 0.15);
+}
+
+/* Light theme: Text with opacity */
+.light .text-hermes-cornsilk\/70 {
+  color: rgba(28, 33, 40, 0.7);
+}
+
+.light .text-hermes-cornsilk\/80 {
+  color: rgba(28, 33, 40, 0.8);
+}
+
+.light .text-hermes-cornsilk\/60 {
+  color: rgba(28, 33, 40, 0.6);
+}
+
+.light .text-hermes-cornsilk\/50 {
+  color: rgba(28, 33, 40, 0.5);
+}
+
+/* Light theme: Border with opacity */
+.light .border-hermes-gold\/30 {
+  border-color: rgba(184, 134, 11, 0.3);
+}
+
+.light .border-hermes-gold\/20 {
+  border-color: rgba(184, 134, 11, 0.2);
+}
+
+.light .border-hermes-success\/30 {
+  border-color: rgba(26, 127, 55, 0.3);
+}
+
+.light .border-hermes-error\/30 {
+  border-color: rgba(207, 34, 46, 0.3);
+}
+
+.light .border-hermes-teal\/30 {
+  border-color: rgba(9, 105, 218, 0.3);
+}
+
+.light .border-hermes-border\/20 {
+  border-color: rgba(208, 215, 222, 0.5);
+}
+
+/* Light theme: Background with opacity */
+.light .bg-hermes-success\/10 {
+  background-color: rgba(26, 127, 55, 0.08);
+}
+
+.light .bg-hermes-success\/30 {
+  background-color: rgba(26, 127, 55, 0.15);
+}
+
+.light .bg-hermes-error\/10 {
+  background-color: rgba(207, 34, 46, 0.08);
+}
+
+.light .bg-hermes-error\/15 {
+  background-color: rgba(207, 34, 46, 0.1);
+}
+
+.light .bg-hermes-teal\/5 {
+  background-color: rgba(9, 105, 218, 0.05);
+}
+
+.light .bg-hermes-teal\/10 {
+  background-color: rgba(9, 105, 218, 0.08);
+}
+
+.light .bg-hermes-warning\/10 {
+  background-color: rgba(154, 103, 0, 0.08);
+}
+
+.light .bg-hermes-gold\/40 {
+  background-color: rgba(184, 134, 11, 0.4);
+}
+
+/* Light theme: Shadow with opacity */
+.light .shadow-hermes-gold\/20 {
+  --tw-shadow-color: rgba(184, 134, 11, 0.15);
+}
+
+/* Light theme: Status bar fixes */
+.light .status-bar {
+  background-color: #f0f1f3;
+  border-top-color: #d0d7de;
+}
+
+/* Light theme: Dropdown menu items */
+.light [role="menuitem"]:hover {
+  background-color: #f0f1f3;
+}
+
+/* Light theme: Tab underline */
+.light [role="tab"][data-state="active"] {
+  color: #1c2128;
+  border-bottom-color: #b8860b;
+}
+
+/* Light theme: Badge bounce uses dark gold */
+.light .badge-bounce {
+  animation: badge-bounce 0.3s ease;
+}
+
+/* Light theme: Ensure scrollbar track isn't invisible */
+.light ::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* Light theme: Muted foreground override */
+.light .text-muted-foreground {
+  color: #57606a;
 }
 
 /* Reduced motion overrides */

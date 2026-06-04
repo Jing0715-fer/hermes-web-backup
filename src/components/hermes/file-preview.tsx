@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+import { useTheme } from 'next-themes'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
@@ -234,6 +235,10 @@ export function FilePreviewPanel({
   const [isExpanded, setIsExpanded] = useState(false)
   const language = propLanguage || getLanguageFromPath(filePath)
   const lineCount = content.split('\n').length
+  const { resolvedTheme } = useTheme()
+  const isLight = resolvedTheme === 'light'
+  const codeBg = isLight ? '#f6f8fa' : '#0d1117'
+  const lineNumColor = isLight ? '#8b949e' : '#484f58'
 
   const handleDownload = useCallback(() => {
     const blob = new Blob([content], { type: 'text/plain' })
@@ -294,7 +299,7 @@ export function FilePreviewPanel({
             <CopyButton text={content} />
           </div>
           {language === 'markdown' ? (
-            <div className="p-4 prose prose-invert prose-sm max-w-none">
+            <div className={`p-4 prose prose-sm max-w-none ${isLight ? '' : 'prose-invert'}`}>
               <ReactMarkdown>{content}</ReactMarkdown>
             </div>
           ) : (
@@ -306,14 +311,14 @@ export function FilePreviewPanel({
               customStyle={{
                 margin: 0,
                 borderRadius: 0,
-                background: '#0d1117',
+                background: codeBg,
                 fontSize: '12px',
                 padding: '12px',
               }}
               lineNumberStyle={{
                 minWidth: '3em',
                 paddingRight: '1em',
-                color: '#484f58',
+                color: lineNumColor,
                 userSelect: 'none',
               }}
             >

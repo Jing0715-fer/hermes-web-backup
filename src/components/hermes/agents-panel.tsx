@@ -478,19 +478,19 @@ export function AgentsPanel() {
             <div className="grid grid-cols-4 gap-3 text-center">
               <div>
                 <div className="text-lg font-bold text-hermes-gold flex items-center justify-center gap-1"><Users className="w-3.5 h-3.5" />{counts.all}</div>
-                <div className="text-xs text-[#CCCCCC]">Total</div>
+                <div className="text-xs text-muted-foreground">Total</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-hermes-success flex items-center justify-center gap-1"><Activity className="w-3.5 h-3.5" />{counts.active}</div>
-                <div className="text-xs text-[#CCCCCC]">Active</div>
+                <div className="text-xs text-muted-foreground">Active</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-muted-foreground flex items-center justify-center gap-1"><CheckCircle className="w-3.5 h-3.5" />{counts.idle}</div>
-                <div className="text-xs text-[#CCCCCC]">Idle</div>
+                <div className="text-xs text-muted-foreground">Idle</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-hermes-error flex items-center justify-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{counts.error}</div>
-                <div className="text-xs text-[#CCCCCC]">Error</div>
+                <div className="text-xs text-muted-foreground">Error</div>
               </div>
             </div>
           </CardContent>

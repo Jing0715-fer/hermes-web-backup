@@ -59,6 +59,7 @@ import {
 } from '@/components/ui/tooltip'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
+import { useTheme } from 'next-themes'
 
 const MODELS = [
   { id: 'hermes-3-llama-3.1-70b', name: 'Hermes 3 Llama 3.1 70B', provider: 'Nous' },
@@ -395,6 +396,11 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
 }
 
 function MessageContent({ content }: { content: string }) {
+  const { resolvedTheme } = useTheme()
+  const isLight = resolvedTheme === 'light'
+  const codeBg = isLight ? '#f6f8fa' : '#161b22'
+  const lineNumColor = isLight ? '#8b949e' : '#484f58'
+
   return (
     <ReactMarkdown
       components={{
@@ -432,14 +438,14 @@ function MessageContent({ content }: { content: string }) {
                 customStyle={{
                   margin: 0,
                   borderRadius: 0,
-                  background: '#161b22',
+                  background: codeBg,
                   fontSize: '13px',
                   padding: '16px',
                 }}
                 lineNumberStyle={{
                   minWidth: '3em',
                   paddingRight: '1em',
-                  color: '#484f58',
+                  color: lineNumColor,
                   userSelect: 'none',
                 }}
               >
