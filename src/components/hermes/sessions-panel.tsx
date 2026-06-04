@@ -376,7 +376,7 @@ export function SessionsPanel() {
             <Button
               onClick={handleNewSession}
               size="sm"
-              className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8"
+              className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8 transition-all duration-200 hover:shadow-md hover:shadow-hermes-gold/20"
             >
               <Plus className="w-4 h-4 mr-1" /> New
             </Button>
@@ -384,19 +384,19 @@ export function SessionsPanel() {
         </div>
 
         {/* Quick stats bar */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-3">
           <div className="bg-hermes-surface border border-hermes-border rounded-lg px-3 py-2 flex items-center gap-2">
             <FolderOpen className="w-4 h-4 text-hermes-gold flex-shrink-0" />
             <div className="min-w-0">
               <div className="text-sm font-bold text-hermes-cornsilk">{totalSessions}</div>
-              <div className="text-[10px] text-[#8b949e]">Sessions</div>
+              <div className="text-[11px] text-muted-foreground">Sessions</div>
             </div>
           </div>
           <div className="bg-hermes-surface border border-hermes-border rounded-lg px-3 py-2 flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-hermes-teal flex-shrink-0" />
             <div className="min-w-0">
               <div className="text-sm font-bold text-hermes-cornsilk">{totalMessages}</div>
-              <div className="text-[10px] text-[#8b949e]">Messages</div>
+              <div className="text-[11px] text-muted-foreground">Messages</div>
             </div>
           </div>
           <div className="bg-hermes-surface border border-hermes-border rounded-lg px-3 py-2 flex items-center gap-2">
@@ -405,7 +405,7 @@ export function SessionsPanel() {
               <div className="text-sm font-bold text-hermes-cornsilk">
                 {activeSessionId ? '1' : '0'}
               </div>
-              <div className="text-[10px] text-[#8b949e]">Active</div>
+              <div className="text-[11px] text-muted-foreground">Active</div>
             </div>
           </div>
         </div>
@@ -430,7 +430,7 @@ export function SessionsPanel() {
             )}
           </div>
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-            <SelectTrigger className="w-[140px] h-8 text-xs bg-hermes-bg border-hermes-border text-hermes-cornsilk">
+            <SelectTrigger className="w-[160px] h-8 text-xs bg-hermes-bg border-hermes-border text-hermes-cornsilk whitespace-nowrap">
               <ArrowUpDown className="w-3.5 h-3.5 mr-1 text-muted-foreground" />
               <SelectValue />
             </SelectTrigger>
@@ -459,7 +459,7 @@ export function SessionsPanel() {
                   onCheckedChange={toggleSelectAll}
                   className="border-hermes-border data-[state=checked]:bg-hermes-gold data-[state=checked]:border-hermes-gold"
                 />
-                <span className="text-xs text-[#8b949e]">
+                <span className="text-xs text-muted-foreground">
                   {selectedIds.size > 0 ? `${selectedIds.size} selected` : 'Select all'}
                 </span>
               </div>
@@ -510,7 +510,7 @@ export function SessionsPanel() {
                       ? 'bg-hermes-surface border-hermes-bronze/40 shadow-sm'
                       : 'border-hermes-border/50 hover:bg-hermes-surface/50'
                     }
-                    ${isPinned ? 'ring-1 ring-hermes-gold/15' : ''}
+                    ${isPinned ? 'border-l-[3px] border-l-hermes-gold ring-1 ring-hermes-gold/15' : ''}
                   `}
                   onClick={() => {
                     if (batchMode) {
@@ -529,12 +529,12 @@ export function SessionsPanel() {
                       className="mt-1 border-hermes-border data-[state=checked]:bg-hermes-gold data-[state=checked]:border-hermes-gold flex-shrink-0"
                     />
                   ) : (
-                    <div className="relative flex-shrink-0 mt-0.5">
+                      <div className="relative flex-shrink-0 mt-0.5">
                       <MessageSquare
                         className={`w-5 h-5 ${isActive ? 'text-hermes-gold' : 'text-muted-foreground'}`}
                       />
                       {isActive && (
-                        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-hermes-success rounded-full animate-pulse-dot" />
+                        <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-hermes-success rounded-full animate-pulse-dot border-2 border-hermes-surface" />
                       )}
                     </div>
                   )}
@@ -680,7 +680,7 @@ export function SessionsPanel() {
                           return (
                             <span
                               key={tagId}
-                              className="inline-flex items-center text-[10px] px-1.5 py-0 rounded-full border"
+                            className="inline-flex items-center text-[10px] px-1.5 py-0 rounded-full border gap-0.5"
                               style={{
                                 borderColor: `${tagDef.color}40`,
                                 backgroundColor: `${tagDef.color}15`,
@@ -696,13 +696,13 @@ export function SessionsPanel() {
 
                     {/* Meta row */}
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <Badge variant="outline" className="text-[10px] border-hermes-border text-[#8b949e] h-4">
+                      <Badge variant="outline" className="text-[11px] border-hermes-border text-muted-foreground h-4">
                         {session.messageCount} msgs
                       </Badge>
-                      <span className="text-[10px] text-[#8b949e] flex items-center gap-1">
+                      <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                         <Bot className="w-3 h-3" /> {session.model.length > 16 ? session.model.slice(0, 16) + '...' : session.model}
                       </span>
-                      <span className="text-[10px] text-[#8b949e] flex items-center gap-1">
+                      <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                         <Clock className="w-3 h-3" /> {formatTime(session.updatedAt)}
                       </span>
                     </div>
@@ -739,7 +739,7 @@ export function SessionsPanel() {
               {sessions.length === 0 ? (
                 <>
                   <p className="text-hermes-cornsilk text-sm font-medium mb-1">No sessions yet</p>
-                  <p className="text-[#8b949e] text-xs mb-4 max-w-[200px]">
+                  <p className="text-muted-foreground text-xs mb-4 max-w-[200px]">
                     Start a new conversation to see it appear here
                   </p>
                   <Button
@@ -753,7 +753,7 @@ export function SessionsPanel() {
               ) : (
                 <>
                   <p className="text-hermes-cornsilk text-sm font-medium mb-1">No matching sessions</p>
-                  <p className="text-[#8b949e] text-xs mb-4 max-w-[200px]">
+                  <p className="text-muted-foreground text-xs mb-4 max-w-[200px]">
                     Try adjusting your search or filters
                   </p>
                   <Button
@@ -780,7 +780,7 @@ export function SessionsPanel() {
           <AlertDialogContent className="bg-hermes-surface border-hermes-border">
             <AlertDialogHeader>
               <AlertDialogTitle className="text-hermes-gold">Delete Session</AlertDialogTitle>
-              <AlertDialogDescription className="text-[#8b949e]">
+              <AlertDialogDescription className="text-muted-foreground">
                 Are you sure you want to delete &quot;{sessions.find((s) => s.id === deleteTarget)?.name}&quot;? All messages will be lost. This action cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -808,7 +808,7 @@ export function SessionsPanel() {
           <AlertDialogContent className="bg-hermes-surface border-hermes-border">
             <AlertDialogHeader>
               <AlertDialogTitle className="text-hermes-gold">Delete {selectedIds.size} Session{selectedIds.size > 1 ? 's' : ''}</AlertDialogTitle>
-              <AlertDialogDescription className="text-[#8b949e]">
+              <AlertDialogDescription className="text-muted-foreground">
                 Are you sure you want to delete {selectedIds.size} session{selectedIds.size > 1 ? 's' : ''}? All associated messages will be permanently removed. This action cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -856,28 +856,28 @@ export function SessionsPanel() {
                     <div className="bg-hermes-bg border border-hermes-border rounded-lg px-3 py-2.5">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Bot className="w-3.5 h-3.5 text-hermes-teal" />
-                        <span className="text-[10px] text-[#8b949e]">Model</span>
+                        <span className="text-[11px] text-muted-foreground">Model</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{detailSession.model}</span>
                     </div>
                     <div className="bg-hermes-bg border border-hermes-border rounded-lg px-3 py-2.5">
                       <div className="flex items-center gap-1.5 mb-1">
                         <MessageSquare className="w-3.5 h-3.5 text-hermes-gold" />
-                        <span className="text-[10px] text-[#8b949e]">Messages</span>
+                        <span className="text-[11px] text-muted-foreground">Messages</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{detailSession.messageCount}</span>
                     </div>
                     <div className="bg-hermes-bg border border-hermes-border rounded-lg px-3 py-2.5">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Calendar className="w-3.5 h-3.5 text-hermes-success" />
-                        <span className="text-[10px] text-[#8b949e]">Created</span>
+                        <span className="text-[11px] text-muted-foreground">Created</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{formatDate(detailSession.createdAt)}</span>
                     </div>
                     <div className="bg-hermes-bg border border-hermes-border rounded-lg px-3 py-2.5">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Clock className="w-3.5 h-3.5 text-hermes-warning" />
-                        <span className="text-[10px] text-[#8b949e]">Updated</span>
+                        <span className="text-[11px] text-muted-foreground">Updated</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{formatDate(detailSession.updatedAt)}</span>
                     </div>
@@ -887,7 +887,7 @@ export function SessionsPanel() {
                   <div>
                     <div className="flex items-center gap-1.5 mb-2">
                       <Tag className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span className="text-xs text-[#8b949e]">Tags</span>
+                      <span className="text-xs text-muted-foreground">Tags</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {AVAILABLE_TAGS.map((tagDef) => {
@@ -906,7 +906,7 @@ export function SessionsPanel() {
                             style={{
                               borderColor: hasTag ? tagDef.color : undefined,
                               backgroundColor: hasTag ? `${tagDef.color}15` : 'transparent',
-                              color: hasTag ? tagDef.color : '#8b949e',
+                              color: hasTag ? tagDef.color : undefined,
                             }}
                           >
                             {hasTag && <Check className="w-3 h-3 mr-1" />}
@@ -977,7 +977,7 @@ export function SessionsPanel() {
             </DialogHeader>
             {tagPickerFor && (
               <div className="space-y-3">
-                <p className="text-xs text-[#8b949e]">
+                <p className="text-xs text-muted-foreground">
                   Add or remove tags for &quot;{sessions.find((s) => s.id === tagPickerFor)?.name}&quot;
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -1005,7 +1005,7 @@ export function SessionsPanel() {
                         >
                           {hasTag && <Check className="w-2.5 h-2.5 text-hermes-bg" />}
                         </span>
-                        <span style={{ color: hasTag ? tagDef.color : '#8b949e' }}>{tagDef.label}</span>
+                        <span className={hasTag ? '' : 'text-muted-foreground'} style={hasTag ? { color: tagDef.color } : undefined}>{tagDef.label}</span>
                       </button>
                     )
                   })}

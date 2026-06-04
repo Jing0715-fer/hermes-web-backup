@@ -288,7 +288,7 @@ function StarRating({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md
         if (diff >= 0) {
           // Full star
           return (
-            <Star key={star} className={`${iconSize} text-hermes-gold fill-hermes-gold`} />
+            <Star key={star} className={`${iconSize} text-hermes-gold fill-hermes-gold drop-shadow-[0_0_3px_rgba(255,215,0,0.4)]`} />
           )
         } else if (diff >= -0.5) {
           // Half star
@@ -296,7 +296,7 @@ function StarRating({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md
             <span key={star} className="relative inline-flex">
               <Star className={`${iconSize} text-hermes-border`} />
               <span className="absolute inset-0 overflow-hidden w-1/2">
-                <Star className={`${iconSize} text-hermes-gold fill-hermes-gold`} />
+                <Star className={`${iconSize} text-hermes-gold fill-hermes-gold drop-shadow-[0_0_3px_rgba(255,215,0,0.4)]`} />
               </span>
             </span>
           )
@@ -552,6 +552,9 @@ export function SkillsPanel() {
           <Badge variant="outline" className="border-hermes-gold/30 text-hermes-gold bg-hermes-gold/5">
             {installedCount}/{skills.length} installed
           </Badge>
+          <Badge variant="outline" className="border-hermes-teal/30 text-hermes-teal bg-hermes-teal/5 ml-1">
+            {formatDownloads(skills.reduce((a, s) => a + s.downloads, 0))} total downloads
+          </Badge>
         </div>
       </div>
 
@@ -575,7 +578,7 @@ export function SkillsPanel() {
           )}
         </div>
         <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-          <SelectTrigger className="w-[140px] bg-hermes-bg border-hermes-border text-hermes-cornsilk text-xs h-9">
+          <SelectTrigger className="w-[170px] bg-hermes-bg border-hermes-border text-hermes-cornsilk text-xs h-9">
             <ArrowUpDown className="w-3.5 h-3.5 mr-1" />
             <SelectValue />
           </SelectTrigger>
@@ -599,7 +602,7 @@ export function SkillsPanel() {
               key={cat}
               onClick={() => setCategory(cat)}
               whileTap={{ scale: 0.95 }}
-              className={`relative px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-200 flex items-center gap-1.5 ${
+              className={`relative px-3 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-200 flex items-center gap-1.5 min-h-[32px] ${
                 isActive
                   ? 'bg-hermes-gold text-hermes-bg shadow-md shadow-hermes-gold/20'
                   : 'bg-hermes-surface text-muted-foreground hover:text-hermes-cornsilk border border-hermes-border hover:border-hermes-bronze/40'
@@ -626,7 +629,7 @@ export function SkillsPanel() {
             <RefreshCw className="w-3.5 h-3.5 text-hermes-teal" />
             <h3 className="text-xs font-semibold text-hermes-teal uppercase tracking-wider">Recently Updated</h3>
           </div>
-          <div className="flex gap-2 overflow-x-auto custom-scrollbar pb-1">
+          <div className="flex gap-2 overflow-x-auto custom-scrollbar pb-2 max-w-full">
             {recentlyUpdated.map((skill) => (
               <motion.div
                 key={`recent-${skill.id}`}
@@ -651,7 +654,7 @@ export function SkillsPanel() {
                       <Clock className="w-2.5 h-2.5 text-hermes-teal/60" />
                       <span className="text-[9px] text-hermes-teal/80">{skill.lastUpdated}</span>
                       {skill.installed && (
-                        <Badge className="ml-auto text-[8px] h-4 bg-hermes-success/20 text-hermes-success border-0 px-1">
+                        <Badge className="ml-auto text-[8px] h-4 bg-hermes-success/20 text-hermes-success border border-hermes-success/30 px-1">
                           <Check className="w-2 h-2 mr-0.5" />ON
                         </Badge>
                       )}
@@ -698,6 +701,11 @@ export function SkillsPanel() {
                         <div>
                           <CardTitle className="text-sm text-hermes-gold leading-tight">{skill.name}</CardTitle>
                           <CardDescription className="text-[10px] mt-0.5">v{skill.version} · {skill.author}</CardDescription>
+                          {skill.rating >= 4.5 && (
+                            <Badge className="mt-1 text-[8px] h-4 bg-hermes-gold/20 text-hermes-gold border border-hermes-gold/30 px-1">
+                              <Sparkles className="w-2 h-2 mr-0.5" /> Featured
+                            </Badge>
+                          )}
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-1">

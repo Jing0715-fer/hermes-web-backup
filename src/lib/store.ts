@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type PanelType = 'chat' | 'sessions' | 'files' | 'skills' | 'cron' | 'memory' | 'agents' | 'messaging' | 'profiles' | 'settings'
+export type PanelType = 'chat' | 'sessions' | 'files' | 'skills' | 'cron' | 'memory' | 'agents' | 'messaging' | 'voice' | 'profiles' | 'settings'
 
 export interface Message {
   id: string

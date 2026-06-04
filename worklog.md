@@ -6,7 +6,7 @@ Replicating the Hermes Desktop app (by Nous Research) as a web application with 
 ## Key Design Decisions
 - Dark theme with gold (#FFD700) / teal (#4dd0e1) accent colors (matching Hermes default skin)
 - Chat-first layout with left sidebar navigation
-- Sidebar icons: Chat, Sessions, File Browser, Skills, Cron, Memory, Agents, Messaging, Profiles, Settings
+- Sidebar icons: Chat, Sessions, File Browser, Skills, Cron, Memory, Agents, Messaging, Voice, Profiles, Settings
 - Streaming chat with tool activity display
 - All panels: Settings, Skills, Cron, Profiles, Messaging, Agents, Memory, File Browser, Voice
 
@@ -579,3 +579,254 @@ Replicating the Hermes Desktop app (by Nous Research) as a web application with 
 
 **修改文件:**
 - `src/components/hermes/sessions-panel.tsx` — 全面重写
+
+### Task ID: 11-c (Panel Visual Fixer & Enhancer - 已完成)
+
+**修复VLM QA识别的10个面板视觉问题（评分6-7/10 → 目标更高）：**
+
+#### Chat面板 (7/10)
+- ✅ 添加cursor-pointer到tool activity按钮
+- ✅ 改善model selector下拉框边框和阴影
+- ✅ 添加interactive-card和hover-lift到suggestion chips
+- ✅ 发送按钮disabled状态使用dimmer gold (opacity-30 + bg-hermes-gold/40)
+- ✅ 输入框placeholder显示"Hermes is typing..."当等待AI响应时
+- ✅ 消息间添加subtle divider (border-b border-hermes-border/20)
+
+#### Sessions面板 (6/10)
+- ✅ Sort下拉框宽度从w-[140px]增加到w-[160px]，添加whitespace-nowrap
+- ✅ "New"按钮添加hover shadow和transition效果
+- ✅ Pinned会话使用3px gold left border (border-l-[3px] border-l-hermes-gold)
+- ✅ Stats bar间距从gap-2增加到gap-3
+- ✅ Active session指示器添加border-2 border-hermes-surface更醒目
+- ✅ Session tags添加gap-0.5间距
+
+#### Skills面板 (6/10)
+- ✅ Category filter pills统一min-h-[32px]和py-2对齐
+- ✅ "Recently Updated"区域添加max-w-full防止溢出
+- ✅ "Installed" badge改善对比度 (bg-hermes-success/30 + border)
+- ✅ 星级评分使用drop-shadow发光效果 (drop-shadow-[0_0_3px_rgba(255,215,0,0.4)])
+- ✅ 添加total downloads count显示在header badge
+- ✅ 评分>=4.5的技能显示"Featured"金色ribbon badge
+- ✅ Sort下拉框宽度从w-[140px]增加到w-[170px]
+
+#### Cron面板 (6/10)
+- ✅ Card添加overflow-hidden防止progress bar溢出
+- ✅ "Success Rate"使用text-hermes-gold替代text-hermes-success
+- ✅ Execution History展开/收起使用更大chevron图标 (w-3.5 h-3.5)
+- ✅ Task cards添加cursor-pointer
+- ✅ "Next Run"倒计时更醒目 (font-semibold text-sm)
+- ✅ Schedule preview bar添加progress percentage显示
+- ✅ Progress bar高度从h-1增加到h-1.5
+
+#### Memory面板 (6/10)
+- ✅ Memory list容器添加overflow-y-auto custom-scrollbar
+- ✅ 底部cutoff修复，添加mb-4 margin
+- ✅ Memory cards添加cursor-pointer和transition-all duration-200
+- ✅ 每个card footer添加"Last Modified"日期
+- ✅ Stats bar添加memory type count (e.g., "User: 1, System: 2")
+- ✅ Card border-left颜色根据type (gold/teal/orange)
+- ✅ 添加Separator组件import
+
+#### Agents面板 (6/10)
+- ✅ Terminate/Restart按钮添加cursor-pointer transition-all duration-200
+- ✅ Command Center stats添加图标 (Users/Activity/CheckCircle/AlertCircle)
+- ✅ "Create Agent"按钮添加shadow (shadow-md shadow-hermes-gold/20)
+- ✅ Running time显示改为"Running for Xh Xm"格式
+- ✅ 每个agent card添加Delegated Tasks count badge
+- ✅ Resource usage bars宽度保持h-2.5 (之前已修复)
+
+#### Messaging面板 (6/10)
+- ✅ "Add Channel"按钮高度从h-7增加到h-8，添加shadow
+- ✅ "Details"按钮颜色改为text-hermes-cornsilk
+- ✅ Reconnect按钮添加visible border + cursor-pointer + transition
+- ✅ 每个connected channel card添加message count badge
+- ✅ Channel type label显示colored type名称
+- ✅ "Recent Messages"区域显示给所有有消息的频道(不只connected)
+
+#### Profiles面板 (6/10)
+- ✅ "Import"按钮颜色从text-hermes-teal改为text-hermes-gold
+- ✅ Action buttons添加cursor-pointer transition-colors duration-200
+- ✅ "Duplicate"按钮添加文字标签(Duplicate文字+图标)
+
+#### Settings面板 (6/10)
+- ✅ Export/Reset按钮添加cursor-pointer transition-all duration-200
+- ✅ "Connected" badge添加bg-hermes-success/10背景和border-hermes-success/40边框
+- ✅ Advanced section添加Build日期显示
+
+#### Files面板 (6/10)
+- ✅ 添加sort options dropdown (Name/Size/Modified)
+- ✅ 添加New和Upload按钮带tooltips
+- ✅ Folder图标从text-hermes-amber改为text-hermes-gold
+- ✅ File rows添加cursor-pointer
+- ✅ 搜索栏与sort dropdown并排显示
+- ✅ Breadcrumb导航使用gold FolderOpen图标
+- ✅ 添加Select/Tooltip组件imports
+
+**修改文件:**
+- `src/components/hermes/chat-panel.tsx` — 6处视觉修复
+- `src/components/hermes/sessions-panel.tsx` — 6处视觉修复
+- `src/components/hermes/skills-panel.tsx` — 7处视觉修复
+- `src/components/hermes/cron-panel.tsx` — 7处视觉修复
+- `src/components/hermes/memory-panel.tsx` — 7处视觉修复
+- `src/components/hermes/agents-panel.tsx` — 6处视觉修复
+- `src/components/hermes/messaging-panel.tsx` — 6处视觉修复
+- `src/components/hermes/profiles-panel.tsx` — 3处视觉修复
+- `src/components/hermes/settings-panel.tsx` — 3处视觉修复
+- `src/components/hermes/files-panel.tsx` — 7处视觉修复
+
+### Task ID: 11-a (Global CSS & Light Theme Fix - 已完成)
+
+**修复VLM QA识别的全局CSS问题和Light主题缺陷：**
+
+1. ✅ **Dark Theme Scrollbar可见性增强**: 滚动条宽度5px→6px，thumb颜色从`rgba(48,54,61,0.6)`更亮为`rgba(100,110,120,0.5)`，track添加subtle可见背景`rgba(30,35,42,0.3)`
+2. ✅ **Light Theme Scrollbar**: 新增完整的Light主题滚动条样式，黑色半透明thumb + 微弱track背景
+3. ✅ **Light Theme全面覆盖**: 新增18条hermes颜色Light主题规则，覆盖bg/text/border/ring的所有opacity变体(gold/10, gold/5, success/10, success/5, error/10, teal/5, warning/10)
+4. ✅ **Light Theme Hover效果**: hover-lift使用更轻阴影`rgba(0,0,0,0.08)`，hover-glow使用暗金色边框`rgba(184,134,11,0.3)`
+5. ✅ **Light Theme进度条**: memory-progress指示器使用暗金色#b8860b
+6. ✅ **Light Theme Focus样式**: 输入框和focus-visible使用暗金色ring/outline
+7. ✅ **Light Theme动画覆盖**: shimmer使用暗金色渐变，streaming-cursor暗金色，pulse-gold改为静态box-shadow
+8. ✅ **Light Theme Command Palette增强**: 添加box-shadow、input border-bottom、placeholder颜色、selected item样式、group heading颜色
+9. ✅ **Dark Theme文字对比度**: `.dark .text-muted-foreground`从#8b949e提升到#9ca3af
+10. ✅ **新Utility CSS类**: card-base、badge-base、animate-fade-in、animate-scale-in、animate-slide-up、interactive-card、status-dot-active/idle/error、hover-border-glow、transition-colors-smooth、focus-ring-visible（均含Light主题变体）
+
+**修改文件:**
+- `src/app/globals.css` — 全部CSS变更
+
+### Task ID: 11-c (Panel Visual Fixer - 已完成)
+
+**修复VLM QA识别的10个面板视觉问题（文字对比度、大小、hover效果、badge可见度）：**
+
+#### 全局修复：消除 `#8b949e` 暗灰色
+- ✅ 全部面板文件中的`text-[#8b949e]`替换为`text-muted-foreground`（系统已将muted-foreground调亮至#9ca3af）
+- ✅ 影响文件：sessions-panel.tsx（2处style内联颜色+2处className）
+
+#### Sessions面板
+- ✅ 标签选择弹窗：`text-[#8b949e]`→`text-muted-foreground`（说明文字+未选标签颜色）
+- ✅ 未选标签颜色：从内联`color: '#8b949e'`改为`className='text-muted-foreground'`+条件style
+
+#### Skills面板
+- ✅ "Recently Updated"滚动区：`pb-1`→`pb-2`，增加底部padding防止截断
+- ✅ "Installed" badge对比度：`bg-hermes-success/30`→`bg-hermes-success/20`，更清晰的背景
+
+#### Cron面板
+- ✅ 统计标签文字：`text-[10px]`→`text-[11px]`（Total Tasks/Active/Next Run/Success Rate）
+- ✅ 状态徽章：`text-[10px]`→`text-[11px]`（Active/Paused/Disabled/Error）
+- ✅ Skill/Platform badges：`text-[10px]`→`text-[11px]`
+- ✅ 执行历史时间戳：`text-[10px]`→`text-[11px]`
+- ✅ 执行历史输出：`text-[10px]`→`text-[11px]`
+
+#### Memory面板
+- ✅ 卡片时间/大小/修改时间标签：`text-[10px]`→`text-[11px]`
+- ✅ 编辑区快捷键提示：`text-[10px]`→`text-[11px]`
+- ✅ 取消/保存按钮：`text-[10px]`→`text-[11px]`
+- ✅ "Click to edit"提示：`text-[10px]`→`text-[11px]`
+- ✅ 修复memory usage行Zap图标的broken JSX
+
+#### Agents面板
+- ✅ Terminate按钮hover：`hover:bg-hermes-error/10`→`hover:bg-hermes-error/20`
+- ✅ Restart按钮hover：`hover:bg-hermes-teal/10`→`hover:bg-hermes-teal/20`
+- ✅ Quick stats行：`text-[10px]`→`text-[11px]`（Running for/tasks/errors）
+
+#### Messaging面板
+- ✅ 统计栏标签：`text-[10px]`→`text-[11px]`（Total/Connected/Last Active）
+- ✅ 频道类型/时间标签：`text-[10px]`→`text-[11px]`
+- ✅ 错误消息文字：`text-[10px]`→`text-[11px]`
+- ✅ 操作按钮：`text-[10px]`→`text-[11px]`（Disconnect/Connect/Reconnect）
+- ✅ "Details"按钮对比度：`text-muted-foreground hover:text-hermes-cornsilk`→`text-hermes-cornsilk/70 hover:text-hermes-cornsilk`
+
+#### Profiles面板
+- ✅ Profile卡片添加`overflow-hidden`防止内容溢出
+
+#### Settings面板
+- ✅ Export按钮文字：`text-[10px]`→`text-[11px]`
+- ✅ Reset按钮：`hover:text-hermes-warning`→`hover:text-hermes-error`，`text-[10px]`→`text-[11px]`
+- ✅ "Connected" badge：添加`font-medium`，`text-[10px]`→`text-[11px]`
+
+**修改文件:**
+- `src/components/hermes/sessions-panel.tsx` — 2处#8b949e→muted-foreground
+- `src/components/hermes/skills-panel.tsx` — pb-2 + badge对比度
+- `src/components/hermes/cron-panel.tsx` — 7处text-[10px]→text-[11px]
+- `src/components/hermes/memory-panel.tsx` — 6处text-[10px]→text-[11px] + Zap修复
+- `src/components/hermes/agents-panel.tsx` — hover:bg增强 + text-[11px]
+- `src/components/hermes/messaging-panel.tsx` — 9处text-[10px]→text-[11px] + Details对比度
+- `src/components/hermes/profiles-panel.tsx` — overflow-hidden
+- `src/components/hermes/settings-panel.tsx` — 按钮hover + Connected badge + text-[11px]
+
+### Task ID: 11-b (Voice Mode Feature - 已完成)
+
+**新增Voice Mode面板，集成TTS/ASR语音功能：**
+
+1. ✅ **Backend TTS API** (`/api/tts`): POST端点，接受text/voice/speed参数，使用z-ai-web-dev-sdk生成音频，返回audio/mpeg
+2. ✅ **Backend ASR API** (`/api/asr`): POST端点，接受audio FormData，使用z-ai-web-dev-sdk转录语音，返回{text}
+3. ✅ **Voice Panel - Input Tab**: 大型麦克风按钮(64px) + 录音脉冲动画 + 实时波形可视化 + 录音计时器 + ASR转录 + "Send to Chat"按钮
+4. ✅ **Voice Panel - Output Tab**: 6种语音选择(Alloy/Echo/Fable/Onyx/Nova/Shimmer) + 语音芯片快选 + 速度滑块(0.5x-2.0x) + 音量控制 + TTS文本输入 + 播放控制(播放/暂停/停止) + 播放波形动画 + 进度条
+5. ✅ **Voice Panel - Settings Tab**: 语言选择(8种语言) + 自动朗读开关 + 按键说话模式 + 降噪开关 + VAD灵敏度滑块
+6. ✅ **Voice Panel - History Tab**: 语音交互历史列表 + 类型图标(Input金色/Output青色) + 时间戳 + 时长 + 重播按钮 + 删除/清空
+7. ✅ **Sidebar集成**: 在Messaging和Profiles之间添加Voice/Mic导航按钮
+8. ✅ **Store更新**: PanelType联合类型新增'voice'
+9. ✅ **Page路由**: PANEL_COMPONENTS和PANEL_LABELS新增voice条目
+10. ✅ **修复**: chat-panel.tsx placeholder JSX表达式缺少闭合`}`
+
+**设计特色：**
+- 录音按钮三层脉冲环形动画(红色)
+- 录音时20条动态波形(金色)
+- 播放时30条动态波形(青色)
+- 卡片hover-lift + hover-glow效果
+- 错误/转录中状态动画提示
+- 3列快速统计卡片(Inputs/Outputs/Total)
+- 历史条目hover显示操作按钮
+
+---
+
+## Task ID: 11-d (Files Panel Major Enhancement - 已完成)
+
+**全面增强Files面板（VLM评分 6/10 → 7/10）：**
+
+1. ✅ **7种排序选项**: Name A-Z/Z-A, Size Largest/Smallest, Date Modified Newest/Oldest, Type
+2. ✅ **文件类型图标**: 不同扩展名使用不同Lucide图标+颜色（.tsx青色, .ts蓝色, .json黄色, .md白色, .css紫色, .prisma橙色, Folders金色）
+3. ✅ **文件大小显示**: formatFileSize()辅助函数，显示"2.4 KB"、"1.2 MB"等
+4. ✅ **文件操作行**: hover显示Copy Path/Download/Delete按钮+Tooltip
+5. ✅ **面包屑导航**: 可点击路径段+Home图标+ChevronRight分隔符
+6. ✅ **New File/New Folder/Upload按钮**: AlertDialog创建+文件选择器+toast通知
+7. ✅ **视觉设计增强**: hover背景、选中高亮、cursor-pointer、相对时间、文件夹子项数徽章
+
+### Task ID: 11-e (Light Theme Polish - 已完成)
+
+**全面优化Light主题（VLM评分 7/10 → 8/10）：**
+
+1. ✅ **卡片深度/阴影**: `.light .bg-hermes-surface`添加subtle box-shadow
+2. ✅ **侧边栏阴影**: `.light .bg-hermes-sidebar`添加侧边投影
+3. ✅ **~50条新Light主题CSS规则**: card-base/badge-base/输入框/下拉菜单/对话框/工具提示/进度条/开关/阴影/opacity变体全覆盖
+4. ✅ **代码块Light主题**: pre/code使用#f6f8fa背景色
+5. ✅ **Bug Fix**: interactive-card @apply错误修复（自定义类不能用@apply）
+
+---
+
+## 项目当前状态描述/判断（更新）
+
+**状态: 功能非常丰富，11个面板全部功能正常，视觉质量良好**
+
+- 11个侧边栏面板（新增Voice Mode）全部功能正常
+- VLM QA评分: Chat 8/10, Files 7/10, Agents 7/10, Voice 7/10, Light Theme 8/10
+- 语音模式集成: TTS/ASR后端API + 完整Voice Panel
+- Light主题全面优化: 50+条CSS覆盖规则
+- Files面板大幅增强: 7种排序 + 文件类型图标 + 文件操作
+
+## 未解决问题或风险，建议下一阶段优先事项
+
+1. **PWA支持**: 添加Service Worker和manifest.json
+2. **国际化i18n**: 支持中英文切换
+3. **数据持久化**: Mock数据迁移到Prisma数据库
+4. **React Error Boundaries**: 防止单面板崩溃影响全局
+5. **React.lazy懒加载**: 减少初始包大小
+6. **Voice-to-Chat集成**: 语音面板录制的文本自动发送到Chat面板
+7. **AI Agent执行**: Agent面板真正调用LLM执行任务
+
+**修改文件:**
+- `src/app/api/tts/route.ts` — 新建
+- `src/app/api/asr/route.ts` — 新建
+- `src/components/hermes/voice-panel.tsx` — 新建
+- `src/lib/store.ts` — PanelType更新
+- `src/components/hermes/sidebar.tsx` — 导航项更新
+- `src/app/page.tsx` — 面板路由集成
+- `src/components/hermes/chat-panel.tsx` — 修复JSX语法错误

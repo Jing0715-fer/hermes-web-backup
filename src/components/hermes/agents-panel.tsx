@@ -275,7 +275,7 @@ function ResourceBar({ label, value, icon: Icon }: { label: string; value: numbe
         </div>
         <span className="text-[11px] font-mono font-semibold" style={{ color: textColor }}>{value}%</span>
       </div>
-      <div className="h-2 rounded-full bg-hermes-bg overflow-hidden">
+      <div className="h-2.5 rounded-full bg-hermes-bg overflow-hidden">
         <motion.div
           className="h-full rounded-full"
           style={{ backgroundColor: barColor }}
@@ -460,7 +460,7 @@ export function AgentsPanel() {
           <h2 className="text-lg font-bold text-hermes-gold">Agents</h2>
           <Button
             size="sm"
-            className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8"
+            className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8 shadow-md shadow-hermes-gold/20 transition-all duration-200"
             onClick={() => setDialogOpen(true)}
           >
             <Plus className="w-4 h-4 mr-1" /> Create Agent
@@ -477,19 +477,19 @@ export function AgentsPanel() {
           <CardContent className="pt-0">
             <div className="grid grid-cols-4 gap-3 text-center">
               <div>
-                <div className="text-lg font-bold text-hermes-gold">{counts.all}</div>
+                <div className="text-lg font-bold text-hermes-gold flex items-center justify-center gap-1"><Users className="w-3.5 h-3.5" />{counts.all}</div>
                 <div className="text-xs text-[#CCCCCC]">Total</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-hermes-success">{counts.active}</div>
+                <div className="text-lg font-bold text-hermes-success flex items-center justify-center gap-1"><Activity className="w-3.5 h-3.5" />{counts.active}</div>
                 <div className="text-xs text-[#CCCCCC]">Active</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-muted-foreground">{counts.idle}</div>
+                <div className="text-lg font-bold text-muted-foreground flex items-center justify-center gap-1"><CheckCircle className="w-3.5 h-3.5" />{counts.idle}</div>
                 <div className="text-xs text-[#CCCCCC]">Idle</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-hermes-error">{counts.error}</div>
+                <div className="text-lg font-bold text-hermes-error flex items-center justify-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{counts.error}</div>
                 <div className="text-xs text-[#CCCCCC]">Error</div>
               </div>
             </div>
@@ -638,10 +638,10 @@ export function AgentsPanel() {
                         </div>
 
                         {/* Quick stats row */}
-                        <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            {agent.uptime}
+                            Running for {agent.uptime}
                           </span>
                           <span className="flex items-center gap-1">
                             <CheckCircle className="w-3 h-3" />
@@ -668,6 +668,9 @@ export function AgentsPanel() {
                           >
                             <Send className="w-3 h-3 mr-1" /> Delegate
                           </Button>
+                          <Badge variant="outline" className="text-[9px] border-hermes-border text-muted-foreground ml-1">
+                            {agent.recentTasks.length} tasks
+                          </Badge>
 
                           {agent.status === 'active' && (
                             <Tooltip>
@@ -675,7 +678,7 @@ export function AgentsPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 text-xs px-2 border border-solid border-hermes-error/30 text-hermes-error hover:bg-hermes-error/10 hover:border-hermes-error/50"
+                                  className="h-7 text-xs px-2 border border-solid border-hermes-error/30 text-hermes-error hover:bg-hermes-error/20 hover:border-hermes-error/50 cursor-pointer transition-all duration-200"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     terminateAgent(agent.id)
@@ -694,7 +697,7 @@ export function AgentsPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 text-xs px-2 border border-solid border-hermes-teal/30 text-hermes-teal hover:bg-hermes-teal/10 hover:border-hermes-teal/50"
+                                  className="h-7 text-xs px-2 border border-solid border-hermes-teal/30 text-hermes-teal hover:bg-hermes-teal/20 hover:border-hermes-teal/50 cursor-pointer transition-all duration-200"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     restartAgent(agent.id)

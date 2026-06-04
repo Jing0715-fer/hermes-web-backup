@@ -452,7 +452,7 @@ export function MessagingPanel() {
         <Button
           onClick={() => setAddChannelOpen(true)}
           size="sm"
-          className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-7 text-xs press-effect"
+          className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8 text-xs press-effect transition-all duration-200 shadow-md shadow-hermes-gold/20"
         >
           <Plus className="w-3.5 h-3.5 mr-1" /> Add Channel
         </Button>
@@ -463,21 +463,21 @@ export function MessagingPanel() {
         <div className="p-2.5 rounded-lg border border-hermes-border bg-hermes-surface">
           <div className="flex items-center gap-1.5 mb-1">
             <Radio className="w-3.5 h-3.5 text-hermes-gold" />
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Total</span>
+            <span className="text-[11px] text-muted-foreground uppercase tracking-wider">Total</span>
           </div>
           <div className="text-xl font-bold text-hermes-cornsilk">{totalCount}</div>
         </div>
         <div className="p-2.5 rounded-lg border border-hermes-border bg-hermes-surface">
           <div className="flex items-center gap-1.5 mb-1">
             <Wifi className="w-3.5 h-3.5 text-hermes-success" />
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Connected</span>
+            <span className="text-[11px] text-muted-foreground uppercase tracking-wider">Connected</span>
           </div>
           <div className="text-xl font-bold text-hermes-success">{connectedCount}</div>
         </div>
         <div className="p-2.5 rounded-lg border border-hermes-border bg-hermes-surface">
           <div className="flex items-center gap-1.5 mb-1">
             <Clock className="w-3.5 h-3.5 text-hermes-teal" />
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Last Active</span>
+            <span className="text-[11px] text-muted-foreground uppercase tracking-wider">Last Active</span>
           </div>
           <div className="text-sm font-semibold text-hermes-teal">{lastActivityOverall}</div>
         </div>
@@ -585,11 +585,16 @@ export function MessagingPanel() {
                           <div>
                             <CardTitle className="text-sm font-bold text-hermes-cornsilk">{channel.name}</CardTitle>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-[10px] text-muted-foreground capitalize">{channel.type}</span>
+                              <span className="text-[11px] text-muted-foreground capitalize flex items-center gap-1">
+                                {(() => {
+                                  const tc = CHANNEL_TYPE_CONFIG[channel.type]
+                                  return tc ? <span className={tc.color}>{tc.label}</span> : channel.type
+                                })()}
+                              </span>
                               {channel.lastActivity && (
                                 <>
-                                  <span className="text-[10px] text-muted-foreground">·</span>
-                                  <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+                                  <span className="text-[11px] text-muted-foreground">·</span>
+                                  <span className="text-[11px] text-muted-foreground flex items-center gap-0.5">
                                     <Clock className="w-2.5 h-2.5" /> {channel.lastActivity}
                                   </span>
                                 </>
@@ -598,6 +603,11 @@ export function MessagingPanel() {
                           </div>
                         </div>
                         {getStatusBadge(channel)}
+                        {channel.messages && channel.messages.length > 0 && (
+                          <Badge variant="outline" className="text-[9px] border-hermes-gold/30 text-hermes-gold bg-hermes-gold/10 ml-1">
+                            {channel.messages.length}
+                          </Badge>
+                        )}
                       </div>
 
                       {/* Description */}
@@ -607,12 +617,12 @@ export function MessagingPanel() {
                       {channel.status === 'error' && channel.errorMessage && (
                         <div className="flex items-start gap-1.5 mb-2 p-1.5 rounded bg-hermes-error/10 border border-hermes-error/20">
                           <AlertTriangle className="w-3 h-3 text-hermes-error mt-0.5 shrink-0" />
-                          <span className="text-[10px] text-hermes-error leading-relaxed">{channel.errorMessage}</span>
+                          <span className="text-[11px] text-hermes-error leading-relaxed">{channel.errorMessage}</span>
                         </div>
                       )}
 
                       {/* Message preview for connected channels */}
-                      {channel.connected && channel.messages && channel.messages.length > 0 && (
+                      {channel.messages && channel.messages.length > 0 && (
                         <div className="mb-2.5 rounded-md bg-hermes-bg/60 border border-hermes-border/50 overflow-hidden">
                           <div className="px-2 py-1 border-b border-hermes-border/30 flex items-center gap-1">
                             <Activity className="w-2.5 h-2.5 text-hermes-teal" />
@@ -644,7 +654,7 @@ export function MessagingPanel() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-6 text-[10px] text-hermes-error/80 hover:text-hermes-error px-2 border border-transparent hover:border-hermes-error/20"
+                              className="h-6 text-[11px] text-hermes-error/80 hover:text-hermes-error px-2 border border-transparent hover:border-hermes-error/20"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 handleDisconnect(channel.id)
@@ -657,7 +667,7 @@ export function MessagingPanel() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-6 text-[10px] text-hermes-success/80 hover:text-hermes-success px-2 border border-transparent hover:border-hermes-success/20"
+                                className="h-6 text-[11px] text-hermes-success/80 hover:text-hermes-success px-2 border border-transparent hover:border-hermes-success/20"
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   openConnectDialog(channel)
@@ -669,7 +679,7 @@ export function MessagingPanel() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-6 text-[10px] text-hermes-teal/80 hover:text-hermes-teal px-2 border border-transparent hover:border-hermes-teal/20"
+                                  className="h-7 text-[10px] text-hermes-teal hover:text-hermes-teal px-2 border border-hermes-teal/30 hover:border-hermes-teal/50 bg-hermes-teal/5 hover:bg-hermes-teal/10 cursor-pointer transition-all duration-200"
                                   disabled={isReconnecting}
                                   onClick={(e) => {
                                     e.stopPropagation()
@@ -689,13 +699,13 @@ export function MessagingPanel() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-6 text-[10px] text-muted-foreground hover:text-hermes-cornsilk px-2"
+                          className="h-6 text-[11px] text-hermes-cornsilk/70 hover:text-hermes-cornsilk px-2"
                           onClick={(e) => {
                             e.stopPropagation()
                             setDetailChannel(channel)
                           }}
                         >
-                          <Eye className="w-3 h-3 mr-1" /> Details
+                          <Eye className="w-3 h-3 mr-1" /> <span className="text-hermes-cornsilk">Details</span>
                         </Button>
                       </div>
                     </CardContent>

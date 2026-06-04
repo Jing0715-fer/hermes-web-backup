@@ -444,7 +444,7 @@ export function ProfilesPanel() {
                 size="sm"
                 variant="outline"
                 onClick={importProfile}
-                className="h-8 border-hermes-border text-hermes-teal hover:text-hermes-gold hover:border-hermes-bronze/30 px-2.5"
+                className="h-8 border-hermes-border text-hermes-gold hover:text-hermes-amber hover:border-hermes-bronze/30 px-2.5 transition-all duration-200"
               >
                 <Upload className="w-3.5 h-3.5 mr-1" /> Import
               </Button>
@@ -577,7 +577,7 @@ export function ProfilesPanel() {
               transition={{ duration: 0.3 }}
             >
               <Card
-                className={`bg-hermes-surface border-hermes-border hover-lift hover-glow press-effect cursor-pointer transition-all ${
+                className={`bg-hermes-surface border-hermes-border hover-lift hover-glow press-effect cursor-pointer transition-all overflow-hidden ${
                   profile.isActive ? 'ring-1 ring-hermes-gold/30' : ''
                 }`}
                 onClick={() => openDetail(profile)}
@@ -698,9 +698,9 @@ export function ProfilesPanel() {
                           size="sm"
                           variant="ghost"
                           onClick={() => duplicateProfile(profile)}
-                          className="h-7 text-xs text-muted-foreground hover:text-hermes-teal px-2"
+                          className="h-7 text-xs text-muted-foreground hover:text-hermes-teal px-2 cursor-pointer transition-colors duration-200"
                         >
-                          <Copy className="w-3.5 h-3.5" />
+                          <Copy className="w-3.5 h-3.5 mr-1" /> Duplicate
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent>Duplicate profile</TooltipContent>
@@ -711,7 +711,7 @@ export function ProfilesPanel() {
                           size="sm"
                           variant="ghost"
                           onClick={() => exportProfile(profile)}
-                          className="h-7 text-xs text-muted-foreground hover:text-hermes-teal px-2"
+                          className="h-7 text-xs text-muted-foreground hover:text-hermes-teal px-2 cursor-pointer transition-colors duration-200"
                         >
                           <Download className="w-3.5 h-3.5" />
                         </Button>
@@ -728,7 +728,7 @@ export function ProfilesPanel() {
                               setDeleteTarget(profile)
                               setDeleteAlertOpen(true)
                             }}
-                            className="h-7 text-xs text-muted-foreground hover:text-hermes-error px-2"
+                            className="h-7 text-xs text-muted-foreground hover:text-hermes-error px-2 cursor-pointer transition-colors duration-200"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </Button>

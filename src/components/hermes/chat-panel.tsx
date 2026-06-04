@@ -236,7 +236,7 @@ function ToolActivityCard({ activity }: { activity: { id: string; name: string; 
     >
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center gap-2 px-3 py-2 hover:bg-hermes-surface/50 transition-colors"
+        className="w-full flex items-center gap-2 px-3 py-2 hover:bg-hermes-surface/50 transition-colors cursor-pointer"
       >
         {activity.status === 'running' ? (
           <Loader2 className="w-4 h-4 text-hermes-amber animate-spin" />
@@ -469,7 +469,7 @@ function ChatMessage({ message, showActions = false, webSearchResults = {} }: { 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
-      className={`flex gap-3 px-4 py-3 group ${isUser ? 'justify-end' : ''}`}
+      className={`flex gap-3 px-4 py-3 group ${isUser ? 'justify-end' : ''} border-b border-hermes-border/20`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -1124,7 +1124,7 @@ export function ChatPanel() {
                   <span className="text-xs hidden sm:inline">{selectedModel.split('-').slice(0, 3).join('-')}</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 bg-hermes-surface border-hermes-border">
+              <DropdownMenuContent align="end" className="w-64 bg-hermes-surface border-hermes-bronze/40 shadow-lg shadow-hermes-gold/5">
                 {MODELS.map((model) => (
                   <DropdownMenuItem
                     key={model.id}
@@ -1236,7 +1236,7 @@ export function ChatPanel() {
                           <button
                             key={suggestion.label}
                             onClick={() => setInput(suggestion.label)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hermes-border text-xs text-muted-foreground hover:text-hermes-gold hover:border-hermes-bronze transition-all hover:bg-hermes-surface/30"
+                            className="interactive-card flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hermes-border text-xs text-muted-foreground hover:text-hermes-gold hover:border-hermes-bronze transition-all hover:bg-hermes-surface/30 cursor-pointer hover-lift"
                           >
                             <Icon className="w-3 h-3" />
                             {suggestion.label}
@@ -1291,7 +1291,7 @@ export function ChatPanel() {
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              placeholder="Message Hermes... (type @ to reference, /search to search the web)"
+              placeholder={isStreaming ? "Hermes is typing..." : "Message Hermes... (type @ to reference, /search to search the web)"}
               rows={1}
               className="w-full resize-none rounded-xl bg-hermes-bg border border-hermes-border focus:border-hermes-bronze focus:ring-1 focus:ring-hermes-bronze/30 px-4 py-3 pr-12 text-sm text-hermes-cornsilk placeholder:text-muted-foreground outline-none transition-colors"
             />
@@ -1336,7 +1336,7 @@ export function ChatPanel() {
                 onClick={handleSend}
                 disabled={!input.trim() || isStreaming}
                 size="sm"
-                className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8 w-8 p-0 rounded-lg disabled:opacity-50"
+                className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8 w-8 p-0 rounded-lg disabled:opacity-30 disabled:bg-hermes-gold/40"
               >
                 {isStreaming ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

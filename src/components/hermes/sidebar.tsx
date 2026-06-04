@@ -53,6 +53,7 @@ const navItems: NavItem[] = [
   { id: 'memory', icon: Brain, label: 'Memory' },
   { id: 'agents', icon: Users, label: 'Agents' },
   { id: 'messaging', icon: Send, label: 'Messaging' },
+  { id: 'voice', icon: Mic, label: 'Voice' },
   { id: 'profiles', icon: UserCog, label: 'Profiles' },
   { id: 'settings', icon: Settings, label: 'Settings' },
 ]

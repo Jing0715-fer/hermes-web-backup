@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { Separator } from '@/components/ui/separator'
 import { Progress } from '@/components/ui/progress'
 import {
   Dialog,
@@ -471,16 +472,20 @@ export function MemoryPanel() {
           />
           <div className="flex items-center justify-between mt-2">
             <div className="flex items-center gap-3">
-              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                 <FileText className="w-3 h-3" />
                 {memories.length} entries
               </span>
-              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                 <Pin className="w-3 h-3" />
                 {memories.filter((m) => m.pinned).length} pinned
               </span>
+              <Separator orientation="vertical" className="h-3 bg-hermes-border" />
+              <span className="text-[11px] text-muted-foreground">
+                User: {memories.filter((m) => m.type === 'user').length}, System: {memories.filter((m) => m.type === 'system').length}
+              </span>
             </div>
-            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
               <Zap className="w-3 h-3 text-hermes-gold" />
               {usagePercent.toFixed(0)}% used
             </span>
@@ -541,7 +546,7 @@ export function MemoryPanel() {
       </div>
 
       {/* Memory Entries */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar space-y-3 min-h-0">
+      <div className="flex-1 overflow-y-auto custom-scrollbar space-y-3 min-h-0 mb-4">
         <AnimatePresence mode="popLayout">
           {filteredMemories.map((entry) => {
             const config = TYPE_CONFIG[entry.type]
@@ -560,7 +565,8 @@ export function MemoryPanel() {
                 <Card
                   className={`
                     bg-hermes-surface border-hermes-border overflow-hidden
-                    hover-lift hover-glow cursor-default
+                    hover-lift hover-glow cursor-pointer transition-all duration-200
+                    ${entry.type === 'user' ? 'border-l-[3px] border-l-hermes-gold' : entry.type === 'memory' ? 'border-l-[3px] border-l-hermes-teal' : entry.type === 'system' ? 'border-l-[3px] border-l-hermes-warning' : ''}
                     ${entry.pinned ? 'border-hermes-gold/20' : ''}
                   `}
                 >
@@ -596,12 +602,15 @@ export function MemoryPanel() {
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                           <Clock className="w-2.5 h-2.5" />
                           {formatRelativeTime(entry.updatedAt)}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[11px] text-muted-foreground">
                           {formatByteSize(entry.size)}
+                        </span>
+                        <span className="text-[11px] text-muted-foreground">
+                          Modified {formatRelativeTime(entry.updatedAt)}
                         </span>
                       </div>
                     </div>
@@ -715,7 +724,7 @@ export function MemoryPanel() {
                           autoFocus
                         />
                         <div className="flex items-center justify-between mt-1.5">
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground">
                             Ctrl+Enter to save, Esc to cancel
                           </span>
                           <div className="flex gap-2">
@@ -723,14 +732,14 @@ export function MemoryPanel() {
                               size="sm"
                               variant="outline"
                               onClick={cancelEdit}
-                              className="h-6 text-[10px] border-hermes-border text-muted-foreground px-2"
+                              className="h-6 text-[11px] border-hermes-border text-muted-foreground px-2"
                             >
                               Cancel
                             </Button>
                             <Button
                               size="sm"
                               onClick={saveEdit}
-                              className="h-6 text-[10px] bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold px-2"
+                              className="h-6 text-[11px] bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold px-2"
                             >
                               <Save className="w-3 h-3 mr-1" /> Save
                             </Button>
@@ -750,7 +759,7 @@ export function MemoryPanel() {
                         <pre className="text-xs text-[#E0E0E0] whitespace-pre-wrap font-mono line-clamp-4 max-h-24 overflow-hidden">
                           {entry.content}
                         </pre>
-                        <div className="mt-2 flex items-center gap-1 text-[10px] text-muted-foreground opacity-0 group-hover/content:opacity-100 transition-opacity">
+                        <div className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground opacity-0 group-hover/content:opacity-100 transition-opacity">
                           <Pencil className="w-2.5 h-2.5" />
                           Click to edit
                         </div>

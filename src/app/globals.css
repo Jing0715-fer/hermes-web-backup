@@ -167,35 +167,56 @@
   }
 }
 
-/* Custom scrollbar - thinner, more subtle */
+/* Custom scrollbar - thinner, more visible */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(30, 35, 42, 0.3);
+  border-radius: 3px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(48, 54, 61, 0.6);
+  background: rgba(100, 110, 120, 0.5);
   border-radius: 3px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(72, 79, 88, 0.8);
+  background: rgba(130, 140, 150, 0.7);
 }
 
 /* Global scrollbar for non-custom areas */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(48, 54, 61, 0.5);
+  background: rgba(100, 110, 120, 0.4);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(72, 79, 88, 0.7);
+  background: rgba(130, 140, 150, 0.6);
+}
+
+/* Light theme scrollbar */
+.light ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+}
+.light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+.light ::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+}
+.light .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+}
+.light .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+.light .custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
 }
 
 /* Bronze divider */
@@ -358,10 +379,15 @@ textarea:focus, input:focus, [contenteditable]:focus {
   background-color: #FFD700;
 }
 
+/* Improve muted-foreground readability in dark mode */
+.dark .text-muted-foreground {
+  color: #9ca3af;
+}
+
 /* Light theme overrides for hermes-specific colors */
 .light .bg-hermes-bg { background-color: #f8f9fa; }
-.light .bg-hermes-sidebar { background-color: #f0f1f3; }
-.light .bg-hermes-surface { background-color: #ffffff; }
+.light .bg-hermes-sidebar { background-color: #f0f1f3; box-shadow: 1px 0 3px rgba(0, 0, 0, 0.04); }
+.light .bg-hermes-surface { background-color: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04); }
 .light .border-hermes-border { border-color: #d0d7de; }
 .light .text-hermes-cornsilk { color: #1c2128; }
 .light .text-hermes-gold { color: #b8860b; }
@@ -371,10 +397,68 @@ textarea:focus, input:focus, [contenteditable]:focus {
 .light .text-hermes-success { color: #1a7f37; }
 .light .text-hermes-error { color: #cf222e; }
 .light .text-hermes-warning { color: #9a6700; }
+.light .text-hermes-bg { color: #f8f9fa; }
 .light .text-muted-foreground { color: #57606a; }
 .light .from-hermes-gold { --tw-gradient-from: #b8860b; }
 .light .to-hermes-bronze { --tw-gradient-to: #9a6700; }
 .light .border-hermes-bronze { border-color: #9a6700; }
+.light .border-hermes-gold { border-color: #b8860b; }
+.light .border-hermes-gold\/30 { border-color: rgba(184, 134, 11, 0.3); }
+.light .border-hermes-success\/30 { border-color: rgba(26, 127, 55, 0.3); }
+.light .border-hermes-error\/30 { border-color: rgba(207, 34, 46, 0.3); }
+.light .ring-hermes-gold { --tw-ring-color: #b8860b; }
+.light .ring-hermes-gold\/15 { --tw-ring-color: rgba(184, 134, 11, 0.15); }
+.light .ring-hermes-success\/10 { --tw-ring-color: rgba(26, 127, 55, 0.1); }
+.light .ring-hermes-error\/15 { --tw-ring-color: rgba(207, 34, 46, 0.15); }
+.light .bg-hermes-gold { background-color: #b8860b; }
+.light .bg-hermes-gold\/10 { background-color: rgba(184, 134, 11, 0.1); }
+.light .bg-hermes-gold\/5 { background-color: rgba(184, 134, 11, 0.05); }
+.light .bg-hermes-success\/10 { background-color: rgba(26, 127, 55, 0.1); }
+.light .bg-hermes-success\/5 { background-color: rgba(26, 127, 55, 0.05); }
+.light .bg-hermes-error\/10 { background-color: rgba(207, 34, 46, 0.1); }
+.light .bg-hermes-teal\/5 { background-color: rgba(9, 105, 218, 0.05); }
+.light .bg-hermes-warning\/10 { background-color: rgba(154, 103, 0, 0.1); }
+
+/* Light theme hover effects */
+.light .hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.light .hover-glow:hover {
+  border-color: rgba(184, 134, 11, 0.35);
+  box-shadow: 0 0 8px rgba(184, 134, 11, 0.08);
+}
+
+/* Light theme progress bar */
+.light .memory-progress [data-slot="progress-indicator"] {
+  background-color: #b8860b;
+}
+
+/* Light theme focus styles */
+.light textarea:focus, .light input:focus, .light [contenteditable]:focus {
+  box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.2), 0 0 8px rgba(184, 134, 11, 0.1) !important;
+}
+.light *:focus-visible {
+  outline: 2px solid rgba(184, 134, 11, 0.5);
+  outline-offset: 2px;
+}
+
+/* Light theme shimmer */
+.light .animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.06), transparent);
+  background-size: 200% 100%;
+}
+
+/* Light theme streaming cursor */
+.light .streaming-cursor::after {
+  color: #b8860b;
+}
+
+/* Light theme pulse gold */
+.light .pulse-gold {
+  animation: none;
+  box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.2);
+}
 
 /* Custom command palette styling for dark theme */
 .dark [cmdk-root] {
@@ -393,9 +477,21 @@ textarea:focus, input:focus, [contenteditable]:focus {
 .light [cmdk-root] {
   background: #ffffff;
   border: 1px solid #d0d7de;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
 }
 .light [cmdk-input] {
   color: #1c2128;
+  border-bottom: 1px solid #d0d7de;
+}
+.light [cmdk-input]::placeholder {
+  color: #57606a;
+}
+.light [cmdk-item][aria-selected="true"] {
+  background: rgba(184, 134, 11, 0.08);
+  color: #b8860b;
+}
+.light [cmdk-group-heading] {
+  color: #57606a;
 }
 
 
@@ -422,3 +518,242 @@ textarea:focus, input:focus, [contenteditable]:focus {
 .animate-glow-pulse {
   animation: glow-pulse 3s ease-in-out infinite;
 }
+
+/* ===== New Utility CSS Classes ===== */
+
+/* Base card style - consistent padding, border, and border-radius */
+.card-base {
+  @apply rounded-lg border border-hermes-border bg-hermes-surface p-4;
+}
+
+/* Base badge style - consistent sizing and padding */
+.badge-base {
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+}
+
+/* Fade in animation */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Scale in animation */
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+/* Slide up animation */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up {
+  animation: slide-up 0.25s ease-out;
+}
+
+/* Interactive card - ensures clickable cards have proper cursor and hover */
+.interactive-card {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 215, 0, 0.4);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), 0 0 12px rgba(255, 215, 0, 0.1);
+}
+.interactive-card:active {
+  transform: scale(0.97);
+}
+.light .interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: rgba(184, 134, 11, 0.35);
+}
+
+/* Status dot styles */
+.status-dot-active {
+  @apply w-2 h-2 rounded-full bg-hermes-success;
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+.status-dot-idle {
+  @apply w-2 h-2 rounded-full bg-muted-foreground;
+}
+.status-dot-error {
+  @apply w-2 h-2 rounded-full bg-hermes-error;
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* Light theme status dots */
+.light .status-dot-idle {
+  background-color: #8b949e;
+}
+
+/* Hover border glow - subtle for light theme */
+.hover-border-glow {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hover-border-glow:hover {
+  border-color: rgba(255, 215, 0, 0.3);
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.06);
+}
+.light .hover-border-glow:hover {
+  border-color: rgba(184, 134, 11, 0.25);
+  box-shadow: 0 0 6px rgba(184, 134, 11, 0.06);
+}
+
+/* Ensure all clickable cards and interactive elements have cursor-pointer */
+[role="button"],
+[data-clickable],
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Smooth transitions for all state changes */
+.transition-colors-smooth {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Better focus-visible ring for keyboard navigation */
+.focus-ring-visible:focus-visible {
+  outline: 2px solid rgba(255, 215, 0, 0.5);
+  outline-offset: 2px;
+}
+.light .focus-ring-visible:focus-visible {
+  outline: 2px solid rgba(184, 134, 11, 0.5);
+  outline-offset: 2px;
+}
+
+/* ===== Light Theme Polish: Card Depth, Shadows, Borders, Status ===== */
+
+/* Light theme card base with shadow */
+.light .card-base {
+  background-color: #ffffff;
+  border-color: #d0d7de;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* Light theme input styling */
+.light input, .light textarea, .light select {
+  background-color: #ffffff;
+  border-color: #d0d7de;
+}
+
+/* Light theme badge styling */
+.light .badge-base {
+  background-color: rgba(184, 134, 11, 0.1);
+  color: #b8860b;
+}
+
+/* Light theme separator/divider */
+.light .border-hermes-border {
+  border-color: #d0d7de;
+}
+
+/* Light theme selected/active state */
+.light .bg-hermes-gold\/10 {
+  background-color: rgba(184, 134, 11, 0.08);
+}
+
+.light .bg-hermes-teal\/5 {
+  background-color: rgba(9, 105, 218, 0.05);
+}
+
+.light .bg-hermes-success\/5 {
+  background-color: rgba(26, 127, 55, 0.05);
+}
+
+.light .bg-hermes-error\/10 {
+  background-color: rgba(207, 34, 46, 0.06);
+}
+
+/* Light theme gradient overrides */
+.light .from-hermes-gold\/20 {
+  --tw-gradient-from: rgba(184, 134, 11, 0.15);
+}
+
+.light .to-hermes-bronze\/20 {
+  --tw-gradient-to: rgba(154, 103, 0, 0.15);
+}
+
+/* Light theme code block */
+.light pre, .light code {
+  background-color: #f6f8fa !important;
+  border-color: #d0d7de;
+}
+
+/* Light theme dropdown menus */
+.light [data-radix-popper-content-inner] > div {
+  background-color: #ffffff;
+  border-color: #d0d7de;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Light theme dialog/modal */
+.light [role="dialog"] {
+  background-color: #ffffff;
+  border-color: #d0d7de;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* Light theme tooltip */
+.light [data-radix-tooltip-content] {
+  background-color: #1c2128;
+  color: #ffffff;
+  border-color: #30363d;
+}
+
+/* Light theme progress bars */
+.light [data-slot="progress-indicator"] {
+  background-color: #b8860b;
+}
+
+.light .memory-progress [data-slot="progress-indicator"] {
+  background-color: #b8860b;
+}
+
+/* Light theme switch/toggle */
+.light [data-state="checked"] {
+  background-color: #b8860b;
+}
+
+/* Light theme shadow utilities */
+.light .shadow-lg {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+}
+
+.light .shadow-xl {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Light theme scrollbar override (already exists above, verify consistency) */
+.light ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ===== Light Theme Panel Color Overrides ===== */
+
+.light .bg-hermes-bg\/50 { background-color: rgba(248, 249, 250, 0.5); }
+.light .bg-hermes-bg\/80 { background-color: rgba(248, 249, 250, 0.8); }
+.light .bg-hermes-sidebar\/30 { background-color: rgba(240, 241, 243, 0.3); }
+.light .bg-hermes-sidebar\/50 { background-color: rgba(240, 241, 243, 0.5); }
+.light .bg-hermes-surface\/50 { background-color: rgba(255, 255, 255, 0.5); }
+.light .bg-hermes-surface\/80 { background-color: rgba(255, 255, 255, 0.8); }
+.light .border-hermes-border\/50 { border-color: rgba(208, 215, 222, 0.5); }
+.light .border-hermes-teal\/30 { border-color: rgba(9, 105, 218, 0.3); }
+.light .border-hermes-bronze\/30 { border-color: rgba(154, 103, 0, 0.3); }
+.light .border-hermes-bronze\/40 { border-color: rgba(154, 103, 0, 0.4); }
+.light .text-hermes-cornsilk\/70 { color: rgba(28, 33, 40, 0.7); }
+.light .text-hermes-cornsilk\/80 { color: rgba(28, 33, 40, 0.8); }
+.light .shadow-hermes-gold\/20 { --tw-shadow-color: rgba(184, 134, 11, 0.15); }

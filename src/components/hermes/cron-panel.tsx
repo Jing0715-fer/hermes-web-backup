@@ -503,14 +503,14 @@ export function CronPanel() {
           { label: 'Total Tasks', value: tasks.length, icon: Layers, color: 'text-hermes-gold' },
           { label: 'Active', value: activeTasks.length, icon: Activity, color: 'text-hermes-success' },
           { label: 'Next Run', value: nextRunTime || '—', icon: CalendarClock, color: 'text-hermes-teal' },
-          { label: 'Success Rate', value: `${successRate}%`, icon: TrendingUp, color: successRate >= 80 ? 'text-hermes-success' : successRate >= 50 ? 'text-hermes-warning' : 'text-hermes-error' },
+          { label: 'Success Rate', value: `${successRate}%`, icon: TrendingUp, color: successRate >= 80 ? 'text-hermes-gold' : successRate >= 50 ? 'text-hermes-warning' : 'text-hermes-error' },
         ].map(stat => (
           <div key={stat.label} className="flex items-center gap-2.5 p-2.5 rounded-lg bg-hermes-surface/80 border border-hermes-border/60">
             <div className={`p-1.5 rounded-md bg-hermes-bg ${stat.color}`}>
               <stat.icon className="w-3.5 h-3.5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] text-muted-foreground leading-tight">{stat.label}</p>
+              <p className="text-[11px] text-muted-foreground leading-tight">{stat.label}</p>
               <p className={`text-sm font-bold leading-tight truncate ${stat.color}`}>{stat.value}</p>
             </div>
           </div>
@@ -666,7 +666,7 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
     >
-      <Card className={`bg-hermes-surface border-hermes-border hover-lift hover-glow press-effect transition-all ${
+      <Card className={`bg-hermes-surface border-hermes-border hover-lift hover-glow press-effect cursor-pointer transition-all overflow-hidden ${
         hasError ? 'ring-1 ring-hermes-error/15' : ''
       } ${!task.enabled || task.paused ? 'opacity-70' : ''}`}>
         <CardHeader className="pb-2">
@@ -687,7 +687,7 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
               <CardTitle className="text-sm text-hermes-gold truncate">{task.name}</CardTitle>
               <Badge
                 variant="outline"
-                className={`text-[10px] flex-shrink-0 ${
+                className={`text-[11px] flex-shrink-0 ${
                   isPaused
                     ? 'border-hermes-warning/40 text-hermes-warning'
                     : isActive
@@ -698,7 +698,7 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
                 {isPaused ? 'Paused' : isActive ? 'Active' : 'Disabled'}
               </Badge>
               {hasError && (
-                <Badge variant="outline" className="text-[10px] border-hermes-error/40 text-hermes-error flex-shrink-0">
+                <Badge variant="outline" className="text-[11px] border-hermes-error/40 text-hermes-error flex-shrink-0">
                   <AlertTriangle className="w-3 h-3 mr-0.5" /> Error
                 </Badge>
               )}
@@ -748,7 +748,7 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
               {task.schedule}
             </span>
             {countdown && isActive ? (
-              <span className="flex items-center gap-1 text-hermes-gold">
+              <span className="flex items-center gap-1 text-hermes-gold font-semibold text-sm">
                 <CalendarClock className="w-3 h-3" />
                 Runs in {countdown}
               </span>
@@ -769,7 +769,7 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
           {/* Visual schedule preview bar */}
           {isActive && task.nextRunAt > 0 && (
             <div className="mb-2.5">
-              <div className="w-full h-1 rounded-full bg-hermes-bg overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-hermes-bg overflow-hidden">
                 <motion.div
                   className={`h-full rounded-full ${
                     scheduleProgress > 80 ? 'bg-hermes-gold' : scheduleProgress > 50 ? 'bg-hermes-teal' : 'bg-hermes-success/60'
@@ -781,6 +781,7 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
               </div>
               <div className="flex justify-between mt-0.5">
                 <span className="text-[9px] text-muted-foreground">Last run</span>
+                <span className="text-[9px] text-hermes-gold/70 font-medium">{Math.round(scheduleProgress)}%</span>
                 <span className="text-[9px] text-muted-foreground">Next execution</span>
               </div>
             </div>
@@ -790,12 +791,12 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
           {(task.skill || task.platform) && (
             <div className="flex items-center gap-1.5 mb-2">
               {task.skill && (
-                <Badge variant="outline" className="text-[10px] border-hermes-border text-hermes-teal">
+                <Badge variant="outline" className="text-[11px] border-hermes-border text-hermes-teal">
                   <Zap className="w-3 h-3 mr-0.5" /> {task.skill}
                 </Badge>
               )}
               {task.platform && (
-                <Badge variant="outline" className="text-[10px] border-hermes-border text-muted-foreground">
+                <Badge variant="outline" className="text-[11px] border-hermes-border text-muted-foreground">
                   {task.platform}
                 </Badge>
               )}
@@ -808,11 +809,11 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
               variant="ghost"
               size="sm"
               onClick={onToggleExpand}
-              className="h-6 text-[10px] text-muted-foreground hover:text-hermes-gold p-0"
+              className="h-7 text-[11px] text-muted-foreground hover:text-hermes-gold p-0 cursor-pointer transition-colors duration-200"
             >
               <History className="w-3 h-3 mr-1" />
               Execution History ({task.history.length})
-              {expanded ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
+              {expanded ? <ChevronUp className="w-3.5 h-3.5 ml-1" /> : <ChevronDown className="w-3.5 h-3.5 ml-1" />}
             </Button>
           )}
         </CardContent>
@@ -844,7 +845,7 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
                   </div>
                   {/* Content */}
                   <div className="flex-1 min-w-0 pb-1">
-                    <div className="flex items-center gap-2 text-[10px] mb-0.5">
+                    <div className="flex items-center gap-2 text-[11px] mb-0.5">
                       <span className="text-muted-foreground">{record.timestamp}</span>
                       <Badge
                         variant="outline"
@@ -862,7 +863,7 @@ function CronTaskCard({ task, expanded, onToggleExpand, onToggleTask, onTogglePa
                       </Badge>
                       <span className="text-hermes-teal font-mono">{record.duration}</span>
                     </div>
-                    <p className="text-[10px] text-hermes-cornsilk/70 truncate leading-relaxed">{record.output}</p>
+                    <p className="text-[11px] text-hermes-cornsilk/70 truncate leading-relaxed">{record.output}</p>
                   </div>
                 </div>
               ))}

@@ -97,11 +97,11 @@ export function SettingsPanel() {
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-bold text-hermes-gold">Settings</h2>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-gold h-7 text-[10px] gap-1" onClick={handleExportSettings}>
+          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-gold h-7 text-[11px] gap-1 cursor-pointer transition-all duration-200" onClick={handleExportSettings}>
             <Download className="w-3 h-3" />
             Export
           </Button>
-          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-warning h-7 text-[10px] gap-1" onClick={handleResetSettings}>
+          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-error h-7 text-[11px] gap-1 cursor-pointer transition-all duration-200" onClick={handleResetSettings}>
             <RotateCcw className="w-3 h-3" />
             Reset
           </Button>
@@ -143,7 +143,7 @@ export function SettingsPanel() {
                     <div className="flex items-center gap-2">
                       <CardTitle className="text-sm text-hermes-gold">{provider.name}</CardTitle>
                       {provider.enabled && (
-                        <Badge variant="outline" className="text-[10px] border-hermes-success/30 text-hermes-success">
+                        <Badge variant="outline" className="text-[11px] border-hermes-success/40 text-hermes-success font-medium bg-hermes-success/10">
                           Connected
                         </Badge>
                       )}
@@ -535,6 +535,12 @@ export function SettingsPanel() {
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-hermes-cornsilk">Version</span>
                     <code className="text-[10px] text-hermes-teal font-mono">v0.2.0</code>
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-hermes-cornsilk">Build</span>
+                    <code className="text-[10px] text-hermes-teal font-mono">2025.03.04</code>
                   </div>
                 </div>
               </CardContent>

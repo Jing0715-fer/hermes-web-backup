@@ -12,6 +12,7 @@ import { MemoryPanel } from '@/components/hermes/memory-panel'
 import { AgentsPanel } from '@/components/hermes/agents-panel'
 import { MessagingPanel } from '@/components/hermes/messaging-panel'
 import { ProfilesPanel } from '@/components/hermes/profiles-panel'
+import { VoicePanel } from '@/components/hermes/voice-panel'
 import { SettingsPanel } from '@/components/hermes/settings-panel'
 import { StatusBar } from '@/components/hermes/status-bar'
 import { CommandPalette } from '@/components/hermes/command-palette'
@@ -19,7 +20,7 @@ import { FilePreviewPanel, getDemoFileContent } from '@/components/hermes/file-p
 import { ThemeToggle } from '@/components/hermes/theme-toggle'
 import { NotificationCenter } from '@/components/hermes/notification-center'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, MessageSquare, History, FolderOpen, Sparkles, Clock, Brain, Users, Send, UserCog, Settings, Search } from 'lucide-react'
+import { Menu, MessageSquare, History, FolderOpen, Sparkles, Clock, Brain, Users, Send, Mic, UserCog, Settings, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useState, useCallback, useEffect } from 'react'
 import {
@@ -38,6 +39,7 @@ const PANEL_COMPONENTS: Record<string, React.ComponentType> = {
   memory: MemoryPanel,
   agents: AgentsPanel,
   messaging: MessagingPanel,
+  voice: VoicePanel,
   profiles: ProfilesPanel,
   settings: SettingsPanel,
 }
@@ -51,6 +53,7 @@ const PANEL_LABELS: Record<PanelType, string> = {
   memory: 'Memory',
   agents: 'Agents',
   messaging: 'Messaging',
+  voice: 'Voice',
   profiles: 'Profiles',
   settings: 'Settings',
 }
