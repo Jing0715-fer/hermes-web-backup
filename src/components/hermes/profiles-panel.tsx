@@ -1163,19 +1163,19 @@ export function ProfilesPanel() {
                     <div className="grid grid-cols-3 gap-2">
                       <div className="text-center p-2 rounded-md bg-hermes-surface border border-hermes-border">
                         <div className={`text-lg font-bold ${selectedProfile.hasIsolatedConfig ? 'text-hermes-teal' : 'text-muted-foreground'}`}>
-                          {selectedProfile.hasIsolatedConfig ? '✓' : '—'}
+                          {selectedProfile.hasIsolatedConfig ? <Check className="w-5 h-5" /> : '—'}
                         </div>
                         <div className="text-[10px] text-muted-foreground">Config</div>
                       </div>
                       <div className="text-center p-2 rounded-md bg-hermes-surface border border-hermes-border">
                         <div className={`text-lg font-bold ${selectedProfile.hasIsolatedSkills ? 'text-hermes-teal' : 'text-muted-foreground'}`}>
-                          {selectedProfile.hasIsolatedSkills ? '✓' : '—'}
+                          {selectedProfile.hasIsolatedSkills ? <Check className="w-5 h-5" /> : '—'}
                         </div>
                         <div className="text-[10px] text-muted-foreground">Skills</div>
                       </div>
                       <div className="text-center p-2 rounded-md bg-hermes-surface border border-hermes-border">
                         <div className={`text-lg font-bold ${selectedProfile.hasIsolatedSessions ? 'text-hermes-teal' : 'text-muted-foreground'}`}>
-                          {selectedProfile.hasIsolatedSessions ? '✓' : '—'}
+                          {selectedProfile.hasIsolatedSessions ? <Check className="w-5 h-5" /> : '—'}
                         </div>
                         <div className="text-[10px] text-muted-foreground">Sessions</div>
                       </div>

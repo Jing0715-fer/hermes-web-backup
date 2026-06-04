@@ -60,6 +60,7 @@ import {
 } from '@/components/ui/sheet'
 import { ThemeToggle } from '@/components/hermes/theme-toggle'
 import { NotificationCenter } from '@/components/hermes/notification-center'
+import { useI18n } from '@/lib/i18n'
 import { useState, useCallback } from 'react'
 
 interface NavItem {
@@ -68,18 +69,35 @@ interface NavItem {
   label: string
 }
 
-const NAV_ITEM_MAP: Record<PanelType, NavItem> = {
-  chat: { id: 'chat', icon: MessageSquare, label: 'Chat' },
-  sessions: { id: 'sessions', icon: History, label: 'Sessions' },
-  files: { id: 'files', icon: FolderOpen, label: 'File Browser' },
-  skills: { id: 'skills', icon: Sparkles, label: 'Skills' },
-  cron: { id: 'cron', icon: Clock, label: 'Cron' },
-  memory: { id: 'memory', icon: Brain, label: 'Memory' },
-  agents: { id: 'agents', icon: Users, label: 'Agents' },
-  messaging: { id: 'messaging', icon: Send, label: 'Messaging' },
-  voice: { id: 'voice', icon: Mic, label: 'Voice' },
-  profiles: { id: 'profiles', icon: UserCog, label: 'Profiles' },
-  settings: { id: 'settings', icon: Settings, label: 'Settings' },
+const NAV_ITEM_KEYS: Record<PanelType, string> = {
+  chat: 'panel.chat',
+  sessions: 'panel.sessions',
+  files: 'panel.files',
+  skills: 'panel.skills',
+  cron: 'panel.cron',
+  memory: 'panel.memory',
+  agents: 'panel.agents',
+  messaging: 'panel.messaging',
+  voice: 'panel.voice',
+  profiles: 'panel.profiles',
+  settings: 'panel.settings',
+}
+
+function useNavItems(): Record<PanelType, NavItem> {
+  const { t } = useI18n()
+  return {
+    chat: { id: 'chat', icon: MessageSquare, label: t('panel.chat') },
+    sessions: { id: 'sessions', icon: History, label: t('panel.sessions') },
+    files: { id: 'files', icon: FolderOpen, label: t('panel.files') },
+    skills: { id: 'skills', icon: Sparkles, label: t('panel.skills') },
+    cron: { id: 'cron', icon: Clock, label: t('panel.cron') },
+    memory: { id: 'memory', icon: Brain, label: t('panel.memory') },
+    agents: { id: 'agents', icon: Users, label: t('panel.agents') },
+    messaging: { id: 'messaging', icon: Send, label: t('panel.messaging') },
+    voice: { id: 'voice', icon: Mic, label: t('panel.voice') },
+    profiles: { id: 'profiles', icon: UserCog, label: t('panel.profiles') },
+    settings: { id: 'settings', icon: Settings, label: t('panel.settings') },
+  }
 }
 
 // ─── Desktop: Sortable nav item ────────────────────────────────────────────────
@@ -301,6 +319,7 @@ function LockToggle({
   sidebarExpanded: boolean
   compact?: boolean
 }) {
+  const { t } = useI18n()
   if (compact) {
     // Desktop sidebar compact mode
     return (
@@ -319,13 +338,13 @@ function LockToggle({
             </button>
           </TooltipTrigger>
           <TooltipContent side="right" className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">
-            {sidebarLocked ? 'Unlock to reorder' : 'Lock sidebar order'}
+            {sidebarLocked ? t('sidebar.unlockToReorder') : t('sidebar.lockSidebarOrder')}
           </TooltipContent>
         </Tooltip>
         {sidebarExpanded && (
           <div className="flex items-center gap-2 flex-1">
             <span className="text-[10px] text-muted-foreground">
-              {sidebarLocked ? 'Locked' : 'Edit'}
+              {sidebarLocked ? t('sidebar.locked') : t('sidebar.edit')}
             </span>
             <Switch
               checked={!sidebarLocked}
@@ -352,7 +371,7 @@ function LockToggle({
         {sidebarLocked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
       </button>
       <span className="text-xs text-muted-foreground">
-        {sidebarLocked ? 'Locked' : 'Unlocked'}
+        {sidebarLocked ? t('sidebar.locked') : t('sidebar.unlocked')}
       </span>
       <Switch
         checked={!sidebarLocked}
@@ -377,6 +396,8 @@ function MobileSidebar() {
     sidebarLocked,
     toggleSidebarLocked,
   } = useAppStore()
+  const { t } = useI18n()
+  const NAV_ITEM_MAP = useNavItems()
 
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
   const orderedNavItems = sidebarOrder.map(id => NAV_ITEM_MAP[id])
@@ -487,7 +508,7 @@ function MobileSidebar() {
             >
               {voiceEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
             </button>
-            <span className="text-xs text-muted-foreground">Voice</span>
+            <span className="text-xs text-muted-foreground">{t('sidebar.voice')}</span>
             <Switch
               checked={voiceEnabled}
               onCheckedChange={toggleVoice}
@@ -508,7 +529,7 @@ function MobileSidebar() {
               className="flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-hermes-gold transition-colors"
             >
               <RotateCcw className="w-3 h-3" />
-              Reset Order
+              {t('sidebar.resetOrder')}
             </button>
           )}
         </div>
@@ -531,6 +552,8 @@ function DesktopSidebar() {
     sidebarLocked,
     toggleSidebarLocked,
   } = useAppStore()
+  const { t } = useI18n()
+  const NAV_ITEM_MAP = useNavItems()
 
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
   const orderedNavItems = sidebarOrder.map(id => NAV_ITEM_MAP[id])
@@ -657,7 +680,7 @@ function DesktopSidebar() {
                     <Search className="w-4 h-4" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent side="right" className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">Command Palette (⌘K)</TooltipContent>
+                <TooltipContent side="right" className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">{t('sidebar.commandPalette')}</TooltipContent>
               </Tooltip>
             )}
           </div>
@@ -678,12 +701,12 @@ function DesktopSidebar() {
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right" className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">
-                {voiceEnabled ? 'Voice On' : 'Voice Off'}
+                {voiceEnabled ? t('sidebar.voiceOn') : t('sidebar.voiceOff')}
               </TooltipContent>
             </Tooltip>
             {sidebarExpanded && (
               <div className="flex items-center gap-2 flex-1">
-                <span className="text-[10px] text-muted-foreground">Voice</span>
+                <span className="text-[10px] text-muted-foreground">{t('sidebar.voice')}</span>
                 <Switch
                   checked={voiceEnabled}
                   onCheckedChange={toggleVoice}
@@ -712,7 +735,7 @@ function DesktopSidebar() {
               className="flex items-center gap-1.5 text-[10px] text-muted-foreground hover:text-hermes-gold transition-colors px-1 pt-1"
             >
               <RotateCcw className="w-3 h-3" />
-              Reset Order
+              {t('sidebar.resetOrder')}
             </button>
           )}
         </div>

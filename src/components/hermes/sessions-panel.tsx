@@ -69,6 +69,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { formatDistanceToNow, format } from 'date-fns'
+import { useI18n } from '@/lib/i18n'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -97,10 +98,10 @@ const AVAILABLE_TAGS: SessionTag[] = [
 ]
 
 const SORT_LABELS: Record<SortOption, string> = {
-  updatedAt: 'Last Updated',
-  createdAt: 'Created',
-  name: 'Name',
-  messageCount: 'Message Count',
+  updatedAt: 'sessions.sortUpdatedAt',
+  createdAt: 'sessions.sortCreatedAt',
+  name: 'sessions.sortName',
+  messageCount: 'sessions.sortMessageCount',
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -116,7 +117,9 @@ export function SessionsPanel() {
     messages,
   } = useAppStore()
 
-  // ── State ────────────────────────────────────────────────────────────────
+  const { t } = useI18n()
+
+  // ── State ──
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -195,7 +198,7 @@ export function SessionsPanel() {
   const handleNewSession = useCallback(() => {
     const newSession = {
       id: `session-${Date.now()}`,
-      name: 'New Chat',
+      name: t('chat.newChat'),
       createdAt: Date.now(),
       updatedAt: Date.now(),
       messageCount: 0,
@@ -316,7 +319,7 @@ export function SessionsPanel() {
         md += `*No messages in this session.*\n`
       } else {
         sessionMessages.forEach((msg) => {
-          const roleLabel = msg.role === 'user' ? '👤 User' : msg.role === 'assistant' ? '🤖 Assistant' : '⚙️ System'
+          const roleLabel = msg.role === 'user' ? 'User' : msg.role === 'assistant' ? 'Assistant' : 'System'
           md += `### ${roleLabel}\n\n${msg.content}\n\n`
           if (msg.toolActivities && msg.toolActivities.length > 0) {
             md += `**Tool Activities:**\n\n`
@@ -352,7 +355,7 @@ export function SessionsPanel() {
       <div className="h-full flex flex-col p-4 gap-3">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-hermes-gold">Sessions</h2>
+          <h2 className="text-lg font-bold text-hermes-gold">{t('sessions.title')}</h2>
           <div className="flex items-center gap-2">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -366,11 +369,11 @@ export function SessionsPanel() {
                   className={`h-8 px-2 ${batchMode ? 'text-hermes-gold bg-hermes-gold/10' : 'text-muted-foreground hover:text-hermes-cornsilk'}`}
                 >
                   <CheckSquare className="w-4 h-4 mr-1" />
-                  {batchMode ? 'Done' : 'Select'}
+                  {batchMode ? t('btn.done') : t('btn.select')}
                 </Button>
               </TooltipTrigger>
               <TooltipContent className="bg-hermes-surface border-hermes-border text-hermes-cornsilk">
-                {batchMode ? 'Exit batch mode' : 'Batch select sessions'}
+                {batchMode ? t('sessions.exitBatch') : t('sessions.batchSelect')}
               </TooltipContent>
             </Tooltip>
             <Button
@@ -378,7 +381,7 @@ export function SessionsPanel() {
               size="sm"
               className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8 transition-all duration-200 hover:shadow-md hover:shadow-hermes-gold/20"
             >
-              <Plus className="w-4 h-4 mr-1" /> New
+              <Plus className="w-4 h-4 mr-1" /> {t('sessions.new')}
             </Button>
           </div>
         </div>
@@ -389,14 +392,14 @@ export function SessionsPanel() {
             <FolderOpen className="w-4 h-4 text-hermes-gold flex-shrink-0" />
             <div className="min-w-0">
               <div className="text-sm font-bold text-hermes-cornsilk">{totalSessions}</div>
-              <div className="text-[11px] text-muted-foreground">Sessions</div>
+              <div className="text-[11px] text-muted-foreground">{t('sessions.sessions')}</div>
             </div>
           </div>
           <div className="bg-hermes-surface border border-hermes-border rounded-lg px-3 py-2 flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-hermes-teal flex-shrink-0" />
             <div className="min-w-0">
               <div className="text-sm font-bold text-hermes-cornsilk">{totalMessages}</div>
-              <div className="text-[11px] text-muted-foreground">Messages</div>
+              <div className="text-[11px] text-muted-foreground">{t('sessions.messages')}</div>
             </div>
           </div>
           <div className="bg-hermes-surface border border-hermes-border rounded-lg px-3 py-2 flex items-center gap-2">
@@ -405,7 +408,7 @@ export function SessionsPanel() {
               <div className="text-sm font-bold text-hermes-cornsilk">
                 {activeSessionId ? '1' : '0'}
               </div>
-              <div className="text-[11px] text-muted-foreground">Active</div>
+              <div className="text-[11px] text-muted-foreground">{t('sessions.active')}</div>
             </div>
           </div>
         </div>
@@ -417,7 +420,7 @@ export function SessionsPanel() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search sessions, tags, models..."
+              placeholder={t('sessions.searchPlaceholder')}
               className="pl-9 pr-8 bg-hermes-bg border-hermes-border focus:border-hermes-bronze text-hermes-cornsilk placeholder:text-gray-400 h-8 text-sm"
             />
             {search && (
@@ -437,7 +440,7 @@ export function SessionsPanel() {
             <SelectContent className="bg-hermes-surface border-hermes-border">
               {Object.entries(SORT_LABELS).map(([key, label]) => (
                 <SelectItem key={key} value={key} className="text-hermes-cornsilk focus:text-hermes-gold focus:bg-hermes-gold/10">
-                  {label}
+                  {t(label)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -460,7 +463,7 @@ export function SessionsPanel() {
                   className="border-hermes-border data-[state=checked]:bg-hermes-gold data-[state=checked]:border-hermes-gold"
                 />
                 <span className="text-xs text-muted-foreground">
-                  {selectedIds.size > 0 ? `${selectedIds.size} selected` : 'Select all'}
+                  {selectedIds.size > 0 ? t('sessions.selected', { count: selectedIds.size }) : t('sessions.selectAll')}
                 </span>
               </div>
               {selectedIds.size > 0 && (
@@ -471,7 +474,7 @@ export function SessionsPanel() {
                   onClick={() => setBulkDeleteOpen(true)}
                 >
                   <Trash2Icon className="w-3.5 h-3.5 mr-1" />
-                  Delete ({selectedIds.size})
+                  {t('btn.delete')} ({selectedIds.size})
                 </Button>
               )}
             </motion.div>
@@ -482,7 +485,7 @@ export function SessionsPanel() {
         {pinnedCount > 0 && (
           <div className="flex items-center gap-1.5 text-[11px] text-hermes-gold/70">
             <Pin className="w-3 h-3" />
-            <span>{pinnedCount} pinned session{pinnedCount > 1 ? 's' : ''}</span>
+            <span>{t('sessions.pinnedSessions', { count: pinnedCount, plural: pinnedCount > 1 ? 's' : '' })}</span>
           </div>
         )}
 
@@ -582,7 +585,7 @@ export function SessionsPanel() {
                             e.stopPropagation()
                             startRename(session.id, session.name)
                           }}
-                          title="Double-click to rename"
+                          title={t('sessions.doubleClickRename')}
                         >
                           {isPinned && (
                             <Pin className="w-3 h-3 inline-block mr-1 text-hermes-gold -mt-0.5" />
@@ -610,7 +613,7 @@ export function SessionsPanel() {
                                 startRename(session.id, session.name)
                               }}
                             >
-                              <Pencil className="w-4 h-4 mr-2" /> Rename
+                              <Pencil className="w-4 h-4 mr-2" /> {t('sessions.rename')}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-hermes-cornsilk focus:text-hermes-gold focus:bg-hermes-gold/10"
@@ -621,11 +624,11 @@ export function SessionsPanel() {
                             >
                               {isPinned ? (
                                 <>
-                                  <PinOff className="w-4 h-4 mr-2" /> Unpin
+                                  <PinOff className="w-4 h-4 mr-2" /> {t('sessions.unpin')}
                                 </>
                               ) : (
                                 <>
-                                  <Pin className="w-4 h-4 mr-2" /> Pin to Top
+                                  <Pin className="w-4 h-4 mr-2" /> {t('sessions.pinToTop')}
                                 </>
                               )}
                             </DropdownMenuItem>
@@ -636,7 +639,7 @@ export function SessionsPanel() {
                                 setTagPickerFor(session.id)
                               }}
                             >
-                              <Tag className="w-4 h-4 mr-2" /> Manage Tags
+                              <Tag className="w-4 h-4 mr-2" /> {t('sessions.manageTags')}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-hermes-cornsilk focus:text-hermes-gold focus:bg-hermes-gold/10"
@@ -645,7 +648,7 @@ export function SessionsPanel() {
                                 setDetailSessionId(session.id)
                               }}
                             >
-                              <Hash className="w-4 h-4 mr-2" /> View Details
+                              <Hash className="w-4 h-4 mr-2" /> {t('sessions.viewDetails')}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-hermes-cornsilk focus:text-hermes-gold focus:bg-hermes-gold/10"
@@ -654,7 +657,7 @@ export function SessionsPanel() {
                                 exportSessionAsMarkdown(session.id)
                               }}
                             >
-                              <Download className="w-4 h-4 mr-2" /> Export Markdown
+                              <Download className="w-4 h-4 mr-2" /> {t('sessions.exportMarkdown')}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator className="bg-hermes-border" />
                             <DropdownMenuItem
@@ -664,7 +667,7 @@ export function SessionsPanel() {
                                 setDeleteTarget(session.id)
                               }}
                             >
-                              <Trash2 className="w-4 h-4 mr-2" /> Delete
+                              <Trash2 className="w-4 h-4 mr-2" /> {t('btn.delete')}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -697,7 +700,7 @@ export function SessionsPanel() {
                     {/* Meta row */}
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                       <Badge variant="outline" className="text-[11px] border-hermes-border text-muted-foreground h-4">
-                        {session.messageCount} msgs
+                        {session.messageCount} {t('sessions.msgs')}
                       </Badge>
                       <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                         <Bot className="w-3 h-3" /> {session.model.length > 16 ? session.model.slice(0, 16) + '...' : session.model}
@@ -716,7 +719,7 @@ export function SessionsPanel() {
                         e.stopPropagation()
                         setDetailSessionId(session.id)
                       }}
-                      title="View details"
+                      title={t('sessions.viewDetails')}
                     >
                       <Hash className="w-3.5 h-3.5" />
                     </button>
@@ -738,23 +741,23 @@ export function SessionsPanel() {
               </div>
               {sessions.length === 0 ? (
                 <>
-                  <p className="text-hermes-cornsilk text-sm font-medium mb-1">No sessions yet</p>
+                  <p className="text-hermes-cornsilk text-sm font-medium mb-1">{t('sessions.noSessions')}</p>
                   <p className="text-muted-foreground text-xs mb-4 max-w-[200px]">
-                    Start a new conversation to see it appear here
+                    {t('sessions.startNew')}
                   </p>
                   <Button
                     onClick={handleNewSession}
                     size="sm"
                     className="bg-hermes-gold hover:bg-hermes-amber text-hermes-bg font-semibold h-8"
                   >
-                    <Plus className="w-4 h-4 mr-1" /> Create Session
+                    <Plus className="w-4 h-4 mr-1" /> {t('sessions.createSession')}
                   </Button>
                 </>
               ) : (
                 <>
-                  <p className="text-hermes-cornsilk text-sm font-medium mb-1">No matching sessions</p>
+                  <p className="text-hermes-cornsilk text-sm font-medium mb-1">{t('sessions.noMatching')}</p>
                   <p className="text-muted-foreground text-xs mb-4 max-w-[200px]">
-                    Try adjusting your search or filters
+                    {t('sessions.adjustSearch')}
                   </p>
                   <Button
                     variant="ghost"
@@ -762,7 +765,7 @@ export function SessionsPanel() {
                     onClick={() => setSearch('')}
                     className="text-hermes-teal hover:text-hermes-teal hover:bg-hermes-teal/10 h-8"
                   >
-                    Clear Search
+                    {t('sessions.clearSearch')}
                   </Button>
                 </>
               )}
@@ -779,14 +782,14 @@ export function SessionsPanel() {
         >
           <AlertDialogContent className="bg-hermes-surface border-hermes-border">
             <AlertDialogHeader>
-              <AlertDialogTitle className="text-hermes-gold">Delete Session</AlertDialogTitle>
+              <AlertDialogTitle className="text-hermes-gold">{t('sessions.deleteSession')}</AlertDialogTitle>
               <AlertDialogDescription className="text-muted-foreground">
-                Are you sure you want to delete &quot;{sessions.find((s) => s.id === deleteTarget)?.name}&quot;? All messages will be lost. This action cannot be undone.
+                {t('sessions.deleteConfirm', { name: sessions.find((s) => s.id === deleteTarget)?.name || '' })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel className="bg-hermes-bg border-hermes-border text-hermes-cornsilk hover:bg-hermes-surface">
-                Cancel
+                {t('btn.cancel')}
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => {
@@ -797,7 +800,7 @@ export function SessionsPanel() {
                 }}
                 className="bg-hermes-error text-white hover:bg-hermes-error/90"
               >
-                Delete
+                {t('btn.delete')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -814,13 +817,13 @@ export function SessionsPanel() {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel className="bg-hermes-bg border-hermes-border text-hermes-cornsilk hover:bg-hermes-surface">
-                Cancel
+                {t('btn.cancel')}
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleBulkDelete}
                 className="bg-hermes-error text-white hover:bg-hermes-error/90"
               >
-                Delete All ({selectedIds.size})
+                {t('btn.delete')} ({selectedIds.size})
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -847,7 +850,7 @@ export function SessionsPanel() {
                   {activeSessionId === detailSession.id && (
                     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-hermes-success/10 border border-hermes-success/20">
                       <span className="w-2 h-2 bg-hermes-success rounded-full animate-pulse-dot" />
-                      <span className="text-sm text-hermes-success font-medium">Currently Active</span>
+                      <span className="text-sm text-hermes-success font-medium">{t('sessions.currentlyActive')}</span>
                     </div>
                   )}
 
@@ -856,28 +859,28 @@ export function SessionsPanel() {
                     <div className="bg-hermes-bg border border-hermes-border rounded-lg px-3 py-2.5">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Bot className="w-3.5 h-3.5 text-hermes-teal" />
-                        <span className="text-[11px] text-muted-foreground">Model</span>
+                        <span className="text-[11px] text-muted-foreground">{t('chat.model')}</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{detailSession.model}</span>
                     </div>
                     <div className="bg-hermes-bg border border-hermes-border rounded-lg px-3 py-2.5">
                       <div className="flex items-center gap-1.5 mb-1">
                         <MessageSquare className="w-3.5 h-3.5 text-hermes-gold" />
-                        <span className="text-[11px] text-muted-foreground">Messages</span>
+                        <span className="text-[11px] text-muted-foreground">{t('sessions.messages')}</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{detailSession.messageCount}</span>
                     </div>
                     <div className="bg-hermes-bg border border-hermes-border rounded-lg px-3 py-2.5">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Calendar className="w-3.5 h-3.5 text-hermes-success" />
-                        <span className="text-[11px] text-muted-foreground">Created</span>
+                        <span className="text-[11px] text-muted-foreground">{t('sessions.created')}</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{formatDate(detailSession.createdAt)}</span>
                     </div>
                     <div className="bg-hermes-bg border border-hermes-border rounded-lg px-3 py-2.5">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Clock className="w-3.5 h-3.5 text-hermes-warning" />
-                        <span className="text-[11px] text-muted-foreground">Updated</span>
+                        <span className="text-[11px] text-muted-foreground">{t('sessions.updated')}</span>
                       </div>
                       <span className="text-xs text-hermes-cornsilk font-medium">{formatDate(detailSession.updatedAt)}</span>
                     </div>
@@ -887,7 +890,7 @@ export function SessionsPanel() {
                   <div>
                     <div className="flex items-center gap-1.5 mb-2">
                       <Tag className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">Tags</span>
+                      <span className="text-xs text-muted-foreground">{t('sessions.tags')}</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {AVAILABLE_TAGS.map((tagDef) => {
@@ -927,11 +930,11 @@ export function SessionsPanel() {
                     >
                       {detailMeta?.pinned ? (
                         <>
-                          <PinOff className="w-4 h-4 mr-1" /> Unpin
+                          <PinOff className="w-4 h-4 mr-1" /> {t('sessions.unpin')}
                         </>
                       ) : (
                         <>
-                          <Pin className="w-4 h-4 mr-1" /> Pin to Top
+                          <Pin className="w-4 h-4 mr-1" /> {t('sessions.pinToTop')}
                         </>
                       )}
                     </Button>
@@ -972,7 +975,7 @@ export function SessionsPanel() {
             <DialogHeader>
               <DialogTitle className="text-hermes-gold flex items-center gap-2">
                 <Tag className="w-5 h-5" />
-                Manage Tags
+                {t('sessions.manageTags')}
               </DialogTitle>
             </DialogHeader>
             {tagPickerFor && (

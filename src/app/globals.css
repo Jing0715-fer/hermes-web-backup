@@ -966,6 +966,67 @@ textarea:focus, input:focus, [contenteditable]:focus {
   color: #57606a;
 }
 
+/* Light theme: Inline code styling */
+.light code:not(pre code) {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #0969da;
+}
+
+/* Light theme: Glow pulse uses dark gold */
+.light .animate-glow-pulse {
+  animation: none;
+  box-shadow: 0 0 20px rgba(184, 134, 11, 0.1), 0 0 40px rgba(184, 134, 11, 0.05);
+}
+
+/* Light theme: Avatar border adjustments */
+.light .border-hermes-bronze\/50 {
+  border-color: rgba(154, 103, 0, 0.3);
+}
+
+/* Light theme: Separator color */
+.light [data-orientation="horizontal"] {
+  background-color: #d0d7de;
+}
+
+/* Light theme: Badge outline color */
+.light .border-hermes-border.text-muted-foreground {
+  border-color: #d0d7de;
+  color: #57606a;
+}
+
+/* Light theme: Bronze divider */
+.light .bronze-divider {
+  border-color: #9a6700;
+}
+
+/* Light theme: User message bubble */
+.light [data-role="user"] .bg-gradient-to-br.from-hermes-surface {
+  background-color: #f6f8fa;
+  border-color: #d0d7de;
+}
+
+/* Light theme: Streaming cursor shadow */
+.light .shadow-\[0_0_8px_rgba\(255\2c 215\2c 0\2c 0\.4\)\2c 0_0_16px_rgba\(255\2c 215\2c 0\2c 0\.2\)\] {
+  box-shadow: 0 0 8px rgba(184, 134, 11, 0.3), 0 0 16px rgba(184, 134, 11, 0.15);
+}
+
+/* Light theme: Mark/highlight colors */
+.light mark {
+  background-color: rgba(184, 134, 11, 0.25);
+  color: #1c2128;
+}
+
+/* Light theme: Gold gradient borders */
+.light .bg-gradient-to-r.from-hermes-gold.via-hermes-amber.to-hermes-bronze {
+  background: linear-gradient(to right, #b8860b, #9a6700, #9a6700);
+}
+
+/* Light theme: Selection colors */
+.light ::selection {
+  background-color: rgba(184, 134, 11, 0.2);
+  color: #1c2128;
+}
+
 /* Reduced motion overrides */
 @media (prefers-reduced-motion: reduce) {
   .animate-shake,

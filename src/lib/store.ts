@@ -247,14 +247,14 @@ const demoMessages: Record<string, Message[]> = {
       role: 'assistant',
       content: `Hello! I'm **Hermes**, your AI agent workspace. Here's what I can help you with:
 
-### 🔧 Core Capabilities
+### Core Capabilities
 - **Code Generation** — Write production-ready code in Python, TypeScript, Go, and more
 - **Web Research** — Search the web and synthesize information from multiple sources
 - **File Management** — Read, write, and edit files in your project
 - **Task Automation** — Schedule cron jobs and automate repetitive tasks
 - **Multi-Agent Orchestration** — Delegate tasks to specialized sub-agents
 
-### 🚀 Quick Start
+### Quick Start
 Just ask me anything! For example:
 - *"Write a Python script to analyze CSV data"*
 - *"Search for the latest AI research papers"*
@@ -309,10 +309,10 @@ if __name__ == '__main__':
 \`\`\`
 
 **Key features:**
-- 🧹 Data cleaning (duplicates + nulls)
-- 📊 Aggregation by category
-- 💾 Export to CSV
-- 📝 Type hints and docstring
+- Data cleaning (duplicates + nulls)
+- Aggregation by category
+- Export to CSV
+- Type hints and docstring
 
 Want me to adapt this for your specific use case?`,
       timestamp: now - 3599000,

@@ -1317,3 +1317,49 @@ Stage Summary:
 4. **PWA增强**: Service Worker离线支持
 5. **实时协作**: WebSocket多人协作功能
 6. **更丰富的Voice面板**: 实时语音对话模式（类似ChatGPT Voice）
+
+---
+Task ID: 12
+Agent: emoji-remover
+Task: Remove all emoji icons from UI, replace with Lucide icons or text
+
+Work Log:
+- welcome-screen.tsx: Removed `emoji` field from all 4 FEATURES entries (🤖, 🔍, ⏰, 🧠); replaced `<span className="text-lg leading-none">{feature.emoji}</span>` with `<Icon className="w-5 h-5 text-hermes-bg" />` using already-imported Lucide icon components
+- voice-panel.tsx: Replaced 8 flag emojis with text abbreviations (🇺🇸→EN, 🇨🇳→ZH, 🇯🇵→JA, 🇰🇷→KO, 🇪🇸→ES, 🇫🇷→FR, 🇩🇪→DE, 🇧🇷→PT); wrapped `{lang.flag}` in styled span with badge-like styling (text-[10px] font-bold bg-hermes-bg border rounded px-1.5 py-0.5)
+- store.ts: Removed emojis from demo message content: `### 🔧 Core Capabilities` → `### Core Capabilities`, `### 🚀 Quick Start` → `### Quick Start`, `- 🧹 Data cleaning` → `- Data cleaning`, `- 📊 Aggregation by category` → `- Aggregation by category`, `- 💾 Export to CSV` → `- Export to CSV`, `- 📝 Type hints and docstring` → `- Type hints and docstring`
+- chat-panel.tsx: Replaced emoji role labels in markdown export: `'👤 User'` → `'User'`, `'🤖 Assistant'` → `'Assistant'`, `'🔧 System'` → `'System'`
+- sessions-panel.tsx: Replaced emoji role labels in markdown export: `'👤 User'` → `'User'`, `'🤖 Assistant'` → `'Assistant'`, `'⚙️ System'` → `'System'`
+- command-palette.tsx: Replaced emoji role labels in markdown export: `'👤 User'` → `'User'`, `'🤖 Assistant'` → `'Assistant'`, `'🔧 System'` → `'System'`
+- messaging-panel.tsx: Removed emojis from mock message content: `✅` removed from build message, `⚠️` removed from CPU alert, `✅` removed from CPU recovery message
+- theme-toggle.tsx: Added `Check` to lucide-react import; replaced all 3 `<span className="ml-auto text-hermes-gold">✓</span>` with `<Check className="w-4 h-4 ml-auto text-hermes-gold" />`
+- profiles-panel.tsx: Replaced all 3 `'✓'` text characters with `<Check className="w-5 h-5" />` (Check already imported from lucide-react)
+- layout.tsx: Replaced emoji favicon SVG (⚡ text-based) with proper SVG lightning bolt polygon: `<polygon points='55,5 25,55 45,55 35,95 75,40 55,40 65,5' fill='%23FFD700'/>`
+- Kept ⌘ and ⇧ keyboard symbols as-is (not emojis per instructions)
+- Lint check passed cleanly with no errors
+
+Stage Summary:
+- All emoji icons removed from 10 files across the Hermes Desktop web application
+- Replaced with Lucide icon components (Check icon in theme-toggle and profiles-panel, Bot/Search/Clock/Brain icons in welcome-screen) or text alternatives (language codes for flags, plain text for role labels)
+- Favicon replaced with proper SVG lightning bolt polygon in Hermes gold (#FFD700)
+- No functionality broken; lint passes cleanly
+
+### Task ID: 12 (i18n Internationalization System - 已完成)
+
+**创建国际化i18n系统，支持中英文切换：**
+
+- ✅ 创建 `src/lib/i18n.ts` 文件
+- ✅ Locale类型: 'en' | 'zh' 两种语言
+- ✅ 翻译字典: 80+条翻译键，覆盖6个分类:
+  - Panel names (11个): panel.chat/sessions/files/skills/cron/memory/agents/messaging/voice/profiles/settings
+  - Chat (6个): chat.newChat/send/searchMessages/placeholder/exportMarkdown/exportJSON
+  - Common buttons (20个): btn.save/cancel/delete/create/export/import/search/close/confirm/back/next/install/uninstall/connect/disconnect/reconnect/restart/terminate/duplicate
+  - Status (8个): status.connected/disconnected/active/idle/error/paused/running/completed
+  - General (14个): general.noResults/loading/search/all/name/description/type/status/actions/lastUpdated/createdAt/model/version
+  - Settings (5个): settings.language/theme/dark/light/system
+- ✅ I18nProvider: React Context Provider，包裹应用提供locale和t函数
+- ✅ useI18n Hook: 便捷访问locale/setLocale/t
+- ✅ localStorage持久化: locale选择保存到'hermes-locale' key
+- ✅ 降级策略: t()函数先查当前locale → 再查en fallback → 最后返回key本身
+
+**修改文件:**
+- `src/lib/i18n.ts` — 新建i18n系统

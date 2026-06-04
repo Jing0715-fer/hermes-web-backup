@@ -60,6 +60,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
 import { useTheme } from 'next-themes'
+import { useI18n } from '@/lib/i18n'
 
 const MODELS = [
   { id: 'hermes-3-llama-3.1-70b', name: 'Hermes 3 Llama 3.1 70B', provider: 'Nous' },
@@ -127,6 +128,7 @@ interface SearchResult {
 
 function WebSearchCard({ query, results, isSearching }: { query: string; results: SearchResult[]; isSearching: boolean }) {
   const [expanded, setExpanded] = useState(true)
+  const { t } = useI18n()
 
   return (
     <motion.div
@@ -145,7 +147,7 @@ function WebSearchCard({ query, results, isSearching }: { query: string; results
         )}
         <span className="text-sm font-medium text-hermes-teal">web_search</span>
         <Badge variant="outline" className="text-xs border-hermes-teal/30 text-hermes-teal">
-          {isSearching ? 'searching...' : `${results.length} results`}
+          {isSearching ? t('chat.searching') : t('chat.results', { count: results.length })}
         </Badge>
         <span className="ml-auto text-muted-foreground text-xs truncate max-w-[200px]">&ldquo;{query}&rdquo;</span>
         <span className="ml-1">
@@ -193,12 +195,12 @@ function WebSearchCard({ query, results, isSearching }: { query: string; results
 
 // Suggestion chips for empty state
 const SUGGESTION_CHIPS = [
-  { label: 'Write a Python script', icon: Code, category: 'Get Started' },
-  { label: '/search AI news today', icon: Search, category: 'Get Started' },
-  { label: 'Analyze my project files', icon: FileText, category: 'Get Started' },
-  { label: 'Run a terminal command', icon: Terminal, category: 'Explore' },
-  { label: 'Create a cron job', icon: Zap, category: 'Explore' },
-  { label: '/search latest tech trends', icon: Globe, category: 'Explore' },
+  { label: 'chat.writeScript', icon: Code, category: 'chat.getStarted' },
+  { label: 'chat.searchAI', icon: Search, category: 'chat.getStarted' },
+  { label: 'chat.analyzeFiles', icon: FileText, category: 'chat.getStarted' },
+  { label: 'chat.runCommand', icon: Terminal, category: 'chat.explore' },
+  { label: 'chat.createCron', icon: Zap, category: 'chat.explore' },
+  { label: 'chat.searchTrends', icon: Globe, category: 'chat.explore' },
 ]
 
 function TypingIndicator() {
@@ -230,6 +232,7 @@ function TypingIndicator() {
 
 function ToolActivityCard({ activity }: { activity: { id: string; name: string; status: string; input?: string; output?: string; timestamp: number } }) {
   const [expanded, setExpanded] = useState(false)
+  const { t } = useI18n()
 
   return (
     <motion.div
@@ -268,13 +271,13 @@ function ToolActivityCard({ activity }: { activity: { id: string; name: string; 
           >
             {activity.input && (
               <div className="px-3 py-2 border-b border-hermes-border">
-                <span className="text-xs text-muted-foreground font-medium">Input</span>
+                <span className="text-xs text-muted-foreground font-medium">{t('chat.input')}</span>
                 <pre className="text-xs text-hermes-cornsilk mt-1 whitespace-pre-wrap font-mono bg-hermes-bg/50 p-2 rounded">{activity.input}</pre>
               </div>
             )}
             {activity.output && (
               <div className="px-3 py-2">
-                <span className="text-xs text-muted-foreground font-medium">Output</span>
+                <span className="text-xs text-muted-foreground font-medium">{t('chat.output')}</span>
                 <pre className="text-xs text-hermes-cornsilk mt-1 whitespace-pre-wrap font-mono bg-hermes-bg/50 p-2 rounded">{activity.output}</pre>
               </div>
             )}
@@ -332,6 +335,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
   const [copied, setCopied] = useState(false)
   const [thumbsUp, setThumbsUp] = useState(false)
   const [thumbsDown, setThumbsDown] = useState(false)
+  const { t } = useI18n()
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content)
@@ -340,8 +344,8 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
   }
 
   const handleRegenerate = () => {
-    toast.info('Regenerating response...', {
-      description: 'The AI will generate a new response.',
+    toast.info(t('chat.regenerate'), {
+      description: t('chat.regenerateDesc'),
     })
   }
 
@@ -356,7 +360,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
       <button
         onClick={handleCopy}
         className="p-1.5 rounded-md hover:bg-hermes-surface/80 active:scale-95 transition-colors"
-        title="Copy"
+        title={t('chat.copy')}
       >
         {copied ? (
           <Check className="w-3.5 h-3.5 text-hermes-success" />
@@ -367,7 +371,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
       <button
         onClick={handleRegenerate}
         className="p-1.5 rounded-md hover:bg-hermes-surface/80 active:scale-95 transition-colors"
-        title="Regenerate"
+        title={t('chat.regenerateBtn')}
       >
         <RefreshCw className="w-3.5 h-3.5 text-muted-foreground hover:text-hermes-cornsilk" />
       </button>
@@ -377,7 +381,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
           setThumbsDown(false)
         }}
         className={`p-1.5 rounded-md hover:bg-hermes-surface/80 active:scale-95 transition-colors ${thumbsUp ? 'bg-hermes-surface' : ''}`}
-        title="Good response"
+        title={t('chat.goodResponse')}
       >
         <ThumbsUp className={`w-3.5 h-3.5 ${thumbsUp ? 'text-hermes-gold' : 'text-muted-foreground hover:text-hermes-cornsilk'}`} />
       </button>
@@ -387,7 +391,7 @@ function MessageActions({ content, messageId }: { content: string; messageId: st
           setThumbsUp(false)
         }}
         className={`p-1.5 rounded-md hover:bg-hermes-surface/80 active:scale-95 transition-colors ${thumbsDown ? 'bg-hermes-surface' : ''}`}
-        title="Bad response"
+        title={t('chat.badResponse')}
       >
         <ThumbsDown className={`w-3.5 h-3.5 ${thumbsDown ? 'text-hermes-error' : 'text-muted-foreground hover:text-hermes-cornsilk'}`} />
       </button>
@@ -650,7 +654,7 @@ function ReferencePopup({
       style={{ top: position.top, left: position.left }}
     >
       <div className="px-3 py-2 border-b border-hermes-border bg-hermes-bg/50">
-        <span className="text-xs font-medium text-muted-foreground">Reference</span>
+        <span className="text-xs font-medium text-muted-foreground">{t('chat.reference')}</span>
       </div>
       <div className="max-h-56 overflow-y-auto custom-scrollbar py-1">
         {items.map((item) => {
@@ -716,7 +720,8 @@ export function ChatPanel() {
     addSession,
   } = useAppStore()
 
-  const [input, setInput] = useState('')
+  const { t } = useI18n()
+  const [input, setInput]
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const chatAreaRef = useRef<HTMLDivElement>(null)
@@ -854,7 +859,7 @@ export function ChatPanel() {
         name: file.name,
       }))
       setAttachments((prev) => [...prev, ...newAttachments])
-      toast.success(`${files.length} file${files.length > 1 ? 's' : ''} attached`)
+      toast.success(t('chat.fileAttached', { count: files.length, plural: files.length > 1 ? 's' : '' }))
     }
   }, [])
 
@@ -1065,7 +1070,7 @@ export function ChatPanel() {
     } catch (error) {
       console.error('Chat error:', error)
       updateMessage(activeSessionId, assistantMessageId, {
-        content: 'Sorry, I encountered an error. Please check your API configuration in Settings and try again.',
+        content: t('chat.error'),
         isStreaming: false,
       })
     } finally {
@@ -1086,7 +1091,7 @@ export function ChatPanel() {
   const handleNewSession = () => {
     const newSession = {
       id: `session-${Date.now()}`,
-      name: 'New Chat',
+      name: t('chat.newChat'),
       createdAt: Date.now(),
       updatedAt: Date.now(),
       messageCount: 0,
@@ -1140,20 +1145,20 @@ export function ChatPanel() {
         ...prev,
         [messageId]: { query: searchQuery, results: [], isSearching: false },
       }))
-      toast.error('Web search failed. Please try again.')
+      toast.error(t('chat.searchFailed'))
     }
-  }, [activeSessionId, messages, updateMessage])
+  }, [activeSessionId, messages, updateMessage, t])
 
   const handleExportChat = () => {
     if (!activeSessionId || currentMessages.length === 0) {
-      toast.error('No messages to export')
+      toast.error(t('chat.noMessagesExport'))
       return
     }
 
     const session = sessions.find(s => s.id === activeSessionId)
-    const markdown = `# ${session?.name || 'Chat Export'}\n\nExported: ${new Date().toLocaleString()}\nModel: ${selectedModel}\n\n---\n\n${currentMessages
+    const markdown = `# ${session?.name || t('chat.chatExport')}\n\nExported: ${new Date().toLocaleString()}\nModel: ${selectedModel}\n\n---\n\n${currentMessages
       .map((m) => {
-        const role = m.role === 'user' ? '👤 User' : m.role === 'assistant' ? '🤖 Assistant' : '🔧 System'
+        const role = m.role === 'user' ? 'User' : m.role === 'assistant' ? 'Assistant' : 'System'
         const time = new Date(m.timestamp).toLocaleTimeString()
         return `### ${role} (${time})\n\n${m.content}\n`
       })
@@ -1166,12 +1171,12 @@ export function ChatPanel() {
     a.download = `hermes-chat-${new Date().toISOString().slice(0, 10)}.md`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success('Chat exported as Markdown')
+    toast.success(t('chat.exportedMd'))
   }
 
   const handleExportJSON = () => {
     if (!activeSessionId || currentMessages.length === 0) {
-      toast.error('No messages to export')
+      toast.error(t('chat.noMessagesExport'))
       return
     }
 
@@ -1195,7 +1200,7 @@ export function ChatPanel() {
     a.download = `hermes-chat-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success('Chat exported as JSON')
+    toast.success(t('chat.exportedJson'))
   }
 
   // Filtered reference items
@@ -1230,8 +1235,8 @@ export function ChatPanel() {
                 <Upload className="w-8 h-8 text-hermes-gold" />
               </div>
               <div className="text-center">
-                <p className="text-lg font-semibold text-hermes-gold">Drop files here</p>
-                <p className="text-sm text-muted-foreground mt-1">Files will be attached to your message</p>
+                <p className="text-lg font-semibold text-hermes-gold">{t('chat.dropFiles')}</p>
+                <p className="text-sm text-muted-foreground mt-1">{t('chat.dropFilesDesc')}</p>
               </div>
             </motion.div>
           </motion.div>
@@ -1264,7 +1269,7 @@ export function ChatPanel() {
               <Plus className="w-4 h-4" />
             </Button>
             <span className="text-sm font-medium text-hermes-cornsilk truncate max-w-[200px]">
-              {currentSession?.name || 'New Chat'}
+              {currentSession?.name || t('chat.newChat')}
             </span>
           </div>
 
@@ -1300,7 +1305,7 @@ export function ChatPanel() {
                     <AtSign className="w-4 h-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Context Reference</TooltipContent>
+                <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">{t('chat.contextReference')}</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1308,7 +1313,7 @@ export function ChatPanel() {
                     <Paperclip className="w-4 h-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Attach File</TooltipContent>
+                <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">{t('chat.attachFile')}</TooltipContent>
               </Tooltip>
             </TooltipProvider>
             <DropdownMenu>
@@ -1324,8 +1329,8 @@ export function ChatPanel() {
                 >
                   <FileText className="w-4 h-4 text-hermes-teal" />
                   <div>
-                    <div className="text-sm">Export as Markdown</div>
-                    <div className="text-[10px] text-muted-foreground">.md file</div>
+                    <div className="text-sm">{t('chat.exportMarkdown')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('chat.exportMarkdownDesc')}</div>
                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -1334,8 +1339,8 @@ export function ChatPanel() {
                 >
                   <Download className="w-4 h-4 text-hermes-amber" />
                   <div>
-                    <div className="text-sm">Export as JSON</div>
-                    <div className="text-[10px] text-muted-foreground">.json file</div>
+                    <div className="text-sm">{t('chat.exportJSON')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('chat.exportJSONDesc')}</div>
                   </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -1344,7 +1349,7 @@ export function ChatPanel() {
               variant="ghost"
               size="sm"
               onClick={() => setShowSearch(!showSearch)}
-              title="Search Messages"
+              title={t('chat.searchMessages')}
               className="hover:text-hermes-gold transition-all duration-200 cursor-pointer text-muted-foreground"
             >
               <Search className="w-4 h-4" />
@@ -1353,7 +1358,7 @@ export function ChatPanel() {
               variant="ghost"
               size="sm"
               onClick={togglePreviewRail}
-              title="Preview Rail"
+              title={t('chat.previewRail')}
               className={`hover:text-hermes-gold transition-all duration-200 cursor-pointer ${showPreviewRail ? 'text-hermes-gold' : 'text-muted-foreground'}`}
             >
               {showPreviewRail ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
@@ -1389,14 +1394,14 @@ export function ChatPanel() {
                       handleCloseSearch()
                     }
                   }}
-                  placeholder="Search in conversation..."
+                  placeholder={t('chat.searchInConversation')}
                   className="h-7 text-sm bg-hermes-bg border-hermes-border focus:border-hermes-gold/50 focus:ring-hermes-gold/20"
                   autoFocus
                 />
                 {searchQuery && (
                   <>
                     <span className="text-xs text-muted-foreground whitespace-nowrap min-w-[80px] text-center">
-                      {searchMatches.length > 0 ? `${matchIndex + 1} of ${searchMatches.length}` : 'No matches'}
+                      {searchMatches.length > 0 ? t('chat.ofMatch', { current: matchIndex + 1, total: searchMatches.length }) : t('chat.noMatches')}
                     </span>
                     <Button
                       variant="ghost"
@@ -1440,24 +1445,24 @@ export function ChatPanel() {
                 <Zap className="w-10 h-10 text-hermes-gold" />
               </div>
               <div className="text-center">
-                <h2 className="text-2xl font-bold text-hermes-gold mb-2">Welcome to Hermes</h2>
+                <h2 className="text-2xl font-bold text-hermes-gold mb-2">{t('welcome.title')}</h2>
                 <p className="text-sm text-muted-foreground max-w-md">
-                  Your AI agent workspace. Start a conversation, use tools, or manage your agents — all in one place.
+                  {t('chat.startConversation')}
                 </p>
               </div>
 
               {/* Suggestion chips grouped by category */}
               <div className="max-w-lg mt-4 space-y-3">
-                {['Get Started', 'Explore'].map((category) => (
+                {['chat.getStarted', 'chat.explore'].map((category) => (
                   <div key={category}>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{category}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{t(category)}</p>
                     <div className="flex flex-wrap gap-2 justify-center">
                       {SUGGESTION_CHIPS.filter((s) => s.category === category).map((suggestion, index) => {
                         const Icon = suggestion.icon
                         return (
                           <motion.button
                             key={suggestion.label}
-                            onClick={() => setInput(suggestion.label)}
+                            onClick={() => setInput(t(suggestion.label))}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.05, duration: 0.3, ease: 'easeOut' }}
@@ -1466,7 +1471,7 @@ export function ChatPanel() {
                             style={{ animation: 'float 3s ease-in-out infinite', animationDelay: `${index * 0.3}s` }}
                           >
                             <Icon className="w-3 h-3" />
-                            {suggestion.label}
+                            {t(suggestion.label)}
                           </motion.button>
                         )
                       })}
@@ -1520,7 +1525,7 @@ export function ChatPanel() {
               onKeyDown={handleKeyDown}
               onFocus={() => setInputFocused(true)}
               onBlur={() => setInputFocused(false)}
-              placeholder={isStreaming ? "Hermes is typing..." : "Message Hermes... (type @ to reference, /search to search the web)"}
+              placeholder={isStreaming ? "Hermes is typing..." : t('chat.inputPlaceholder')}
               rows={1}
               className="w-full resize-none rounded-xl bg-hermes-bg border border-hermes-border focus:border-hermes-bronze focus:ring-1 focus:ring-hermes-bronze/30 focus:shadow-[0_0_12px_rgba(255,215,0,0.12)] px-4 py-3 pr-12 pb-7 text-sm text-hermes-cornsilk placeholder:text-muted-foreground outline-none transition-colors"
             />
@@ -1540,7 +1545,7 @@ export function ChatPanel() {
                       <Paperclip className="w-4 h-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Attach</TooltipContent>
+                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">{t('chat.attachFile')}</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -1548,7 +1553,7 @@ export function ChatPanel() {
                       <AtSign className="w-4 h-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Reference</TooltipContent>
+                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">{t('chat.reference')}</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -1561,7 +1566,7 @@ export function ChatPanel() {
                       {voiceEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">Voice</TooltipContent>
+                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border">{t('sidebar.voice')}</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
             </div>

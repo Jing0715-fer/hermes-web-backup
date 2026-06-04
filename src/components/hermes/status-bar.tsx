@@ -3,6 +3,7 @@
 import React from 'react'
 import { useAppStore } from '@/lib/store'
 import { useTheme } from 'next-themes'
+import { useI18n } from '@/lib/i18n'
 import {
   Wifi,
   WifiOff,
@@ -25,6 +26,7 @@ const MODEL_DISPLAY_NAMES: Record<string, string> = {
 export function StatusBar() {
   const { selectedModel, sessions, isStreaming } = useAppStore()
   const { theme } = useTheme()
+  const { t } = useI18n()
   const connected = true
   const memoryUsage = 42
   const activeSessions = sessions.length
@@ -42,18 +44,18 @@ export function StatusBar() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-hermes-success opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-hermes-success" />
             </span>
-            <span className="text-hermes-success font-medium">Connected</span>
+            <span className="text-hermes-success font-medium">{t('status.connected')}</span>
           </>
         ) : (
           <>
             <WifiOff className="w-3 h-3 text-hermes-error" />
-            <span className="text-hermes-error font-medium">Disconnected</span>
+            <span className="text-hermes-error font-medium">{t('status.disconnected')}</span>
           </>
         )}
         {isStreaming && (
           <span className="ml-2 flex items-center gap-1 text-hermes-gold">
             <Zap className="w-3 h-3 animate-pulse" />
-            <span>Streaming</span>
+            <span>{t('status.streaming')}</span>
           </span>
         )}
       </div>
@@ -91,7 +93,7 @@ export function StatusBar() {
         </div>
         <div className="flex items-center gap-1 text-hermes-cornsilk/70">
           <Layers className="w-3 h-3" />
-          <span>{activeSessions} session{activeSessions !== 1 ? 's' : ''}</span>
+          <span>{t('status.sessions', { count: activeSessions, plural: activeSessions !== 1 ? 's' : '' })}</span>
         </div>
         <span className="text-muted-foreground/40 capitalize hidden sm:inline">{theme}</span>
       </div>

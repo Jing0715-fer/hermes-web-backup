@@ -55,14 +55,14 @@ const VOICE_OPTIONS = [
 ]
 
 const LANGUAGE_OPTIONS = [
-  { id: 'en', name: 'English', flag: '🇺🇸' },
-  { id: 'zh', name: '中文', flag: '🇨🇳' },
-  { id: 'ja', name: '日本語', flag: '🇯🇵' },
-  { id: 'ko', name: '한국어', flag: '🇰🇷' },
-  { id: 'es', name: 'Español', flag: '🇪🇸' },
-  { id: 'fr', name: 'Français', flag: '🇫🇷' },
-  { id: 'de', name: 'Deutsch', flag: '🇩🇪' },
-  { id: 'pt', name: 'Português', flag: '🇧🇷' },
+  { id: 'en', name: 'English', flag: 'EN' },
+  { id: 'zh', name: '中文', flag: 'ZH' },
+  { id: 'ja', name: '日本語', flag: 'JA' },
+  { id: 'ko', name: '한국어', flag: 'KO' },
+  { id: 'es', name: 'Español', flag: 'ES' },
+  { id: 'fr', name: 'Français', flag: 'FR' },
+  { id: 'de', name: 'Deutsch', flag: 'DE' },
+  { id: 'pt', name: 'Português', flag: 'PT' },
 ]
 
 interface VoiceHistoryEntry {
@@ -842,7 +842,7 @@ export function VoicePanel() {
                   {LANGUAGE_OPTIONS.map(lang => (
                     <SelectItem key={lang.id} value={lang.id} className="text-hermes-cornsilk focus:bg-hermes-gold/10 focus:text-hermes-gold">
                       <span className="flex items-center gap-2">
-                        <span>{lang.flag}</span>
+                        <span className="text-[10px] font-bold text-muted-foreground bg-hermes-bg border border-hermes-border rounded px-1.5 py-0.5">{lang.flag}</span>
                         <span>{lang.name}</span>
                       </span>
                     </SelectItem>

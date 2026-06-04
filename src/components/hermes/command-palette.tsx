@@ -44,6 +44,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useI18n } from '@/lib/i18n'
 
 interface CommandAction {
   id: string
@@ -71,6 +72,7 @@ export function CommandPalette() {
     sessions,
   } = useAppStore()
   const { isInstallable, isInstalled, installApp } = usePWA()
+  const { t } = useI18n()
 
   // Register Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -89,28 +91,28 @@ export function CommandPalette() {
   const handleNewSession = useCallback(() => {
     const newSession = {
       id: `session-${Date.now()}`,
-      name: 'New Chat',
+      name: t('chat.newChat'),
       createdAt: Date.now(),
       updatedAt: Date.now(),
       messageCount: 0,
       model: selectedModel,
     }
     addSession(newSession)
-    toast.success('New session created')
+    toast.success(t('command.newSessionCreated'))
     setOpen(false)
-  }, [addSession, selectedModel])
+  }, [addSession, selectedModel, t])
 
   const handleExportChat = useCallback(() => {
     if (!activeSessionId || currentMessages.length === 0) {
-      toast.error('No messages to export')
+      toast.error(t('command.noMessagesExport'))
       setOpen(false)
       return
     }
 
     const session = sessions.find(s => s.id === activeSessionId)
-    const markdown = `# ${session?.name || 'Chat Export'}\n\nExported: ${new Date().toLocaleString()}\nModel: ${selectedModel}\n\n---\n\n${currentMessages
+    const markdown = `# ${session?.name || t('chat.chatExport')}\n\nExported: ${new Date().toLocaleString()}\nModel: ${selectedModel}\n\n---\n\n${currentMessages
       .map((m) => {
-        const role = m.role === 'user' ? '👤 User' : m.role === 'assistant' ? '🤖 Assistant' : '🔧 System'
+        const role = m.role === 'user' ? 'User' : m.role === 'assistant' ? 'Assistant' : 'System'
         const time = new Date(m.timestamp).toLocaleTimeString()
         return `### ${role} (${time})\n\n${m.content}\n`
       })
@@ -123,13 +125,13 @@ export function CommandPalette() {
     a.download = `hermes-chat-${new Date().toISOString().slice(0, 10)}.md`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success('Chat exported as Markdown')
+    toast.success(t('command.chatExportedMd'))
     setOpen(false)
-  }, [activeSessionId, currentMessages, selectedModel, sessions])
+  }, [activeSessionId, currentMessages, selectedModel, sessions, t])
 
   const handleExportJSON = useCallback(() => {
     if (!activeSessionId || currentMessages.length === 0) {
-      toast.error('No messages to export')
+      toast.error(t('command.noMessagesExport'))
       setOpen(false)
       return
     }
@@ -154,9 +156,9 @@ export function CommandPalette() {
     a.download = `hermes-chat-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success('Chat exported as JSON')
+    toast.success(t('command.chatExportedJson'))
     setOpen(false)
-  }, [activeSessionId, currentMessages, selectedModel, sessions])
+  }, [activeSessionId, currentMessages, selectedModel, sessions, t])
 
   const navigateTo = useCallback((panel: PanelType) => {
     setActivePanel(panel)
@@ -165,49 +167,49 @@ export function CommandPalette() {
 
   const actions: CommandAction[] = [
     // Navigation
-    { id: 'nav-chat', label: 'Go to Chat', icon: MessageSquare, shortcut: '⌘1', action: () => navigateTo('chat'), category: 'Navigation' },
-    { id: 'nav-sessions', label: 'Go to Sessions', icon: History, shortcut: '⌘2', action: () => navigateTo('sessions'), category: 'Navigation' },
-    { id: 'nav-files', label: 'Go to File Browser', icon: FolderOpen, shortcut: '⌘3', action: () => navigateTo('files'), category: 'Navigation' },
-    { id: 'nav-skills', label: 'Go to Skills', icon: Sparkles, shortcut: '⌘4', action: () => navigateTo('skills'), category: 'Navigation' },
-    { id: 'nav-cron', label: 'Go to Cron', icon: Clock, shortcut: '⌘5', action: () => navigateTo('cron'), category: 'Navigation' },
-    { id: 'nav-memory', label: 'Go to Memory', icon: Brain, shortcut: '⌘6', action: () => navigateTo('memory'), category: 'Navigation' },
-    { id: 'nav-agents', label: 'Go to Agents', icon: Users, shortcut: '⌘7', action: () => navigateTo('agents'), category: 'Navigation' },
-    { id: 'nav-messaging', label: 'Go to Messaging', icon: Send, shortcut: '⌘8', action: () => navigateTo('messaging'), category: 'Navigation' },
-    { id: 'nav-profiles', label: 'Go to Profiles', icon: UserCog, shortcut: '⌘9', action: () => navigateTo('profiles'), category: 'Navigation' },
-    { id: 'nav-settings', label: 'Go to Settings', icon: Settings, shortcut: '⌘0', action: () => navigateTo('settings'), category: 'Navigation' },
+    { id: 'nav-chat', label: t('command.goToChat'), icon: MessageSquare, shortcut: '⌘1', action: () => navigateTo('chat'), category: t('command.navigation') },
+    { id: 'nav-sessions', label: t('command.goToSessions'), icon: History, shortcut: '⌘2', action: () => navigateTo('sessions'), category: t('command.navigation') },
+    { id: 'nav-files', label: t('command.goToFiles'), icon: FolderOpen, shortcut: '⌘3', action: () => navigateTo('files'), category: t('command.navigation') },
+    { id: 'nav-skills', label: t('command.goToSkills'), icon: Sparkles, shortcut: '⌘4', action: () => navigateTo('skills'), category: t('command.navigation') },
+    { id: 'nav-cron', label: t('command.goToCron'), icon: Clock, shortcut: '⌘5', action: () => navigateTo('cron'), category: t('command.navigation') },
+    { id: 'nav-memory', label: t('command.goToMemory'), icon: Brain, shortcut: '⌘6', action: () => navigateTo('memory'), category: t('command.navigation') },
+    { id: 'nav-agents', label: t('command.goToAgents'), icon: Users, shortcut: '⌘7', action: () => navigateTo('agents'), category: t('command.navigation') },
+    { id: 'nav-messaging', label: t('command.goToMessaging'), icon: Send, shortcut: '⌘8', action: () => navigateTo('messaging'), category: t('command.navigation') },
+    { id: 'nav-profiles', label: t('command.goToProfiles'), icon: UserCog, shortcut: '⌘9', action: () => navigateTo('profiles'), category: t('command.navigation') },
+    { id: 'nav-settings', label: t('command.goToSettings'), icon: Settings, shortcut: '⌘0', action: () => navigateTo('settings'), category: t('command.navigation') },
     // Actions
-    { id: 'new-session', label: 'New Chat Session', icon: Plus, shortcut: '⌘N', action: handleNewSession, category: 'Actions' },
-    { id: 'toggle-sidebar', label: 'Toggle Sidebar', icon: PanelLeftOpen, shortcut: '⌘B', action: () => { toggleSidebar(); setOpen(false) }, category: 'Actions' },
-    { id: 'toggle-voice', label: `${voiceEnabled ? 'Disable' : 'Enable'} Voice`, icon: voiceEnabled ? MicOff : Mic, action: () => { toggleVoice(); toast.success(voiceEnabled ? 'Voice disabled' : 'Voice enabled'); setOpen(false) }, category: 'Actions' },
-    { id: 'toggle-preview', label: 'Toggle Preview Rail', icon: PanelRightOpen, action: () => { togglePreviewRail(); setOpen(false) }, category: 'Actions' },
+    { id: 'new-session', label: t('command.newChatSession'), icon: Plus, shortcut: '⌘N', action: handleNewSession, category: t('command.actions') },
+    { id: 'toggle-sidebar', label: t('command.toggleSidebar'), icon: PanelLeftOpen, shortcut: '⌘B', action: () => { toggleSidebar(); setOpen(false) }, category: t('command.actions') },
+    { id: 'toggle-voice', label: t('command.toggleVoice', { action: voiceEnabled ? t('command.disable') : t('command.enable') }), icon: voiceEnabled ? MicOff : Mic, action: () => { toggleVoice(); toast.success(voiceEnabled ? t('sidebar.voiceOff') : t('sidebar.voiceOn')); setOpen(false) }, category: t('command.actions') },
+    { id: 'toggle-preview', label: t('command.togglePreview'), icon: PanelRightOpen, action: () => { togglePreviewRail(); setOpen(false) }, category: t('command.actions') },
     // PWA Install (conditional)
     ...(!isInstalled && isInstallable ? [
-      { id: 'install-app', label: 'Install App', description: 'Install Hermes as a desktop app', icon: Download, action: () => { installApp(); setOpen(false) }, category: 'Actions' },
+      { id: 'install-app', label: t('command.installApp'), description: t('command.installAppDesc'), icon: Download, action: () => { installApp(); setOpen(false) }, category: t('command.actions') },
     ] : []),
     // Export
-    { id: 'export-md', label: 'Export Chat as Markdown', description: 'Download current conversation as .md file', icon: FileText, shortcut: '⌘⇧E', action: handleExportChat, category: 'Export' },
-    { id: 'export-json', label: 'Export Chat as JSON', description: 'Download current conversation as .json file', icon: Download, action: handleExportJSON, category: 'Export' },
+    { id: 'export-md', label: t('command.exportMd'), description: t('command.exportMdDesc'), icon: FileText, shortcut: '⌘⇧E', action: handleExportChat, category: t('command.export') },
+    { id: 'export-json', label: t('command.exportJson'), description: t('command.exportJsonDesc'), icon: Download, action: handleExportJSON, category: t('command.export') },
     // Tools
-    { id: 'web-search', label: 'Web Search', description: 'Search the web for information', icon: Search, action: () => { navigateTo('chat'); toast.info('Type your search query in the chat'); setOpen(false) }, category: 'Tools' },
-    { id: 'terminal', label: 'Open Terminal', description: 'Execute terminal commands', icon: Terminal, action: () => { navigateTo('chat'); setOpen(false) }, category: 'Tools' },
-    { id: 'code-gen', label: 'Code Generation', description: 'Generate code from description', icon: Code, action: () => { navigateTo('chat'); toast.info('Describe the code you want to generate'); setOpen(false) }, category: 'Tools' },
-    { id: 'file-edit', label: 'File Editor', description: 'Read and write files', icon: Wrench, action: () => { navigateTo('files'); setOpen(false) }, category: 'Tools' },
-    { id: 'browse-web', label: 'Browse Web', description: 'Navigate and interact with web pages', icon: Globe, action: () => { navigateTo('chat'); setOpen(false) }, category: 'Tools' },
+    { id: 'web-search', label: t('command.webSearch'), description: t('command.webSearchDesc'), icon: Search, action: () => { navigateTo('chat'); toast.info(t('chat.searchPlaceholder')); setOpen(false) }, category: t('command.tools') },
+    { id: 'terminal', label: t('command.openTerminal'), description: t('command.openTerminalDesc'), icon: Terminal, action: () => { navigateTo('chat'); setOpen(false) }, category: t('command.tools') },
+    { id: 'code-gen', label: t('command.codeGen'), description: t('command.codeGenDesc'), icon: Code, action: () => { navigateTo('chat'); toast.info(t('command.codeGenDesc')); setOpen(false) }, category: t('command.tools') },
+    { id: 'file-edit', label: t('command.fileEditor'), description: t('command.fileEditorDesc'), icon: Wrench, action: () => { navigateTo('files'); setOpen(false) }, category: t('command.tools') },
+    { id: 'browse-web', label: t('command.browseWeb'), description: t('command.browseWebDesc'), icon: Globe, action: () => { navigateTo('chat'); setOpen(false) }, category: t('command.tools') },
   ]
 
-  const categories = ['Navigation', 'Actions', 'Export', 'Tools']
+  const categories = [t('command.navigation'), t('command.actions'), t('command.export'), t('command.tools')]
 
   return (
     <CommandDialog
       open={open}
       onOpenChange={setOpen}
-      title="Hermes Command Palette"
-      description="Search for commands, navigate panels, and perform actions..."
+      title={t('command.title')}
+      description={t('command.placeholder')}
       className="bg-hermes-surface border-hermes-border [&_[data-slot=dialog-content]]:bg-hermes-surface"
     >
-      <CommandInput placeholder="Type a command or search..." className="text-hermes-cornsilk" />
+      <CommandInput placeholder={t('command.placeholder')} className="text-hermes-cornsilk" />
       <CommandList className="max-h-[400px]">
-        <CommandEmpty className="text-muted-foreground">No results found.</CommandEmpty>
+        <CommandEmpty className="text-muted-foreground">{t('command.noResults')}</CommandEmpty>
         {categories.map((category) => {
           const categoryActions = actions.filter((a) => a.category === category)
           if (categoryActions.length === 0) return null
@@ -236,7 +238,7 @@ export function CommandPalette() {
           )
         })}
         <CommandSeparator className="bg-hermes-border" />
-        <CommandGroup heading="Keyboard Shortcuts" className="[&_[cmdk-group-heading]]:text-hermes-gold/70 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider">
+        <CommandGroup heading={t('command.keyboardShortcuts')} className="[&_[cmdk-group-heading]]:text-hermes-gold/70 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider">
           <CommandItem className="text-muted-foreground cursor-default" disabled>
             <Keyboard className="w-4 h-4 text-hermes-bronze/50" />
             <span className="text-xs">⌘K Open Command Palette</span>

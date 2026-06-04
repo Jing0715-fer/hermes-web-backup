@@ -1,7 +1,7 @@
 'use client'
 
 import { useTheme } from 'next-themes'
-import { Moon, Sun, Monitor } from 'lucide-react'
+import { Moon, Sun, Monitor, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -42,7 +42,7 @@ export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
         >
           <Moon className="w-4 h-4 mr-2" />
           Dark
-          {theme === 'dark' && <span className="ml-auto text-hermes-gold">✓</span>}
+          {theme === 'dark' && <Check className="w-4 h-4 ml-auto text-hermes-gold" />}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => setTheme('light')}
@@ -50,7 +50,7 @@ export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
         >
           <Sun className="w-4 h-4 mr-2" />
           Light
-          {theme === 'light' && <span className="ml-auto text-hermes-gold">✓</span>}
+          {theme === 'light' && <Check className="w-4 h-4 ml-auto text-hermes-gold" />}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => setTheme('system')}
@@ -58,7 +58,7 @@ export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
         >
           <Monitor className="w-4 h-4 mr-2" />
           System
-          {theme === 'system' && <span className="ml-auto text-hermes-gold">✓</span>}
+          {theme === 'system' && <Check className="w-4 h-4 ml-auto text-hermes-gold" />}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

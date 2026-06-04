@@ -65,6 +65,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { toast } from 'sonner'
 import type { FileNode } from '@/lib/store'
+import { useI18n } from '@/lib/i18n'
 
 // ─── Mock Data ───────────────────────────────────────────────
 
@@ -159,13 +160,13 @@ const MOCK_FILE_TREE: FileNode[] = [
 type SortOption = 'name-asc' | 'name-desc' | 'size-desc' | 'size-asc' | 'modified-new' | 'modified-old' | 'type'
 
 const SORT_LABELS: Record<SortOption, string> = {
-  'name-asc': 'Name (A\u2013Z)',
-  'name-desc': 'Name (Z\u2013A)',
-  'size-desc': 'Size (Largest)',
-  'size-asc': 'Size (Smallest)',
-  'modified-new': 'Modified (Newest)',
-  'modified-old': 'Modified (Oldest)',
-  'type': 'Type (Folders first)',
+  'name-asc': 'files.sortNameAsc',
+  'name-desc': 'files.sortNameDesc',
+  'size-desc': 'files.sortSizeDesc',
+  'size-asc': 'files.sortSizeAsc',
+  'modified-new': 'files.sortModifiedNew',
+  'modified-old': 'files.sortModifiedOld',
+  'type': 'files.sortType',
 }
 
 // ─── Helpers ─────────────────────────────────────────────────
@@ -466,6 +467,7 @@ function FileTreeNode({
 // ─── Main Panel ──────────────────────────────────────────────
 
 export function FilesPanel() {
+  const { t } = useI18n()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedPath, setSelectedPath] = useState<string | null>(null)
   const [sortBy, setSortBy] = useState<SortOption>('name-asc')
@@ -624,13 +626,13 @@ export function FilesPanel() {
     <div className="h-full flex flex-col p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-bold text-hermes-gold">File Browser</h2>
+        <h2 className="text-lg font-bold text-hermes-gold">{t('files.title')}</h2>
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
             size="sm"
             className="text-muted-foreground hover:text-hermes-gold h-7 w-7 p-0 cursor-pointer transition-colors duration-200"
-            onClick={() => { setFileTree(MOCK_FILE_TREE); setCurrentPath('/'); toast.success('Files refreshed') }}
+            onClick={() => { setFileTree(MOCK_FILE_TREE); setCurrentPath('/'); toast.success(t('files.filesRefreshed')) }}
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </Button>
@@ -679,10 +681,10 @@ export function FilesPanel() {
                 className="text-hermes-cornsilk hover:text-hermes-gold h-7 text-[10px] gap-1 cursor-pointer transition-colors duration-200 hover-lift press-effect"
                 onClick={() => { setShowNewDialog('file'); setNewItemName('') }}
               >
-                <Plus className="w-3 h-3" /> New File
+                <Plus className="w-3 h-3" /> {t('files.newFile')}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Create a new file</TooltipContent>
+            <TooltipContent>{t('files.createFile')}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -692,10 +694,10 @@ export function FilesPanel() {
                 className="text-hermes-cornsilk hover:text-hermes-gold h-7 text-[10px] gap-1 cursor-pointer transition-colors duration-200 hover-lift press-effect"
                 onClick={() => { setShowNewDialog('folder'); setNewItemName('') }}
               >
-                <FolderPlus className="w-3 h-3" /> New Folder
+                <FolderPlus className="w-3 h-3" /> {t('files.newFolder')}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Create a new folder</TooltipContent>
+            <TooltipContent>{t('files.createFolder')}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -705,10 +707,10 @@ export function FilesPanel() {
                 className="text-hermes-cornsilk hover:text-hermes-gold h-7 text-[10px] gap-1 cursor-pointer transition-colors duration-200 hover-lift press-effect"
                 onClick={handleUpload}
               >
-                <Upload className="w-3 h-3" /> Upload
+                <Upload className="w-3 h-3" /> {t('files.upload')}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Upload files</TooltipContent>
+            <TooltipContent>{t('files.upload')}</TooltipContent>
           </Tooltip>
         </TooltipProvider>
         <input
@@ -727,7 +729,7 @@ export function FilesPanel() {
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search files..."
+            placeholder={t('files.searchFiles')}
             className="bg-hermes-bg border-hermes-border text-hermes-cornsilk text-xs h-8 pl-8 pr-7"
           />
           {searchQuery && (
@@ -747,7 +749,7 @@ export function FilesPanel() {
           <SelectContent className="bg-hermes-surface border-hermes-border">
             {(Object.entries(SORT_LABELS) as [SortOption, string][]).map(([value, label]) => (
               <SelectItem key={value} value={value} className="text-hermes-cornsilk text-xs">
-                {label}
+                {t(label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -762,20 +764,20 @@ export function FilesPanel() {
             {sortedFiles.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 gap-2">
                 <Search className="w-6 h-6 text-hermes-border" />
-                <p className="text-xs text-muted-foreground">No files found for &ldquo;{searchQuery}&rdquo;</p>
+                <p className="text-xs text-muted-foreground">{t('files.noFilesSearch', { query: searchQuery })}</p>
                 <Button
                   variant="ghost"
                   size="sm"
                   className="text-[10px] text-hermes-teal hover:text-hermes-gold h-6 cursor-pointer"
                   onClick={() => setSearchQuery('')}
                 >
-                  Clear Search
+                  {t('files.clearSearch')}
                 </Button>
               </div>
             ) : (
               <>
                 <p className="text-[10px] text-muted-foreground px-2 pb-2">
-                  {sortedFiles.length} file{sortedFiles.length !== 1 ? 's' : ''} found
+                  {t('files.filesFoundCount', { count: sortedFiles.length, plural: sortedFiles.length !== 1 ? 's' : '' })}
                 </p>
                 {sortedFiles.map((file) => (
                   <div
@@ -888,7 +890,7 @@ export function FilesPanel() {
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}>
         <AlertDialogContent className="bg-hermes-surface border-hermes-border">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-hermes-cornsilk">Delete File</AlertDialogTitle>
+            <AlertDialogTitle className="text-hermes-cornsilk">{t('files.deleteFile')}</AlertDialogTitle>
             <AlertDialogDescription className="text-muted-foreground">
               Are you sure you want to delete <span className="text-hermes-gold font-medium">{deleteTarget?.name}</span>?
               This action cannot be undone.

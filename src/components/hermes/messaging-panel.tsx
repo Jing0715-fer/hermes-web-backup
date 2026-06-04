@@ -93,7 +93,7 @@ const MOCK_MESSAGES: Record<string, ChannelMessage[]> = {
   ],
   '2': [
     { id: 'm4', sender: 'dev_bob', content: 'Hermes, check the build status', timestamp: '5 min ago', isFromBot: false },
-    { id: 'm5', sender: 'Hermes', content: 'Build #847 passed ✅ All 142 tests successful.', timestamp: '4 min ago', isFromBot: true },
+    { id: 'm5', sender: 'Hermes', content: 'Build #847 passed. All 142 tests successful.', timestamp: '4 min ago', isFromBot: true },
   ],
   '3': [
     { id: 'm6', sender: 'team_lead', content: 'Can someone update the docs?', timestamp: '1h ago', isFromBot: false },
@@ -149,8 +149,8 @@ const MOCK_CHANNELS: Channel[] = [
     webhookUrl: 'https://api.telegram.org/bot***', botToken: '***hidden***',
     lastActivity: '15 min ago',
     messages: [
-      { id: 'ma1', sender: 'Hermes', content: '⚠️ Server CPU usage exceeded 90% threshold', timestamp: '15 min ago', isFromBot: true },
-      { id: 'ma2', sender: 'Hermes', content: '✅ Server CPU returned to normal levels', timestamp: '10 min ago', isFromBot: true },
+      { id: 'ma1', sender: 'Hermes', content: 'Server CPU usage exceeded 90% threshold', timestamp: '15 min ago', isFromBot: true },
+      { id: 'ma2', sender: 'Hermes', content: 'Server CPU returned to normal levels', timestamp: '10 min ago', isFromBot: true },
     ],
     config: { parseMode: 'HTML', alertLevel: 'critical', rateLimit: '60/min' },
   },

@@ -3,13 +3,13 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Zap, Bot, Search, Clock, Brain, Command, Plus, PanelLeft, ArrowRight, ArrowLeft, X } from 'lucide-react'
+import { useI18n } from '@/lib/i18n'
 
 const WELCOME_STORAGE_KEY = 'hermes-welcomed'
 
 const FEATURES = [
   {
     icon: Bot,
-    emoji: '🤖',
     title: 'AI Chat',
     description: 'Talk to Hermes with real-time streaming',
     color: 'text-hermes-gold',
@@ -19,7 +19,6 @@ const FEATURES = [
   },
   {
     icon: Search,
-    emoji: '🔍',
     title: 'Web Search',
     description: 'Search the web from within your chat',
     color: 'text-hermes-teal',
@@ -29,7 +28,6 @@ const FEATURES = [
   },
   {
     icon: Clock,
-    emoji: '⏰',
     title: 'Cron Tasks',
     description: 'Schedule automated tasks',
     color: 'text-hermes-warning',
@@ -39,7 +37,6 @@ const FEATURES = [
   },
   {
     icon: Brain,
-    emoji: '🧠',
     title: 'Memory',
     description: 'Persistent knowledge across sessions',
     color: 'text-hermes-teal',
@@ -74,6 +71,7 @@ export function WelcomeScreen() {
   const [show, setShow] = useState(false)
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(1)
+  const { t } = useI18n()
 
   useEffect(() => {
     // Check if user has already seen the welcome screen
@@ -191,7 +189,7 @@ export function WelcomeScreen() {
                 className="press-effect flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-hermes-cornsilk hover:bg-hermes-border/50 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                Back
+                {t('welcome.back')}
               </motion.button>
             )}
 
@@ -200,7 +198,7 @@ export function WelcomeScreen() {
                 onClick={goNext}
                 className="press-effect flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-hermes-gold text-hermes-bg hover:bg-hermes-gold/90 transition-colors"
               >
-                Next
+                {t('welcome.next')}
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
@@ -208,7 +206,7 @@ export function WelcomeScreen() {
                 onClick={handleClose}
                 className="press-effect flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-hermes-gold text-hermes-bg hover:bg-hermes-gold/90 transition-colors"
               >
-                Get Started
+                {t('welcome.getStarted')}
                 <Zap className="w-3.5 h-3.5" />
               </button>
             )}
@@ -218,7 +216,7 @@ export function WelcomeScreen() {
                 onClick={handleClose}
                 className="press-effect px-3 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-hermes-cornsilk transition-colors"
               >
-                Skip
+                {t('welcome.skip')}
               </button>
             )}
           </div>
@@ -256,7 +254,7 @@ function StepWelcome({ direction }: { direction: number }) {
         transition={{ delay: 0.25, duration: 0.4 }}
         className="text-3xl font-bold text-hermes-cornsilk mb-3"
       >
-        Welcome to Hermes
+        {t('welcome.title')}
       </motion.h1>
 
       <motion.p
@@ -265,7 +263,7 @@ function StepWelcome({ direction }: { direction: number }) {
         transition={{ delay: 0.4, duration: 0.4 }}
         className="text-muted-foreground text-sm leading-relaxed max-w-sm"
       >
-        Your AI-powered desktop assistant. Chat, search the web, automate tasks, and build persistent knowledge — all in one place.
+        {t('welcome.description')}
       </motion.p>
 
       {/* Decorative elements */}
@@ -276,7 +274,7 @@ function StepWelcome({ direction }: { direction: number }) {
         className="flex items-center gap-3 mt-8"
       >
         <div className="h-px w-8 bg-gradient-to-r from-transparent to-hermes-border" />
-        <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60">Powered by AI</span>
+        <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60">{t('welcome.poweredByAI')}</span>
         <div className="h-px w-8 bg-gradient-to-l from-transparent to-hermes-border" />
       </motion.div>
     </motion.div>
@@ -296,8 +294,8 @@ function StepFeatures({ direction }: { direction: number }) {
       className="px-6 py-10"
     >
       <div className="text-center mb-8">
-        <h2 className="text-xl font-bold text-hermes-cornsilk mb-2">What Hermes Can Do</h2>
-        <p className="text-sm text-muted-foreground">Powerful features at your fingertips</p>
+        <h2 className="text-xl font-bold text-hermes-cornsilk mb-2">{t('welcome.whatCanDo')}</h2>
+        <p className="text-sm text-muted-foreground">{t('welcome.powerfulFeatures')}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -312,7 +310,7 @@ function StepFeatures({ direction }: { direction: number }) {
               className={`hover-lift hover-glow press-effect group rounded-xl border ${feature.borderColor} ${feature.bgColor} p-4 cursor-default transition-colors`}
             >
               <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${feature.iconBg} flex items-center justify-center mb-3`}>
-                <span className="text-lg leading-none">{feature.emoji}</span>
+                <Icon className="w-5 h-5 text-hermes-bg" />
               </div>
               <h3 className={`text-sm font-semibold ${feature.color} mb-1`}>{feature.title}</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">{feature.description}</p>
@@ -337,8 +335,8 @@ function StepGetStarted({ direction, onClose }: { direction: number; onClose: ()
       className="px-6 py-10"
     >
       <div className="text-center mb-8">
-        <h2 className="text-xl font-bold text-hermes-cornsilk mb-2">Quick Tips</h2>
-        <p className="text-sm text-muted-foreground">Keyboard shortcuts to get you moving fast</p>
+        <h2 className="text-xl font-bold text-hermes-cornsilk mb-2">{t('welcome.quickTips')}</h2>
+        <p className="text-sm text-muted-foreground">{t('welcome.keyboardShortcuts')}</p>
       </div>
 
       <div className="space-y-3">
@@ -381,7 +379,7 @@ function StepGetStarted({ direction, onClose }: { direction: number; onClose: ()
         className="text-center mt-8"
       >
         <p className="text-xs text-muted-foreground/60 mb-4">
-          Ready to start? Click <span className="text-hermes-gold font-medium">Get Started</span> below
+          {t('welcome.readyStart')}
         </p>
       </motion.div>
     </motion.div>

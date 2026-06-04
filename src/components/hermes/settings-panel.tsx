@@ -36,6 +36,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { useAppStore } from '@/lib/store'
 import { usePWA } from '@/components/hermes/pwa-register'
+import { useI18n, type Locale } from '@/lib/i18n'
 import { toast } from 'sonner'
 
 const MODELS = [
@@ -53,6 +54,7 @@ export function SettingsPanel() {
   const { settings, updateSettings, selectedModel, setSelectedModel } = useAppStore()
   const { theme, setTheme } = useTheme()
   const { isInstallable, isInstalled, installApp } = usePWA()
+  const { t, locale, setLocale } = useI18n()
   const [activeTab, setActiveTab] = useState('providers')
   const [apiKeys, setApiKeys] = useState<Record<string, string>>({
     openai: '',
@@ -97,15 +99,15 @@ export function SettingsPanel() {
   return (
     <div className="h-full flex flex-col p-4">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-bold text-hermes-gold">Settings</h2>
+        <h2 className="text-lg font-bold text-hermes-gold">{t('settings.title')}</h2>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-gold h-7 text-[11px] gap-1 cursor-pointer transition-all duration-200" onClick={handleExportSettings}>
             <Download className="w-3 h-3" />
-            Export
+            {t('btn.export')}
           </Button>
           <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-hermes-error h-7 text-[11px] gap-1 cursor-pointer transition-all duration-200" onClick={handleResetSettings}>
             <RotateCcw className="w-3 h-3" />
-            Reset
+            {t('btn.reset')}
           </Button>
         </div>
       </div>
@@ -113,25 +115,25 @@ export function SettingsPanel() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
         <TabsList className="bg-hermes-surface border border-hermes-border h-auto p-1 flex-wrap gap-1">
           <TabsTrigger value="providers" className="data-[state=active]:bg-hermes-bg data-[state=active]:text-hermes-gold text-xs">
-            <Key className="w-3 h-3 mr-1" /> Providers
+            <Key className="w-3 h-3 mr-1" /> {t('settings.providers')}
           </TabsTrigger>
           <TabsTrigger value="models" className="data-[state=active]:bg-hermes-bg data-[state=active]:text-hermes-gold text-xs">
-            <Cpu className="w-3 h-3 mr-1" /> Models
+            <Cpu className="w-3 h-3 mr-1" /> {t('settings.models')}
           </TabsTrigger>
           <TabsTrigger value="tools" className="data-[state=active]:bg-hermes-bg data-[state=active]:text-hermes-gold text-xs">
-            <Wrench className="w-3 h-3 mr-1" /> Tools
+            <Wrench className="w-3 h-3 mr-1" /> {t('settings.tools')}
           </TabsTrigger>
           <TabsTrigger value="credentials" className="data-[state=active]:bg-hermes-bg data-[state=active]:text-hermes-gold text-xs">
-            <Shield className="w-3 h-3 mr-1" /> Credentials
+            <Shield className="w-3 h-3 mr-1" /> {t('settings.credentials')}
           </TabsTrigger>
           <TabsTrigger value="mcp" className="data-[state=active]:bg-hermes-bg data-[state=active]:text-hermes-gold text-xs">
-            <Server className="w-3 h-3 mr-1" /> MCP
+            <Server className="w-3 h-3 mr-1" /> {t('settings.mcp')}
           </TabsTrigger>
           <TabsTrigger value="gateway" className="data-[state=active]:bg-hermes-bg data-[state=active]:text-hermes-gold text-xs">
-            <Globe className="w-3 h-3 mr-1" /> Gateway
+            <Globe className="w-3 h-3 mr-1" /> {t('settings.gateway')}
           </TabsTrigger>
           <TabsTrigger value="general" className="data-[state=active]:bg-hermes-bg data-[state=active]:text-hermes-gold text-xs">
-            <Palette className="w-3 h-3 mr-1" /> General
+            <Palette className="w-3 h-3 mr-1" /> {t('settings.general')}
           </TabsTrigger>
         </TabsList>
 
@@ -146,7 +148,7 @@ export function SettingsPanel() {
                       <CardTitle className="text-sm text-hermes-gold">{provider.name}</CardTitle>
                       {provider.enabled && (
                         <Badge variant="outline" className="text-[11px] border-hermes-success/40 text-hermes-success font-medium bg-hermes-success/10">
-                          Connected
+                          {t('settings.connected')}
                         </Badge>
                       )}
                     </div>
@@ -165,7 +167,7 @@ export function SettingsPanel() {
                 </CardHeader>
                 <CardContent className="pt-0 space-y-2">
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">API Key</label>
+                    <label className="text-xs text-muted-foreground mb-1 block">{t('settings.apiKey')}</label>
                     <div className="relative">
                       <Input
                         type={showApiKey[provider.id] ? 'text' : 'password'}
@@ -178,13 +180,13 @@ export function SettingsPanel() {
                         onClick={() => setShowApiKey((prev) => ({ ...prev, [provider.id]: !prev[provider.id] }))}
                         className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground hover:text-hermes-gold"
                       >
-                        {showApiKey[provider.id] ? 'Hide' : 'Show'}
+                        {showApiKey[provider.id] ? t('btn.hide') : t('btn.show')}
                       </button>
                     </div>
                   </div>
                   {provider.baseUrl && (
                     <div>
-                      <label className="text-xs text-muted-foreground mb-1 block">Base URL</label>
+                      <label className="text-xs text-muted-foreground mb-1 block">{t('settings.baseUrl')}</label>
                       <Input
                         value={provider.baseUrl}
                         readOnly
@@ -194,7 +196,7 @@ export function SettingsPanel() {
                   )}
                   <Button variant="ghost" size="sm" className="text-hermes-teal hover:text-hermes-gold text-[10px] h-6 gap-1">
                     <Globe className="w-3 h-3" />
-                    Test Connection
+                    {t('btn.testConnection')}
                   </Button>
                 </CardContent>
               </Card>
@@ -203,7 +205,7 @@ export function SettingsPanel() {
 
           {/* Models Tab */}
           <TabsContent value="models" className="space-y-3 mt-0">
-            <p className="text-xs text-muted-foreground mb-3">Select the default model for chat interactions.</p>
+            <p className="text-xs text-muted-foreground mb-3">{t('settings.selectModel')}</p>
             {Object.entries(
               MODELS.reduce((acc, model) => {
                 if (!acc[model.provider]) acc[model.provider] = []
@@ -239,7 +241,7 @@ export function SettingsPanel() {
 
           {/* Tools Tab */}
           <TabsContent value="tools" className="space-y-3 mt-0">
-            <p className="text-xs text-muted-foreground mb-3">Toggle tools on/off to control agent capabilities.</p>
+            <p className="text-xs text-muted-foreground mb-3">{t('settings.toggleTools')}</p>
             {settings.tools.map((tool) => (
               <Card key={tool.id} className="bg-hermes-surface border-hermes-border">
                 <CardContent className="p-3 flex items-center justify-between">
@@ -269,12 +271,12 @@ export function SettingsPanel() {
             <Card className="bg-hermes-surface border-hermes-border">
               <CardHeader>
                 <CardTitle className="text-sm text-hermes-gold flex items-center gap-2">
-                  <Shield className="w-4 h-4" /> API Keys & Secrets
+                  <Shield className="w-4 h-4" /> {t('settings.apiKeysSecrets')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-xs text-muted-foreground mb-3">
-                  Manage your API keys and secrets securely. Keys are stored locally and never sent to external servers.
+                  {t('settings.apiKeysDesc')}
                 </p>
                 <div className="space-y-2">
                   {settings.providers.filter((p) => p.enabled).map((provider) => (
@@ -282,11 +284,11 @@ export function SettingsPanel() {
                       <div>
                         <div className="text-xs font-medium text-hermes-cornsilk">{provider.name}</div>
                         <div className="text-[10px] text-muted-foreground">
-                          {apiKeys[provider.id] ? `••••${apiKeys[provider.id].slice(-4)}` : 'Not configured'}
+                          {apiKeys[provider.id] ? `••••${apiKeys[provider.id].slice(-4)}` : t('settings.notConfigured')}
                         </div>
                       </div>
                       <Badge variant="outline" className={`text-[10px] ${apiKeys[provider.id] ? 'border-hermes-success/30 text-hermes-success' : 'border-hermes-border text-muted-foreground'}`}>
-                        {apiKeys[provider.id] ? 'Set' : 'Missing'}
+                        {apiKeys[provider.id] ? t('settings.set') : t('settings.missing')}
                       </Badge>
                     </div>
                   ))}
@@ -297,7 +299,7 @@ export function SettingsPanel() {
 
           {/* MCP Tab */}
           <TabsContent value="mcp" className="space-y-3 mt-0">
-            <p className="text-xs text-muted-foreground mb-3">Model Context Protocol servers for extended capabilities.</p>
+            <p className="text-xs text-muted-foreground mb-3">{t('settings.mcpDesc')}</p>
             {settings.mcpServers.map((server) => (
               <Card key={server.id} className="bg-hermes-surface border-hermes-border">
                 <CardContent className="p-3 flex items-center justify-between">
@@ -321,7 +323,7 @@ export function SettingsPanel() {
               </Card>
             ))}
             <Button variant="outline" size="sm" className="w-full text-hermes-teal border-hermes-border hover:bg-hermes-gold/10 text-xs gap-1">
-              <Plus className="w-3 h-3" /> Add MCP Server
+              <Plus className="w-3 h-3" /> {t('settings.addMcpServer')}
             </Button>
           </TabsContent>
 
@@ -330,25 +332,25 @@ export function SettingsPanel() {
             <Card className="bg-hermes-surface border-hermes-border">
               <CardHeader>
                 <CardTitle className="text-sm text-hermes-gold flex items-center gap-2">
-                  <Globe className="w-4 h-4" /> Gateway Configuration
+                  <Globe className="w-4 h-4" /> {t('settings.gatewayConfig')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-hermes-cornsilk">Local Gateway</span>
-                    <Badge className="bg-hermes-success/20 text-hermes-success border-hermes-success/30 text-[10px]">Active</Badge>
+                    <span className="text-sm text-hermes-cornsilk">{t('settings.localGateway')}</span>
+                    <Badge className="bg-hermes-success/20 text-hermes-success border-hermes-success/30 text-[10px]">{t('settings.active')}</Badge>
                   </div>
                   <p className="text-[10px] text-muted-foreground">Running on localhost:3000</p>
                 </div>
                 <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-hermes-cornsilk">Remote Gateway</span>
-                    <Badge variant="outline" className="text-[10px] border-hermes-border text-muted-foreground">Disabled</Badge>
+                    <span className="text-sm text-hermes-cornsilk">{t('settings.remoteGateway')}</span>
+                    <Badge variant="outline" className="text-[10px] border-hermes-border text-muted-foreground">{t('settings.disabled')}</Badge>
                   </div>
                   <p className="text-[10px] text-muted-foreground">Connect to a remote Hermes instance</p>
                   <Button variant="outline" size="sm" className="mt-2 text-hermes-teal border-hermes-border hover:bg-hermes-gold/10 text-[10px] h-7 gap-1">
-                    <Globe className="w-3 h-3" /> Configure Remote
+                    <Globe className="w-3 h-3" /> {t('settings.configureRemote')}
                   </Button>
                 </div>
               </CardContent>
@@ -361,13 +363,13 @@ export function SettingsPanel() {
             <Card className="bg-hermes-surface border-hermes-border">
               <CardHeader>
                 <CardTitle className="text-sm text-hermes-gold flex items-center gap-2">
-                  <Palette className="w-4 h-4" /> Appearance
+                  <Palette className="w-4 h-4" /> {t('settings.appearance')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {/* Theme Selector */}
                 <div>
-                  <label className="text-xs text-muted-foreground mb-2 block">Theme</label>
+                  <label className="text-xs text-muted-foreground mb-2 block">{t('settings.theme')}</label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       onClick={() => setTheme('dark')}
@@ -378,7 +380,7 @@ export function SettingsPanel() {
                       }`}
                     >
                       <Moon className="w-5 h-5" />
-                      <span className="text-xs font-medium">Dark</span>
+                      <span className="text-xs font-medium">{t('settings.dark')}</span>
                       {theme === 'dark' && <Check className="w-3 h-3 text-hermes-gold" />}
                     </button>
                     <button
@@ -390,7 +392,7 @@ export function SettingsPanel() {
                       }`}
                     >
                       <Sun className="w-5 h-5" />
-                      <span className="text-xs font-medium">Light</span>
+                      <span className="text-xs font-medium">{t('settings.light')}</span>
                       {theme === 'light' && <Check className="w-3 h-3 text-hermes-gold" />}
                     </button>
                     <button
@@ -402,7 +404,7 @@ export function SettingsPanel() {
                       }`}
                     >
                       <Monitor className="w-5 h-5" />
-                      <span className="text-xs font-medium">System</span>
+                      <span className="text-xs font-medium">{t('settings.system')}</span>
                       {theme === 'system' && <Check className="w-3 h-3 text-hermes-gold" />}
                     </button>
                   </div>
@@ -411,9 +413,30 @@ export function SettingsPanel() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Languages className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm text-hermes-cornsilk">Language</span>
+                    <span className="text-sm text-hermes-cornsilk">{t('settings.language')}</span>
                   </div>
-                  <Badge variant="outline" className="text-xs border-hermes-bronze/30 text-hermes-gold cursor-pointer hover:bg-hermes-gold/10">English</Badge>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => setLocale('en')}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                        locale === 'en'
+                          ? 'bg-hermes-gold/15 text-hermes-gold border border-hermes-bronze/40'
+                          : 'text-muted-foreground hover:text-hermes-cornsilk border border-hermes-border hover:border-hermes-bronze/20'
+                      }`}
+                    >
+                      {t('lang.en')}
+                    </button>
+                    <button
+                      onClick={() => setLocale('zh')}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                        locale === 'zh'
+                          ? 'bg-hermes-gold/15 text-hermes-gold border border-hermes-bronze/40'
+                          : 'text-muted-foreground hover:text-hermes-cornsilk border border-hermes-border hover:border-hermes-bronze/20'
+                      }`}
+                    >
+                      {t('lang.zh')}
+                    </button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -422,38 +445,38 @@ export function SettingsPanel() {
             <Card className="bg-hermes-surface border-hermes-border">
               <CardHeader>
                 <CardTitle className="text-sm text-hermes-gold flex items-center gap-2">
-                  <Bell className="w-4 h-4" /> Notifications
+                  <Bell className="w-4 h-4" /> {t('settings.notifications')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Cron Job Alerts</div>
-                    <div className="text-[10px] text-muted-foreground">Notify when scheduled tasks complete</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.cronAlerts')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.cronAlertsDesc')}</div>
                   </div>
                   <Switch defaultChecked className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
                 <Separator className="bg-hermes-border" />
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Agent Status Changes</div>
-                    <div className="text-[10px] text-muted-foreground">Alert when agents go idle or error</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.agentStatus')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.agentStatusDesc')}</div>
                   </div>
                   <Switch defaultChecked className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
                 <Separator className="bg-hermes-border" />
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Skill Updates</div>
-                    <div className="text-[10px] text-muted-foreground">Alert when skills have updates</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.skillUpdates')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.skillUpdatesDesc')}</div>
                   </div>
                   <Switch className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
                 <Separator className="bg-hermes-border" />
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Sound Effects</div>
-                    <div className="text-[10px] text-muted-foreground">Play sounds for notifications</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.soundEffects')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.soundEffectsDesc')}</div>
                   </div>
                   <Switch className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
@@ -464,38 +487,38 @@ export function SettingsPanel() {
             <Card className="bg-hermes-surface border-hermes-border">
               <CardHeader>
                 <CardTitle className="text-sm text-hermes-gold flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4" /> Chat
+                  <MessageSquare className="w-4 h-4" /> {t('settings.chatSettings')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Streaming Mode</div>
-                    <div className="text-[10px] text-muted-foreground">Stream responses token by token</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.streamingMode')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.streamingModeDesc')}</div>
                   </div>
                   <Switch defaultChecked className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
                 <Separator className="bg-hermes-border" />
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Auto-save Sessions</div>
-                    <div className="text-[10px] text-muted-foreground">Automatically save chat history</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.autoSave')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.autoSaveDesc')}</div>
                   </div>
                   <Switch defaultChecked className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
                 <Separator className="bg-hermes-border" />
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Tool Transparency</div>
-                    <div className="text-[10px] text-muted-foreground">Show tool activity in chat</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.toolTransparency')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.toolTransparencyDesc')}</div>
                   </div>
                   <Switch defaultChecked className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
                 <Separator className="bg-hermes-border" />
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Code Block Line Numbers</div>
-                    <div className="text-[10px] text-muted-foreground">Show line numbers in code blocks</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.codeLineNumbers')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.codeLineNumbersDesc')}</div>
                   </div>
                   <Switch defaultChecked className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
@@ -506,22 +529,22 @@ export function SettingsPanel() {
             <Card className="bg-hermes-surface border-hermes-border">
               <CardHeader>
                 <CardTitle className="text-sm text-hermes-gold flex items-center gap-2">
-                  <Settings className="w-4 h-4" /> Advanced
+                  <Settings className="w-4 h-4" /> {t('settings.advanced')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Developer Mode</div>
-                    <div className="text-[10px] text-muted-foreground">Show debug info and raw API responses</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.developerMode')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.developerModeDesc')}</div>
                   </div>
                   <Switch className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
                 <Separator className="bg-hermes-border" />
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm text-hermes-cornsilk">Telemetry</div>
-                    <div className="text-[10px] text-muted-foreground">Send anonymous usage data</div>
+                    <div className="text-sm text-hermes-cornsilk">{t('settings.telemetry')}</div>
+                    <div className="text-[10px] text-muted-foreground">{t('settings.telemetryDesc')}</div>
                   </div>
                   <Switch className="data-[state=checked]:bg-hermes-gold data-[state=unchecked]:bg-hermes-border" />
                 </div>
@@ -535,8 +558,8 @@ export function SettingsPanel() {
                           <Download className="w-4 h-4 text-hermes-gold" />
                         </div>
                         <div>
-                          <div className="text-sm text-hermes-cornsilk">Install App</div>
-                          <div className="text-[10px] text-muted-foreground">Install Hermes as a desktop app for offline support</div>
+                          <div className="text-sm text-hermes-cornsilk">{t('settings.installApp')}</div>
+                          <div className="text-[10px] text-muted-foreground">{t('settings.installAppDesc')}</div>
                         </div>
                       </div>
                       <Button
@@ -545,7 +568,7 @@ export function SettingsPanel() {
                         onClick={installApp}
                       >
                         <Download className="w-3 h-3" />
-                        Install
+                        {t('btn.install')}
                       </Button>
                     </div>
                   </div>
@@ -557,8 +580,8 @@ export function SettingsPanel() {
                         <Check className="w-4 h-4 text-hermes-success" />
                       </div>
                       <div>
-                        <div className="text-sm text-hermes-cornsilk">App Installed</div>
-                        <div className="text-[10px] text-muted-foreground">Hermes is installed as a desktop app</div>
+                        <div className="text-sm text-hermes-cornsilk">{t('settings.appInstalled')}</div>
+                        <div className="text-[10px] text-muted-foreground">{t('settings.appInstalledDesc')}</div>
                       </div>
                     </div>
                   </div>
@@ -566,20 +589,20 @@ export function SettingsPanel() {
                 <Separator className="bg-hermes-border" />
                 <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-hermes-cornsilk">Data Directory</span>
+                    <span className="text-sm text-hermes-cornsilk">{t('settings.dataDirectory')}</span>
                     <code className="text-[10px] text-hermes-teal font-mono">~/.hermes</code>
                   </div>
                 </div>
                 <Separator className="bg-hermes-border" />
                 <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-hermes-cornsilk">Version</span>
+                    <span className="text-sm text-hermes-cornsilk">{t('settings.version')}</span>
                     <code className="text-[10px] text-hermes-teal font-mono">v0.2.0</code>
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-hermes-bg border border-hermes-border">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-hermes-cornsilk">Build</span>
+                    <span className="text-sm text-hermes-cornsilk">{t('settings.build')}</span>
                     <code className="text-[10px] text-hermes-teal font-mono">2025.03.04</code>
                   </div>
                 </div>
@@ -590,7 +613,7 @@ export function SettingsPanel() {
             <Card className="bg-hermes-surface border-hermes-error/20">
               <CardHeader>
                 <CardTitle className="text-sm text-hermes-error flex items-center gap-2">
-                  <Trash2 className="w-4 h-4" /> Danger Zone
+                  <Trash2 className="w-4 h-4" /> {t('settings.dangerZone')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
@@ -600,7 +623,7 @@ export function SettingsPanel() {
                   className="w-full text-hermes-warning border-hermes-warning/30 hover:bg-hermes-warning/10 text-xs h-8 gap-1"
                   onClick={() => toast.warning('This would clear all chat history in a real app')}
                 >
-                  <Trash2 className="w-3 h-3" /> Clear All Chat History
+                  <Trash2 className="w-3 h-3" /> {t('settings.clearChatHistory')}
                 </Button>
                 <Button
                   variant="outline"
@@ -608,7 +631,7 @@ export function SettingsPanel() {
                   className="w-full text-hermes-error border-hermes-error/30 hover:bg-hermes-error/10 text-xs h-8 gap-1"
                   onClick={() => toast.error('This would reset all settings in a real app')}
                 >
-                  <RotateCcw className="w-3 h-3" /> Reset All Settings
+                  <RotateCcw className="w-3 h-3" /> {t('settings.resetAllSettings')}
                 </Button>
               </CardContent>
             </Card>

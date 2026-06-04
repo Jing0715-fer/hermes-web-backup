@@ -1,6 +1,7 @@
 'use client'
 
 import { useAppStore, type PanelType } from '@/lib/store'
+import { useI18n } from '@/lib/i18n'
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts'
 import { Sidebar } from '@/components/hermes/sidebar'
 import { ChatPanel } from '@/components/hermes/chat-panel'
@@ -46,30 +47,30 @@ const PANEL_COMPONENTS: Record<string, React.ComponentType> = {
   settings: () => <PanelErrorBoundary name="Settings"><SettingsPanel /></PanelErrorBoundary>,
 }
 
-const PANEL_LABELS: Record<PanelType, string> = {
-  chat: 'Chat',
-  sessions: 'Sessions',
-  files: 'File Browser',
-  skills: 'Skills',
-  cron: 'Cron',
-  memory: 'Memory',
-  agents: 'Agents',
-  messaging: 'Messaging',
-  voice: 'Voice',
-  profiles: 'Profiles',
-  settings: 'Settings',
+const PANEL_LABEL_KEYS: Record<PanelType, string> = {
+  chat: 'panel.chat',
+  sessions: 'panel.sessions',
+  files: 'panel.files',
+  skills: 'panel.skills',
+  cron: 'panel.cron',
+  memory: 'panel.memory',
+  agents: 'panel.agents',
+  messaging: 'panel.messaging',
+  voice: 'panel.voice',
+  profiles: 'panel.profiles',
+  settings: 'panel.settings',
 }
 
 // Build a PANEL_LABELS record that respects the sidebar order
-function getOrderedPanelLabels(order: PanelType[]): Record<PanelType, string> {
+function getOrderedPanelLabels(order: PanelType[], t: (key: string) => string): Record<PanelType, string> {
   const result: Record<PanelType, string> = {} as Record<PanelType, string>
   for (const panelType of order) {
-    result[panelType] = PANEL_LABELS[panelType]
+    result[panelType] = t(PANEL_LABEL_KEYS[panelType])
   }
   // Ensure any missing panels still have labels
-  for (const key of Object.keys(PANEL_LABELS) as PanelType[]) {
+  for (const key of Object.keys(PANEL_LABEL_KEYS) as PanelType[]) {
     if (!result[key]) {
-      result[key] = PANEL_LABELS[key]
+      result[key] = t(PANEL_LABEL_KEYS[key])
     }
   }
   return result
@@ -77,9 +78,10 @@ function getOrderedPanelLabels(order: PanelType[]): Record<PanelType, string> {
 
 export default function Home() {
   const { activePanel, setMobileSidebarOpen, showPreviewRail, sidebarOrder } = useAppStore()
+  const { t } = useI18n()
   const ActivePanel = PANEL_COMPONENTS[activePanel] || ChatPanel
-  const orderedLabels = getOrderedPanelLabels(sidebarOrder)
-  const panelLabel = orderedLabels[activePanel] || 'Chat'
+  const orderedLabels = getOrderedPanelLabels(sidebarOrder, t)
+  const panelLabel = orderedLabels[activePanel] || t('panel.chat')
 
   // File preview state
   const [previewFile, setPreviewFile] = useState<{ name: string; path: string; content: string; language: string } | null>(null)
@@ -157,11 +159,11 @@ export default function Home() {
                       }}
                     >
                       <Search className="w-3 h-3" />
-                      <span className="hidden lg:inline">Search</span>
+                      <span className="hidden lg:inline">{t('btn.search')}</span>
                       <kbd className="hidden lg:inline ml-1 text-[9px] text-muted-foreground/60 bg-hermes-surface px-1.5 py-0.5 rounded border border-hermes-border">⌘K</kbd>
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">Command Palette (⌘K)</TooltipContent>
+                  <TooltipContent className="bg-hermes-surface text-hermes-cornsilk border-hermes-border text-xs">{t('sidebar.commandPalette')}</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
               <ThemeToggle showLabel />
