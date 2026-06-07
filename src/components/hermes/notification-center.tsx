@@ -40,48 +40,44 @@ const NOTIFICATION_COLORS: Record<string, string> = {
 }
 
 // Simulated notifications for demo
-const INITIAL_NOTIFICATIONS: Notification[] = [
-  {
-    id: 'notif-1',
-    title: 'Cron Job Completed',
-    message: 'Daily backup task finished successfully. 3 files backed up.',
-    type: 'success',
-    category: 'cron',
-    timestamp: Date.now() - 300000,
-    read: false,
-  },
-  {
-    id: 'notif-2',
-    title: 'Agent Idle',
-    message: 'Code Assistant agent has been idle for 30 minutes.',
-    type: 'info',
-    category: 'agent',
-    timestamp: Date.now() - 1800000,
-    read: false,
-  },
-  {
-    id: 'notif-3',
-    title: 'Skill Update Available',
-    message: 'Web Researcher v2.1.0 is available. Current: v2.0.3.',
-    type: 'warning',
-    category: 'skill',
-    timestamp: Date.now() - 3600000,
-    read: false,
-  },
-  {
-    id: 'notif-4',
-    title: 'Memory Usage High',
-    message: 'Memory usage at 78%. Consider clearing old entries.',
-    type: 'warning',
-    category: 'system',
-    timestamp: Date.now() - 7200000,
-    read: true,
-  },
-]
+const INITIAL_NOTIFICATIONS: Notification[] = []
 
 export function NotificationCenter() {
-  const [notifications, setNotifications] = useState<Notification[]>(INITIAL_NOTIFICATIONS)
+  const [notifications, setNotifications] = useState<Notification[]>([])
   const [isOpen, setIsOpen] = useState(false)
+
+  // Load real notifications from API
+  useEffect(() => {
+    let cancelled = false
+    const loadNotifications = () => {
+      fetch('/api/notifications')
+        .then((r) => r.json())
+        .then((data) => {
+          if (cancelled) return
+          const apiNotifs = (data.notifications || []).map((n: any) => ({
+            id: n.id,
+            title: n.title,
+            message: n.message,
+            type: n.type || 'info',
+            category: n.category || 'system',
+            timestamp: n.timestamp || Date.now(),
+            read: false,
+          }))
+          setNotifications(prev => {
+            // Merge: keep existing read status
+            const existingIds = new Set(prev.map(p => p.id))
+            const newOnes = apiNotifs.filter((n: Notification) => !existingIds.has(n.id))
+            return [...newOnes, ...prev].sort((a, b) => b.timestamp - a.timestamp).slice(0, 50)
+          })
+        })
+        .catch(() => { /* ignore */ })
+    }
+
+    loadNotifications()
+    // Refresh every 60 seconds
+    const interval = setInterval(loadNotifications, 60000)
+    return () => { cancelled = true; clearInterval(interval) }
+  }, [])
 
   const unreadCount = notifications.filter((n) => !n.read).length
 

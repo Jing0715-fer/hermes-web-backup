@@ -101,39 +101,14 @@ export function VoicePanel() {
   const [noiseSuppression, setNoiseSuppression] = useState(true)
   const [vadSensitivity, setVadSensitivity] = useState(50)
 
+  // Loading state
+  const [isLoading, setIsLoading] = useState(true)
+
+  // Voice stats from API
+  const [voiceStats, setVoiceStats] = useState<{ inputs: number; outputs: number } | null>(null)
+
   // History
-  const [voiceHistory, setVoiceHistory] = useState<VoiceHistoryEntry[]>([
-    {
-      id: 'demo-1',
-      type: 'input',
-      text: 'Hello, can you help me write a Python script?',
-      timestamp: Date.now() - 300000,
-      duration: 4.2,
-    },
-    {
-      id: 'demo-2',
-      type: 'output',
-      text: 'Of course! I\'d be happy to help you write a Python script. What would you like it to do?',
-      timestamp: Date.now() - 295000,
-      duration: 6.8,
-      voice: 'alloy',
-    },
-    {
-      id: 'demo-3',
-      type: 'input',
-      text: 'I need a script that processes CSV files and generates a summary report.',
-      timestamp: Date.now() - 280000,
-      duration: 5.1,
-    },
-    {
-      id: 'demo-4',
-      type: 'output',
-      text: 'Great! I\'ll create a Python script using pandas that reads CSV files, performs data analysis, and exports a summary report.',
-      timestamp: Date.now() - 270000,
-      duration: 8.3,
-      voice: 'nova',
-    },
-  ])
+  const [voiceHistory, setVoiceHistory] = useState<VoiceHistoryEntry[]>([])
 
   // Audio refs
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
@@ -141,6 +116,36 @@ export function VoicePanel() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
+
+  // Load voice config from API on mount
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/voice')
+      .then(res => res.ok ? res.json() : Promise.reject('Failed'))
+      .then(data => {
+        if (cancelled) return
+        const v = data.voice
+        if (v) {
+          setSelectedVoice(v.voiceId || v.voiceName || '')
+          setSpeed(v.speed ?? 1.0)
+          setVolume(v.volume ?? 80)
+          setSelectedLanguage(typeof v.language === 'string' ? v.language.slice(0, 2) : 'en')
+          setNoiseSuppression(v.noiseSuppression ?? true)
+        }
+        setAutoSpeak(false)
+        setPushToTalk(false)
+        if (data.stats) {
+          setVoiceStats({ inputs: data.stats.inputs, outputs: data.stats.outputs })
+        }
+      })
+      .catch(err => {
+        if (!cancelled) console.error('Failed to load voice config:', err)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -612,14 +617,14 @@ export function VoicePanel() {
                 <Mic className="w-4 h-4 mx-auto text-hermes-gold mb-1" />
                 <div className="text-xs text-muted-foreground">Inputs</div>
                 <div className="text-sm font-bold text-hermes-cornsilk">
-                  {voiceHistory.filter(h => h.type === 'input').length}
+                  {voiceStats ? voiceStats.inputs : voiceHistory.filter(h => h.type === 'input').length}
                 </div>
               </Card>
               <Card className="bg-hermes-surface border-hermes-border p-3 text-center hover-lift hover-glow">
                 <Volume2 className="w-4 h-4 mx-auto text-hermes-teal mb-1" />
                 <div className="text-xs text-muted-foreground">Outputs</div>
                 <div className="text-sm font-bold text-hermes-cornsilk">
-                  {voiceHistory.filter(h => h.type === 'output').length}
+                  {voiceStats ? voiceStats.outputs : voiceHistory.filter(h => h.type === 'output').length}
                 </div>
               </Card>
               <Card className="bg-hermes-surface border-hermes-border p-3 text-center hover-lift hover-glow">

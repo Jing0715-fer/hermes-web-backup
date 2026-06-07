@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Send,
@@ -83,87 +83,7 @@ interface Channel {
 
 type FilterTab = 'all' | 'connected' | 'disconnected' | 'error'
 
-// ─── Mock Data ───────────────────────────────────────────────────────
-
-const MOCK_MESSAGES: Record<string, ChannelMessage[]> = {
-  '1': [
-    { id: 'm1', sender: 'user_alice', content: 'Hey Hermes, can you summarize the latest report?', timestamp: '2 min ago', isFromBot: false },
-    { id: 'm2', sender: 'Hermes', content: 'Sure! Here\'s a quick summary of the Q4 report...', timestamp: '1 min ago', isFromBot: true },
-    { id: 'm3', sender: 'user_alice', content: 'Perfect, thanks!', timestamp: '30s ago', isFromBot: false },
-  ],
-  '2': [
-    { id: 'm4', sender: 'dev_bob', content: 'Hermes, check the build status', timestamp: '5 min ago', isFromBot: false },
-    { id: 'm5', sender: 'Hermes', content: 'Build #847 passed. All 142 tests successful.', timestamp: '4 min ago', isFromBot: true },
-  ],
-  '3': [
-    { id: 'm6', sender: 'team_lead', content: 'Can someone update the docs?', timestamp: '1h ago', isFromBot: false },
-  ],
-}
-
-const MOCK_CHANNELS: Channel[] = [
-  {
-    id: '1', name: 'Telegram Bot', type: 'telegram', connected: true, status: 'online',
-    description: 'Main Telegram bot for direct messages',
-    webhookUrl: 'https://api.telegram.org/bot***', botToken: '***hidden***',
-    lastActivity: '30s ago',
-    messages: MOCK_MESSAGES['1'],
-    config: { parseMode: 'Markdown', rateLimit: '30/min', timeout: '30s' },
-  },
-  {
-    id: '2', name: 'Discord Server', type: 'discord', connected: true, status: 'online',
-    description: 'Hermes AI assistant in Discord channels',
-    webhookUrl: 'https://discord.com/api/webhooks/***', serverId: '123456789',
-    lastActivity: '4 min ago',
-    messages: MOCK_MESSAGES['2'],
-    config: { prefix: '!', embedEnabled: 'true', maxMessageLength: '2000' },
-  },
-  {
-    id: '3', name: 'Slack Workspace', type: 'slack', connected: false, status: 'offline',
-    description: 'Slack integration for team collaboration',
-    lastActivity: '2h ago',
-    messages: MOCK_MESSAGES['3'],
-    config: { channelMapping: 'general→support', threadReplies: 'true' },
-  },
-  {
-    id: '4', name: 'WhatsApp', type: 'whatsapp', connected: false, status: 'offline',
-    description: 'WhatsApp Business API integration',
-    lastActivity: '1d ago',
-    config: { businessAccount: 'AC-84729', templateMessages: '3' },
-  },
-  {
-    id: '5', name: 'Signal', type: 'signal', connected: false, status: 'offline',
-    description: 'Signal messaging gateway (experimental)',
-    lastActivity: '3d ago',
-    config: { serverUrl: 'http://localhost:8080', encryption: 'end-to-end' },
-  },
-  {
-    id: '6', name: 'Email Gateway', type: 'email', connected: false, status: 'error',
-    description: 'Send and receive emails via SMTP/IMAP',
-    lastActivity: '12h ago',
-    errorMessage: 'SMTP connection refused — authentication failed',
-    config: { smtpHost: 'smtp.gmail.com', imapHost: 'imap.gmail.com', port: '587' },
-  },
-  {
-    id: '7', name: 'Telegram Alerts', type: 'telegram', connected: true, status: 'online',
-    description: 'Dedicated alert channel for critical notifications',
-    webhookUrl: 'https://api.telegram.org/bot***', botToken: '***hidden***',
-    lastActivity: '15 min ago',
-    messages: [
-      { id: 'ma1', sender: 'Hermes', content: 'Server CPU usage exceeded 90% threshold', timestamp: '15 min ago', isFromBot: true },
-      { id: 'ma2', sender: 'Hermes', content: 'Server CPU returned to normal levels', timestamp: '10 min ago', isFromBot: true },
-    ],
-    config: { parseMode: 'HTML', alertLevel: 'critical', rateLimit: '60/min' },
-  },
-  {
-    id: '8', name: 'Discord Dev', type: 'discord', connected: false, status: 'error',
-    description: 'Development Discord server for testing',
-    lastActivity: '6h ago',
-    errorMessage: 'Invalid bot token — please reconnect',
-    config: { prefix: '?', testMode: 'true', logLevel: 'debug' },
-  },
-]
-
-// ─── Channel Type Config ─────────────────────────────────────────────
+// ─── Load Real Data ───────────────────────────────────────────────────
 
 const CHANNEL_TYPE_CONFIG: Record<string, {
   icon: React.ReactNode
@@ -248,7 +168,8 @@ const CHANNEL_FIELDS: Record<string, { label: string; placeholder: string; key: 
 // ─── Component ───────────────────────────────────────────────────────
 
 export function MessagingPanel() {
-  const [channels, setChannels] = useState<Channel[]>(MOCK_CHANNELS)
+  const [channels, setChannels] = useState<Channel[]>([])
+  const [channelsLoading, setChannelsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all')
   const [connectDialogOpen, setConnectDialogOpen] = useState(false)
@@ -260,6 +181,25 @@ export function MessagingPanel() {
   const [newChannelType, setNewChannelType] = useState<string>('')
   const [newChannelName, setNewChannelName] = useState('')
   const [reconnectingIds, setReconnectingIds] = useState<Set<string>>(new Set())
+
+  // Load real channels from API
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/messaging/channels')
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return
+        setChannels(data.channels || [])
+        setChannelsLoading(false)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setChannels([])
+          setChannelsLoading(false)
+        }
+      })
+    return () => { cancelled = true }
+  }, [])
 
   // ─── Computed Values ─────────────────────────────────────────────
 

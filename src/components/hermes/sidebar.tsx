@@ -58,10 +58,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { ThemeToggle } from '@/components/hermes/theme-toggle'
-import { NotificationCenter } from '@/components/hermes/notification-center'
 import { useI18n } from '@/lib/i18n'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
 interface NavItem {
   id: PanelType
@@ -125,6 +123,14 @@ function SortableNavItem({
 
   const Icon = item.icon
 
+  // Track whether a drag just ended to suppress the click that follows
+  const [dragEnded, setDragEnded] = useState(false)
+  useEffect(() => {
+    if (isDragging) {
+      setDragEnded(true)
+    }
+  }, [isDragging])
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -148,9 +154,12 @@ function SortableNavItem({
               ? 'opacity-80 scale-105 shadow-lg shadow-hermes-gold/20 ring-2 ring-hermes-gold/50 bg-hermes-surface'
               : ''
             }
-            py-2 cursor-pointer
+            py-2
           `}
-          onClick={onNavigate}
+          data-panel={item.id}
+          onClickCapture={(e) => {
+            onNavigate();
+          }}
         >
           {/* Drag handle - only visible when unlocked */}
           {!isLocked && sidebarExpanded && (
@@ -169,7 +178,9 @@ function SortableNavItem({
             </div>
           )}
 
-          <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`} />
+          <Icon
+            className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`}
+          />
 
           <AnimatePresence>
             {sidebarExpanded && (
@@ -217,6 +228,14 @@ function MobileSortableNavItem({
 
   const Icon = item.icon
 
+  // Track whether a drag just ended to suppress the click that follows
+  const [dragEnded, setDragEnded] = useState(false)
+  useEffect(() => {
+    if (isDragging) {
+      setDragEnded(true)
+    }
+  }, [isDragging])
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -238,6 +257,15 @@ function MobileSortableNavItem({
           : ''
         }
       `}
+      onClick={(e) => {
+        if (dragEnded) {
+          e.preventDefault()
+          e.stopPropagation()
+          setDragEnded(false)
+          return
+        }
+        onNavigate()
+      }}
     >
       {/* Drag handle */}
       {!isLocked && (
@@ -250,12 +278,10 @@ function MobileSortableNavItem({
         </div>
       )}
       <Icon
-        className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''} cursor-pointer`}
-        onClick={onNavigate}
+        className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-hermes-gold' : ''}`}
       />
       <span
-        className="text-sm font-medium whitespace-nowrap flex-1 cursor-pointer"
-        onClick={onNavigate}
+        className="text-sm font-medium whitespace-nowrap flex-1"
       >
         {item.label}
       </span>
@@ -405,7 +431,7 @@ function MobileSidebar() {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 5,
+        distance: 15,
       },
     }),
     useSensor(KeyboardSensor, {
@@ -484,8 +510,6 @@ function MobileSidebar() {
 
         {/* Quick actions */}
         <div className="px-3 py-2 border-t border-hermes-border flex items-center gap-1">
-          <ThemeToggle showLabel />
-          <NotificationCenter />
         </div>
 
         {/* Bottom section */}
@@ -561,7 +585,7 @@ function DesktopSidebar() {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 5,
+        distance: 15,
       },
     }),
     useSensor(KeyboardSensor, {
@@ -633,7 +657,17 @@ function DesktopSidebar() {
             strategy={verticalListSortingStrategy}
             disabled={sidebarLocked}
           >
-            <nav className="flex-1 py-1.5 px-1.5 overflow-y-auto custom-scrollbar min-h-0">
+            <nav
+              className="flex-1 py-1.5 px-1.5 overflow-y-auto custom-scrollbar min-h-0"
+              onClick={(e) => {
+                // Event delegation: find the closest nav item with data-panel
+                const target = (e.target as HTMLElement).closest('[data-panel]');
+                if (target) {
+                  const panel = target.getAttribute('data-panel');
+                  if (panel) setActivePanel(panel as PanelType);
+                }
+              }}
+            >
               {orderedNavItems.map((item) => (
                 <SortableNavItem
                   key={item.id}
@@ -668,8 +702,6 @@ function DesktopSidebar() {
 
           {/* Theme + Notifications row */}
           <div className={`flex items-center gap-1 ${sidebarExpanded ? '' : 'justify-center'}`}>
-            <ThemeToggle showLabel={sidebarExpanded} />
-            <NotificationCenter />
             {sidebarExpanded && (
               <Tooltip>
                 <TooltipTrigger asChild>

@@ -1,7 +1,10 @@
 'use client'
 
+// WebSocket bridge hermes integration
+
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react'
 import { useAppStore } from '@/lib/store'
+import { useMounted } from '@/hooks/use-mounted'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
@@ -62,15 +65,45 @@ import { toast } from 'sonner'
 import { useTheme } from 'next-themes'
 import { useI18n } from '@/lib/i18n'
 
-const MODELS = [
-  { id: 'hermes-3-llama-3.1-70b', name: 'Hermes 3 Llama 3.1 70B', provider: 'Nous' },
-  { id: 'hermes-3-llama-3.1-8b', name: 'Hermes 3 Llama 3.1 8B', provider: 'Nous' },
-  { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI' },
-  { id: 'gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI' },
-  { id: 'claude-3.5-sonnet', name: 'Claude 3.5 Sonnet', provider: 'Anthropic' },
-  { id: 'claude-3-haiku', name: 'Claude 3 Haiku', provider: 'Anthropic' },
-  { id: 'llama-3.1-405b', name: 'Llama 3.1 405B', provider: 'OpenRouter' },
-]
+// Build model list from store settings providers
+function getModelsFromSettings(settings: any): Array<{ id: string; name: string; provider: string }> {
+  const providers = settings?.providers || []
+  const models: Array<{ id: string; name: string; provider: string }> = []
+  for (const p of providers) {
+    if (p.enabled && p.id) {
+      // If provider has a models list, use those
+      if (Array.isArray(p.models) && p.models.length > 0) {
+        for (const m of p.models) {
+          const modelId = typeof m === 'string' ? m : m.id || m.name
+          const modelName = typeof m === 'string' ? m : m.name || m.id
+          if (!modelId.startsWith(p.id + '/')) {
+            models.push({ id: `${p.id}/${modelId}`, name: modelName, provider: p.name || p.id })
+          } else {
+            models.push({ id: modelId, name: modelName, provider: p.name || p.id })
+          }
+        }
+      } else {
+        // Use activeModel if it belongs to this provider
+        const activeModel = settings.activeModel || ''
+        if (activeModel.startsWith(p.id + '/')) {
+          const modelName = activeModel.slice(p.id.length + 1)
+          models.push({ id: activeModel, name: modelName, provider: p.name || p.id })
+        } else {
+          models.push({ id: `${p.id}/default`, name: p.name || p.id, provider: p.name || p.id })
+        }
+      }
+    }
+  }
+  // Fallback if no providers configured
+  if (models.length === 0) {
+    return [
+      { id: 'openrouter/owl-alpha', name: 'OpenRouter OWL Alpha', provider: 'OpenRouter' },
+      { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI' },
+      { id: 'claude-3.5-sonnet', name: 'Claude 3.5 Sonnet', provider: 'Anthropic' },
+    ]
+  }
+  return models
+}
 
 // Reference items for @ popup
 interface ReferenceItem {
@@ -538,26 +571,14 @@ function ChatMessage({ message, showActions = false, webSearchResults = {}, sear
   const isUser = message.role === 'user'
   const isAssistant = message.role === 'assistant'
   const [hovered, setHovered] = useState(false)
+  const mounted = useMounted()
 
-  return (
-    <motion.div
-      data-message-id={message.id}
-      initial={isUser ? { opacity: 0, x: 30 } : isAssistant ? { opacity: 0, x: -30 } : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, x: 0, y: 0 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 24, mass: 0.8 }}
-      className={`relative flex gap-3 px-4 py-3 group transition-colors duration-200 ${isUser ? 'justify-end' : ''} ${isCurrentMatch ? 'bg-hermes-gold/10 ring-1 ring-hermes-gold/30 rounded-lg' : isMatch ? 'bg-hermes-gold/[0.03]' : hovered ? (isUser ? 'bg-hermes-teal/[0.03]' : 'bg-hermes-gold/[0.03]') : ''}`}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      {/* Hover left border highlight */}
+  const msgClass = `relative flex gap-3 px-4 py-3 group transition-colors duration-200 ${isUser ? 'justify-end' : ''} ${isCurrentMatch ? 'bg-hermes-gold/10 ring-1 ring-hermes-gold/30 rounded-lg' : isMatch ? 'bg-hermes-gold/[0.03]' : hovered ? (isUser ? 'bg-hermes-teal/[0.03]' : 'bg-hermes-gold/[0.03]') : ''}`
+
+  const inner = (
+    <>
       {hovered && (
-        <motion.div
-          initial={{ opacity: 0, scaleY: 0.5 }}
-          animate={{ opacity: 1, scaleY: 1 }}
-          exit={{ opacity: 0, scaleY: 0.5 }}
-          transition={{ duration: 0.15 }}
-          className={`absolute left-0 top-2 bottom-2 w-[3px] rounded-full ${isUser ? 'bg-hermes-teal' : 'bg-hermes-gold'}`}
-        />
+        <div className={`absolute left-0 top-2 bottom-2 w-[3px] rounded-full ${isUser ? 'bg-hermes-teal' : 'bg-hermes-gold'}`} />
       )}
       {isAssistant && (
         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-hermes-gold/20 to-hermes-bronze/20 border border-hermes-bronze/30 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -583,7 +604,6 @@ function ChatMessage({ message, showActions = false, webSearchResults = {}, sear
             ))}
           </div>
         )}
-        {/* Web Search Results Card */}
         {isAssistant && webSearchResults[message.id] && (
           <WebSearchCard
             query={webSearchResults[message.id].query}
@@ -591,24 +611,40 @@ function ChatMessage({ message, showActions = false, webSearchResults = {}, sear
             isSearching={webSearchResults[message.id].isSearching}
           />
         )}
-        {/* Message actions for assistant messages */}
-        <AnimatePresence>
-          {isAssistant && !message.isStreaming && hovered && showActions && message.content && (
-            <MessageActions content={message.content} messageId={message.id} />
-          )}
-        </AnimatePresence>
-        <span className="text-[11px] text-muted-foreground/70 mt-1 block">
-          {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-        </span>
+        {mounted && isAssistant && !message.isStreaming && hovered && showActions && message.content && (
+          <MessageActions content={message.content} messageId={message.id} />
+        )}
+        {mounted && (
+          <span className="text-[11px] text-muted-foreground/70 mt-1 block" suppressHydrationWarning>
+            {message.timestamp ? new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+          </span>
+        )}
       </div>
       {isUser && (
         <div className="w-8 h-8 rounded-lg bg-hermes-surface border border-hermes-border flex items-center justify-center flex-shrink-0 mt-0.5">
           <User className="w-4 h-4 text-hermes-cornsilk" />
         </div>
       )}
-      {/* Gradient message separator */}
       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-hermes-border/30 to-transparent" />
+    </>
+  )
+
+  return mounted ? (
+    <motion.div
+      data-message-id={message.id}
+      initial={isUser ? { opacity: 0, x: 30 } : isAssistant ? { opacity: 0, x: -30 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, x: 0, y: 0 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 24, mass: 0.8 }}
+      className={msgClass}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      {inner}
     </motion.div>
+  ) : (
+    <div data-message-id={message.id} className={msgClass} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+      {inner}
+    </div>
   )
 }
 
@@ -625,6 +661,7 @@ function ReferencePopup({
   position: { top: number; left: number }
 }) {
   const popupRef = useRef<HTMLDivElement>(null)
+  const { t } = useI18n()
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -708,6 +745,7 @@ export function ChatPanel() {
     messages,
     addMessage,
     updateMessage,
+    clearMessages,
     isStreaming,
     setIsStreaming,
     selectedModel,
@@ -718,13 +756,52 @@ export function ChatPanel() {
     togglePreviewRail,
     sessions,
     addSession,
+    settings,
   } = useAppStore()
 
   const { t } = useI18n()
+  const models = useMemo(() => getModelsFromSettings(settings), [settings])
+  const panelMounted = useMounted()
   const [input, setInput] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const chatAreaRef = useRef<HTMLDivElement>(null)
+
+  // Load messages when session changes
+  useEffect(() => {
+    if (!activeSessionId) return
+
+    let cancelled = false
+
+    const loadMessages = async () => {
+      const { messages: storeMessages } = useAppStore.getState()
+      const existing = storeMessages[activeSessionId] || []
+
+      // For web-created sessions, messages are already in localStorage via persist
+      // Only fetch from DB for Hermes sessions (not session-* prefix)
+      if (activeSessionId.startsWith('session-')) return
+
+      try {
+        const lastId = existing.length > 0 ? existing[existing.length - 1].id : null
+        const res = await fetch(`/api/messages?sessionId=${encodeURIComponent(activeSessionId)}`)
+        const data = await res.json()
+        if (cancelled || !data?.messages) return
+
+        const currentMessages = useAppStore.getState().messages[activeSessionId] || []
+        if (data.messages.length > currentMessages.length) {
+          const { clearMessages: clear, addMessage: addMsg } = useAppStore.getState()
+          clear(activeSessionId)
+          data.messages.forEach((m: any) => addMsg(activeSessionId, m))
+        }
+      } catch (e) {
+        console.error('[ChatPanel] Failed to load messages:', e)
+      }
+    }
+
+    loadMessages()
+    const interval = setInterval(loadMessages, 3000)
+    return () => { cancelled = true; clearInterval(interval) }
+  }, [activeSessionId])
 
   // Drag & drop state
   const [isDragOver, setIsDragOver] = useState(false)
@@ -809,6 +886,23 @@ export function ChatPanel() {
   const [sendAnimating, setSendAnimating] = useState(false)
   const [shakeSend, setShakeSend] = useState(false)
   const [inputFocused, setInputFocused] = useState(false)
+
+  // Persistent WebSocket connection (reused across messages in same session)
+  const wsRef = useRef<WebSocket | null>(null)
+  const wsSessionIdRef = useRef<string | null>(null)
+  const hermesSessionIdRef = useRef<string | null>(null) // Hermes session ID for --resume
+  const wsAssistantMsgIdRef = useRef<string | null>(null) // Current assistant message ID being streamed
+
+  // Reset WebSocket connection when session changes
+  useEffect(() => {
+    if (wsRef.current && wsSessionIdRef.current !== activeSessionId) {
+      wsRef.current.close()
+      wsRef.current = null
+      wsSessionIdRef.current = null
+      hermesSessionIdRef.current = null
+      wsAccumulatedRef.current = ''
+    }
+  }, [activeSessionId])
 
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -947,6 +1041,54 @@ export function ChatPanel() {
     }, 2000 + Math.random() * 2000)
   }, [messages, updateMessage])
 
+  // WebSocket message handler (defined before handleSend so it can be referenced)
+  const wsAccumulatedRef = useRef('')
+  const handleWsMessage = useCallback((data: any) => {
+    if (!activeSessionId) return
+    const assistantMsgId = wsAssistantMsgIdRef.current
+    if (!assistantMsgId) return
+
+    switch (data.type) {
+      case 'stream':
+        if (data.content) {
+          wsAccumulatedRef.current += data.content
+          updateMessage(activeSessionId, assistantMsgId, {
+            content: wsAccumulatedRef.current,
+            timestamp: Date.now(),
+          })
+        }
+        break
+      case 'message':
+        updateMessage(activeSessionId, assistantMsgId, {
+          content: data.content || wsAccumulatedRef.current,
+          isStreaming: false,
+          timestamp: Date.now(),
+        })
+        wsAccumulatedRef.current = ''
+        break
+      case 'thinking':
+        // Could show/hide thinking indicator
+        break
+      case 'error':
+        updateMessage(activeSessionId, assistantMsgId, {
+          content: `[Error: ${data.message}]`,
+          isStreaming: false,
+        })
+        wsAccumulatedRef.current = ''
+        break
+      case 'log':
+        console.log('[Hermes]', data.content)
+        break
+      case 'session':
+        // Hermes session ID captured from first response, store for resume
+        if (data.hermesSessionId) {
+          hermesSessionIdRef.current = data.hermesSessionId
+          console.log('[Chat] Hermes session ID:', data.hermesSessionId)
+        }
+        break
+    }
+  }, [activeSessionId, updateMessage])
+
   const handleSend = useCallback(async () => {
     if (!input.trim() || isStreaming || !activeSessionId) return
 
@@ -1002,81 +1144,84 @@ export function ChatPanel() {
       isStreaming: true,
       toolActivities: [],
     }
-
     addMessage(activeSessionId, assistantMessage)
+    wsAssistantMsgIdRef.current = assistantMessageId
+    wsAccumulatedRef.current = ''
 
-    // Simulate tool activity injection after a short delay
-    setTimeout(() => {
-      injectSimulatedTool(activeSessionId, assistantMessageId, 0)
-    }, 1500)
+    // Connect to WebSocket bridge for real-time streaming
+    // Reuse existing connection if still open and for same session
+    let ws = wsRef.current
+    if (!ws || ws.readyState !== WebSocket.OPEN || wsSessionIdRef.current !== activeSessionId) {
+      // Close old connection if exists
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.close()
+      }
+      const wsUrl = `ws://localhost:3210/chat?session=${encodeURIComponent(activeSessionId)}&model=${encodeURIComponent(selectedModel)}`
+      ws = new WebSocket(wsUrl)
+      wsRef.current = ws
+      wsSessionIdRef.current = activeSessionId
 
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [...currentMessages, userMessage].map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-          model: selectedModel,
-        }),
-      })
+      ws.onopen = () => {
+        console.log('[Chat] WebSocket connected for session:', activeSessionId)
+      }
 
-      if (!response.ok) throw new Error('Chat request failed')
-
-      const reader = response.body?.getReader()
-      const decoder = new TextDecoder()
-      let accumulated = ''
-
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-
-          const chunk = decoder.decode(value, { stream: true })
-          const lines = chunk.split('\n')
-
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const data = line.slice(6)
-              if (data === '[DONE]') continue
-
-              try {
-                const parsed = JSON.parse(data)
-                if (parsed.content) {
-                  accumulated += parsed.content
-                  updateMessage(activeSessionId, assistantMessageId, {
-                    content: accumulated,
-                  })
-                }
-                if (parsed.toolActivity) {
-                  const currentMsg = messages[activeSessionId]?.find((m) => m.id === assistantMessageId)
-                  updateMessage(activeSessionId, assistantMessageId, {
-                    toolActivities: [...(currentMsg?.toolActivities || []), parsed.toolActivity],
-                  })
-                }
-              } catch {
-                // skip non-JSON lines
-              }
-            }
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data)
+          // Store hermes session ID from connected event for resume
+          if (data.type === 'connected' && data.hermesSessionId) {
+            hermesSessionIdRef.current = data.hermesSessionId
           }
+          handleWsMessage(data)
+        } catch {
+          // skip non-JSON
         }
       }
 
-      updateMessage(activeSessionId, assistantMessageId, {
-        isStreaming: false,
-      })
-    } catch (error) {
-      console.error('Chat error:', error)
-      updateMessage(activeSessionId, assistantMessageId, {
-        content: t('chat.error'),
-        isStreaming: false,
-      })
-    } finally {
-      setIsStreaming(false)
+      ws.onerror = (err) => {
+        console.error('[Chat] WebSocket error:', err)
+        updateMessage(activeSessionId, assistantMessageId, {
+          content: t('chat.error'),
+          isStreaming: false,
+        })
+        setIsStreaming(false)
+      }
+
+      ws.onclose = () => {
+        // Save messages to Hermes DB on close
+        const allMessages = useAppStore.getState().messages[activeSessionId] || []
+        if (allMessages.length > 0) {
+          fetch('/api/chat/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: activeSessionId, messages: allMessages }),
+          }).catch(() => {})
+        }
+        setIsStreaming(false)
+        wsRef.current = null
+        wsSessionIdRef.current = null
+      }
     }
-  }, [input, isStreaming, activeSessionId, selectedModel, currentMessages, addMessage, updateMessage, setIsStreaming, messages, injectSimulatedTool])
+
+    // Wait for connection if not yet open
+    const sendMessage = () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({
+          type: 'chat',
+          text: trimmedInput,
+          history: currentMessages,
+          model: selectedModel,
+          resumeSessionId: hermesSessionIdRef.current,
+        }))
+      }
+    }
+
+    if (ws.readyState === WebSocket.OPEN) {
+      sendMessage()
+    } else if (ws) {
+      ws.addEventListener('open', sendMessage, { once: true })
+    }
+  }, [input, isStreaming, activeSessionId, selectedModel, currentMessages, addMessage, updateMessage, setIsStreaming, messages, injectSimulatedTool, handleWsMessage])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -1282,7 +1427,7 @@ export function ChatPanel() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64 bg-hermes-surface border-hermes-bronze/40 shadow-lg shadow-hermes-gold/5">
-                {MODELS.map((model) => (
+                {models.map((model) => (
                   <DropdownMenuItem
                     key={model.id}
                     onClick={() => setSelectedModel(model.id)}
@@ -1482,9 +1627,11 @@ export function ChatPanel() {
             </div>
           ) : (
             <div className="py-4">
-              {currentMessages.map((message) => (
+              {panelMounted ? currentMessages.map((message) => (
                 <ChatMessage key={message.id} message={message} showActions webSearchResults={webSearchResults} searchQuery={showSearch ? searchQuery : ''} isCurrentMatch={showSearch && searchQuery ? searchMatches[matchIndex]?.messageId === message.id : false} isMatch={showSearch && searchQuery ? searchMatches.some(m => m.messageId === message.id) : false} />
-              ))}
+              )) : (
+                <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">Loading...</div>
+              )}
               {/* Typing indicator */}
               {showTypingIndicator && <TypingIndicator />}
               <div ref={messagesEndRef} />

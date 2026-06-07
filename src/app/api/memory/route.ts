@@ -1,49 +1,84 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readdirSync, readFileSync, statSync } from 'fs'
+import { join } from 'path'
 
-const memoryEntries = {
-  'USER.md': {
-    type: 'user',
-    content: `# User Profile
-- Name: Hermes User
-- Preferred Language: English
-- Coding Style: TypeScript, functional components
-- Interests: AI, Web Development, Open Source`,
-    updatedAt: Date.now() - 3600000,
-  },
-  'MEMORY.md': {
-    type: 'memory',
-    content: `# Persistent Memory
-## Recent Context
-- Working on Hermes Desktop web application
-- Using Next.js 16 with App Router
+const MEMORIES_DIR = join('/Users/lijing/.hermes', 'memories')
 
-## Key Decisions
-- Using Zustand for state management
-- shadcn/ui for component library`,
-    updatedAt: Date.now() - 7200000,
-  },
+type MemoryType = 'memory' | 'user' | 'system' | 'content'
+
+interface MemoryFile {
+  id: string
+  name: string
+  type: MemoryType
+  content: string
+  size: number
+  updatedAt: string
+  createdAt: string
 }
 
-export async function GET() {
-  return NextResponse.json({ entries: memoryEntries })
+function inferType(filename: string): MemoryType {
+  const upper = filename.toUpperCase()
+  if (upper === 'MEMORY.MD') return 'memory'
+  if (upper === 'USER.MD') return 'user'
+  if (upper === 'SYSTEM.MD') return 'system'
+  return 'content'
 }
 
-export async function PUT(request: NextRequest) {
+function readMemories(): MemoryFile[] {
+  let entries: string[]
   try {
-    const body = await request.json()
-    const { key, content } = body
-
-    if (!key || !content) {
-      return NextResponse.json({ error: 'Key and content are required' }, { status: 400 })
-    }
-
-    if (memoryEntries[key as keyof typeof memoryEntries]) {
-      memoryEntries[key as keyof typeof memoryEntries].content = content
-      memoryEntries[key as keyof typeof memoryEntries].updatedAt = Date.now()
-    }
-
-    return NextResponse.json({ success: true })
+    entries = readdirSync(MEMORIES_DIR)
   } catch {
-    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+    return []
   }
+
+  const mdFiles = entries.filter((f) => f.endsWith('.md') || f.endsWith('.MD'))
+
+  return mdFiles.map((filename) => {
+    const filePath = join(MEMORIES_DIR, filename)
+    let content = ''
+    let size = 0
+    let updatedAt = new Date(0).toISOString()
+    let createdAt = new Date(0).toISOString()
+
+    try {
+      const stat = statSync(filePath)
+      size = stat.size
+      updatedAt = stat.mtime.toISOString()
+      createdAt = stat.birthtime.toISOString()
+    } catch {
+      // ignore stat errors
+    }
+
+    try {
+      content = readFileSync(filePath, 'utf-8')
+    } catch {
+      content = ''
+    }
+
+    return {
+      id: filename,
+      name: filename,
+      type: inferType(filename),
+      content,
+      size,
+      updatedAt,
+      createdAt,
+    }
+  })
+}
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const nameFilter = searchParams.get('name')
+
+  let memories = readMemories()
+
+  if (nameFilter) {
+    memories = memories.filter((m) =>
+      m.name.toLowerCase().includes(nameFilter.toLowerCase())
+    )
+  }
+
+  return NextResponse.json({ memories })
 }

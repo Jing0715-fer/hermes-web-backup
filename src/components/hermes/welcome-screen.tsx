@@ -228,6 +228,7 @@ export function WelcomeScreen() {
 
 /* ─── Step 0: Welcome ─── */
 function StepWelcome({ direction }: { direction: number }) {
+  const { t } = useI18n()
   return (
     <motion.div
       custom={direction}
@@ -283,6 +284,7 @@ function StepWelcome({ direction }: { direction: number }) {
 
 /* ─── Step 1: Features ─── */
 function StepFeatures({ direction }: { direction: number }) {
+  const { t } = useI18n()
   return (
     <motion.div
       custom={direction}
@@ -324,6 +326,7 @@ function StepFeatures({ direction }: { direction: number }) {
 
 /* ─── Step 2: Get Started ─── */
 function StepGetStarted({ direction, onClose }: { direction: number; onClose: () => void }) {
+  const { t } = useI18n()
   return (
     <motion.div
       custom={direction}

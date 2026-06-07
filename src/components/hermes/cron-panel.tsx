@@ -81,13 +81,15 @@ interface CronTask {
   enabled: boolean
   paused: boolean
   nextRun: string
-  nextRunAt: number // Unix timestamp in ms for countdown calculation
-  lastRun?: string
+  nextRunAt: number
+  lastRun: string
   description: string
   skill?: string
   platform?: string
-  lastStatus?: 'success' | 'error' | null
+  lastStatus: 'success' | 'error' | null
   history: ExecutionRecord[]
+  outputFiles?: string[]
+  lastError?: string | null
 }
 
 type StatusFilter = 'all' | 'active' | 'paused' | 'error'
@@ -190,6 +192,20 @@ function formatCountdown(ms: number): string {
   return 'Less than 1m'
 }
 
+function formatNextRun(isoString: string): string {
+  const diff = new Date(isoString).getTime() - Date.now()
+  if (diff <= 0) return 'Now'
+  return formatCountdown(diff)
+}
+
+function formatLastRun(isoString: string): string {
+  const diff = Date.now() - new Date(isoString).getTime()
+  if (diff < 60000) return 'Just now'
+  if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`
+  if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`
+  return `${Math.floor(diff / 86400000)}d ago`
+}
+
 function getScheduleProgress(nextRunAt: number): number {
   // Returns 0-100 representing how close to execution (higher = closer)
   if (nextRunAt <= 0) return 0
@@ -205,13 +221,48 @@ function getScheduleProgress(nextRunAt: number): number {
 // --- Main Component ---
 
 export function CronPanel() {
-  const [tasks, setTasks] = useState<CronTask[]>(MOCK_TASKS)
+  const [tasks, setTasks] = useState<CronTask[]>([])
+  const [tasksLoading, setTasksLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [expandedTask, setExpandedTask] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [deleteTarget, setDeleteTarget] = useState<CronTask | null>(null)
   const [, setTick] = useState(0)
+
+  // Load real cron jobs from API
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/cron')
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return
+        const jobs = (data.jobs || []).map((j: any) => ({
+          id: j.id,
+          name: j.name || 'Unnamed Task',
+          schedule: j.schedule || 'unknown',
+          enabled: j.enabled !== false,
+          paused: j.state === 'paused' || !j.enabled,
+          nextRun: j.next_run_at ? formatNextRun(j.next_run_at) : 'N/A',
+          nextRunAt: j.next_run_at ? new Date(j.next_run_at).getTime() : 0,
+          lastRun: j.last_run_at ? formatLastRun(j.last_run_at) : 'Never',
+          description: j.description || '',
+          lastStatus: j.last_status || null,
+          history: [],
+          outputFiles: j.outputFiles || [],
+          lastError: j.last_error || null,
+        }))
+        setTasks(jobs)
+        setTasksLoading(false)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setTasks([])
+          setTasksLoading(false)
+        }
+      })
+    return () => { cancelled = true }
+  }, [])
 
   // New task form state
   const [newTaskName, setNewTaskName] = useState('')

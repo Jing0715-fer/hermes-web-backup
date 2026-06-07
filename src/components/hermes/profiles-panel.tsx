@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   UserCog,
@@ -106,82 +106,6 @@ const DEFAULT_CONFIG: ProfileConfig = {
   contextWindow: 8192,
 }
 
-// --- Mock data ---
-
-const MOCK_PROFILES: Profile[] = [
-  {
-    id: '1',
-    name: 'Default',
-    isActive: true,
-    description: 'Default profile with full access to all features and balanced settings',
-    hasIsolatedConfig: false,
-    hasIsolatedSkills: false,
-    hasIsolatedSessions: false,
-    config: { ...DEFAULT_CONFIG },
-    createdAt: '2024-12-01T10:00:00Z',
-    lastModified: '2025-01-15T14:30:00Z',
-  },
-  {
-    id: '2',
-    name: 'Work',
-    isActive: false,
-    description: 'Work profile with isolated sessions, custom tools, and strict API settings',
-    hasIsolatedConfig: true,
-    hasIsolatedSkills: true,
-    hasIsolatedSessions: true,
-    config: {
-      ...DEFAULT_CONFIG,
-      model: 'hermes-3-llama-3.1-70b',
-      temperature: 0.3,
-      maxTokens: 8192,
-      systemPrompt: 'You are a professional coding assistant. Be concise and precise.',
-      streamResponse: true,
-    },
-    createdAt: '2024-12-10T08:00:00Z',
-    lastModified: '2025-01-20T09:15:00Z',
-  },
-  {
-    id: '3',
-    name: 'Research',
-    isActive: false,
-    description: 'Research-focused profile with web search and analysis tools enabled',
-    hasIsolatedConfig: true,
-    hasIsolatedSkills: false,
-    hasIsolatedSessions: true,
-    config: {
-      ...DEFAULT_CONFIG,
-      model: 'hermes-3-llama-3.1-70b',
-      temperature: 0.8,
-      topP: 0.95,
-      systemPrompt: 'You are a research assistant. Provide detailed analysis with citations.',
-      contextWindow: 16384,
-    },
-    createdAt: '2025-01-05T12:00:00Z',
-    lastModified: '2025-02-01T16:45:00Z',
-  },
-  {
-    id: '4',
-    name: 'Creative',
-    isActive: false,
-    description: 'Creative writing profile with high temperature and extended context',
-    hasIsolatedConfig: true,
-    hasIsolatedSkills: true,
-    hasIsolatedSessions: false,
-    config: {
-      ...DEFAULT_CONFIG,
-      model: 'hermes-3-llama-3.1-8b',
-      temperature: 1.2,
-      topP: 0.95,
-      maxTokens: 8192,
-      frequencyPenalty: 0.5,
-      presencePenalty: 0.5,
-      systemPrompt: 'You are a creative writing assistant. Be imaginative and expressive.',
-    },
-    createdAt: '2025-01-15T14:00:00Z',
-    lastModified: '2025-02-10T11:20:00Z',
-  },
-]
-
 // --- Helpers ---
 
 function formatDate(dateStr: string): string {
@@ -202,7 +126,9 @@ function formatDate(dateStr: string): string {
 // --- Component ---
 
 export function ProfilesPanel() {
-  const [profiles, setProfiles] = useState<Profile[]>(MOCK_PROFILES)
+  const [profiles, setProfiles] = useState<Profile[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
@@ -227,6 +153,52 @@ export function ProfilesPanel() {
 
   // Import ref
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // --- Load profiles from API ---
+  useEffect(() => {
+    let cancelled = false
+    async function loadProfiles() {
+      try {
+        setLoading(true)
+        setError(null)
+        const res = await fetch('/api/profiles')
+        if (!res.ok) throw new Error(`Failed to load profiles: ${res.status}`)
+        const data = await res.json()
+        if (cancelled) return
+        const apiProfiles: Profile[] = (data.profiles || []).map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          isActive: !!p.isDefault,
+          description: p.description || '',
+          hasIsolatedConfig: !!p.resources?.config,
+          hasIsolatedSkills: !!p.resources?.skills,
+          hasIsolatedSessions: !!p.resources?.sessions,
+          config: {
+            model: p.model || '',
+            temperature: p.temperature ?? 0.7,
+            systemPrompt: '',
+            maxTokens: 4096,
+            topP: 0.9,
+            frequencyPenalty: 0,
+            presencePenalty: 0,
+            apiEndpoint: '',
+            streamResponse: true,
+            contextWindow: 8192,
+          },
+          createdAt: p.lastActive || new Date().toISOString(),
+          lastModified: p.lastActive || new Date().toISOString(),
+        }))
+        setProfiles(apiProfiles)
+      } catch (err: any) {
+        if (cancelled) return
+        setError(err.message || 'Failed to load profiles')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    loadProfiles()
+    return () => { cancelled = true }
+  }, [])
 
   // --- Filtered profiles ---
   const filteredProfiles = profiles.filter((p) => {
@@ -410,6 +382,32 @@ export function ProfilesPanel() {
         className="hidden"
         onChange={handleFileImport}
       />
+
+      {/* Loading state */}
+      {loading && (
+        <div className="absolute inset-0 z-50 bg-hermes-bg/80 backdrop-blur-sm flex items-center justify-center rounded-lg">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="w-8 h-8 text-hermes-gold animate-spin" />
+            <span className="text-sm text-hermes-gold">Loading profiles...</span>
+          </div>
+        </div>
+      )}
+
+      {/* Error state */}
+      {error && !loading && (
+        <div className="mb-3 p-3 rounded-lg bg-hermes-error/10 border border-hermes-error/30 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <X className="w-4 h-4 text-hermes-error flex-shrink-0" />
+            <span className="text-xs text-hermes-error">{error}</span>
+          </div>
+          <button
+            onClick={() => window.location.reload()}
+            className="text-xs text-hermes-gold hover:text-hermes-amber underline flex-shrink-0 ml-2"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Loading overlay for profile switch */}
       <AnimatePresence>

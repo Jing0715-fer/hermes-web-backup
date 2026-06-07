@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useTheme } from 'next-themes'
 import {
@@ -39,22 +39,35 @@ import { usePWA } from '@/components/hermes/pwa-register'
 import { useI18n, type Locale } from '@/lib/i18n'
 import { toast } from 'sonner'
 
-const MODELS = [
-  { id: 'hermes-3-llama-3.1-70b', name: 'Hermes 3 Llama 3.1 70B', provider: 'Nous' },
-  { id: 'hermes-3-llama-3.1-8b', name: 'Hermes 3 Llama 3.1 8B', provider: 'Nous' },
-  { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI' },
-  { id: 'gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI' },
-  { id: 'claude-3.5-sonnet', name: 'Claude 3.5 Sonnet', provider: 'Anthropic' },
-  { id: 'claude-3-haiku', name: 'Claude 3 Haiku', provider: 'Anthropic' },
-  { id: 'llama-3.1-405b', name: 'Llama 3.1 405B', provider: 'OpenRouter' },
-  { id: 'mixtral-8x7b', name: 'Mixtral 8x7B', provider: 'OpenRouter' },
-]
+// Build models list from settings providers
+function getModelsFromSettings(settings: any): Array<{ id: string; name: string; provider: string }> {
+  const providers = settings?.providers || []
+  const models: Array<{ id: string; name: string; provider: string }> = []
+  for (const p of providers) {
+    if (p.enabled && p.id) {
+      models.push({
+        id: `${p.id}/default`,
+        name: p.name || p.id,
+        provider: p.name || p.id,
+      })
+    }
+  }
+  if (models.length === 0) {
+    return [
+      { id: 'hermes-3-llama-3.1-70b', name: 'Hermes 3 Llama 3.1 70B', provider: 'Nous' },
+      { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI' },
+      { id: 'claude-3.5-sonnet', name: 'Claude 3.5 Sonnet', provider: 'Anthropic' },
+    ]
+  }
+  return models
+}
 
 export function SettingsPanel() {
   const { settings, updateSettings, selectedModel, setSelectedModel } = useAppStore()
   const { theme, setTheme } = useTheme()
   const { isInstallable, isInstalled, installApp } = usePWA()
   const { t, locale, setLocale } = useI18n()
+  const models = useMemo(() => getModelsFromSettings(settings), [settings])
   const [activeTab, setActiveTab] = useState('providers')
   const [apiKeys, setApiKeys] = useState<Record<string, string>>({
     openai: '',
@@ -207,12 +220,12 @@ export function SettingsPanel() {
           <TabsContent value="models" className="space-y-3 mt-0">
             <p className="text-xs text-muted-foreground mb-3">{t('settings.selectModel')}</p>
             {Object.entries(
-              MODELS.reduce((acc, model) => {
+              models.reduce((acc, model) => {
                 if (!acc[model.provider]) acc[model.provider] = []
                 acc[model.provider].push(model)
                 return acc
-              }, {} as Record<string, typeof MODELS>)
-            ).map(([provider, models]) => (
+              }, {} as Record<string, typeof models>)
+            ).map(([provider, providerModels]) => (
               <div key={provider}>
                 <h3 className="text-sm font-semibold text-hermes-amber mb-2">{provider}</h3>
                 <div className="space-y-2">

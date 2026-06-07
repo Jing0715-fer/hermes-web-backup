@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Users,
@@ -97,108 +97,6 @@ type StatusFilter = 'all' | 'active' | 'idle' | 'error'
 // ---------------------------------------------------------------------------
 
 const ALL_TOOLS = ['Web Search', 'Browser', 'File Edit', 'Terminal', 'Code Interpreter', 'Image Generation', 'Email', 'Database']
-
-const MOCK_AGENTS: Agent[] = [
-  {
-    id: '1',
-    name: 'Research Agent',
-    model: 'hermes-3-llama-3.1-70b',
-    status: 'active',
-    tools: ['Web Search', 'Browser', 'File Edit'],
-    description: 'Performs deep research on any topic with web search and analysis',
-    recentTasks: [
-      { id: 't1', description: 'Research quantum computing trends 2025', status: 'running', timestamp: '2 min ago', duration: '2m 14s' },
-      { id: 't2', description: 'Analyze competitor pricing strategies', status: 'completed', timestamp: '1 hour ago', duration: '18m 32s', output: 'Generated 12-page competitive analysis with market positioning data' },
-      { id: 't3', description: 'Summarize recent AI safety papers', status: 'completed', timestamp: '3 hours ago', duration: '9m 47s', output: 'Summarized 8 papers with key findings and recommendations' },
-      { id: 't4', description: 'Find market data for EV industry', status: 'completed', timestamp: '5 hours ago', duration: '14m 03s', output: 'Compiled dataset with 45 data points across 6 markets' },
-      { id: 't5', description: 'Verify sources for climate report', status: 'failed', timestamp: 'Yesterday', duration: '3m 21s', output: 'Error: API rate limit exceeded for source verification service' },
-      { id: 't6', description: 'Draft executive summary on blockchain trends', status: 'completed', timestamp: 'Yesterday', duration: '11m 55s', output: '3-page summary covering DeFi, NFTs, and enterprise adoption' },
-    ],
-    memoryUsage: 67,
-    cpuUsage: 82,
-    uptime: '4h 23m',
-    totalTasksCompleted: 47,
-    errorCount: 2,
-    createdAt: '2 weeks ago',
-  },
-  {
-    id: '2',
-    name: 'Code Assistant',
-    model: 'gpt-4o',
-    status: 'idle',
-    tools: ['Terminal', 'File Edit', 'Code Interpreter'],
-    description: 'Writes, reviews, and debugs code across multiple languages',
-    recentTasks: [
-      { id: 't7', description: 'Refactor authentication module', status: 'completed', timestamp: '30 min ago', duration: '22m 11s', output: 'Refactored auth module with JWT rotation and session management' },
-      { id: 't8', description: 'Write unit tests for API layer', status: 'completed', timestamp: '2 hours ago', duration: '34m 28s', output: '42 tests written, 100% pass rate, 94% coverage' },
-      { id: 't9', description: 'Debug memory leak in worker', status: 'failed', timestamp: '4 hours ago', duration: '8m 05s', output: 'Error: Unable to reproduce memory leak in test environment' },
-      { id: 't10', description: 'Create React component library', status: 'completed', timestamp: 'Yesterday', duration: '1h 12m', output: 'Created 16 components with Storybook documentation' },
-      { id: 't11', description: 'Optimize database queries', status: 'completed', timestamp: 'Yesterday', duration: '27m 44s', output: 'Reduced avg query time from 340ms to 45ms' },
-    ],
-    memoryUsage: 23,
-    cpuUsage: 5,
-    uptime: '12h 05m',
-    totalTasksCompleted: 89,
-    errorCount: 4,
-    createdAt: '1 month ago',
-  },
-  {
-    id: '3',
-    name: 'Task Orchestrator',
-    model: 'claude-3.5-sonnet',
-    status: 'idle',
-    tools: ['Terminal', 'File Edit', 'Web Search'],
-    description: 'Breaks down complex tasks and coordinates between agents',
-    recentTasks: [
-      { id: 't12', description: 'Orchestrate multi-agent research pipeline', status: 'completed', timestamp: '1 hour ago', duration: '45m 18s', output: 'Coordinated 3 agents, generated comprehensive report' },
-      { id: 't13', description: 'Schedule daily reporting workflow', status: 'completed', timestamp: '6 hours ago', duration: '12m 30s', output: 'Set up cron-based workflow with 4 reporting stages' },
-    ],
-    memoryUsage: 12,
-    cpuUsage: 2,
-    uptime: '2d 14h',
-    totalTasksCompleted: 156,
-    errorCount: 1,
-    createdAt: '3 weeks ago',
-  },
-  {
-    id: '4',
-    name: 'Documentation Bot',
-    model: 'hermes-3-llama-3.1-8b',
-    status: 'error',
-    tools: ['File Edit', 'Web Search'],
-    description: 'Generates and maintains project documentation',
-    recentTasks: [
-      { id: 't14', description: 'Generate API documentation', status: 'failed', timestamp: '10 min ago', duration: '1m 03s', output: 'Error: File system permission denied for /docs/output' },
-      { id: 't15', description: 'Update README with new features', status: 'failed', timestamp: '1 hour ago', duration: '2m 17s', output: 'Error: Unable to parse existing README format' },
-      { id: 't16', description: 'Create migration guide v2→v3', status: 'completed', timestamp: '3 hours ago', duration: '19m 42s', output: 'Generated 8-page migration guide with code examples' },
-    ],
-    memoryUsage: 5,
-    cpuUsage: 0,
-    uptime: '0h 12m',
-    totalTasksCompleted: 31,
-    errorCount: 8,
-    createdAt: '5 days ago',
-  },
-  {
-    id: '5',
-    name: 'Data Analyst',
-    model: 'gpt-4o-mini',
-    status: 'active',
-    tools: ['Code Interpreter', 'Database', 'File Edit'],
-    description: 'Analyzes datasets, generates visualizations and statistical reports',
-    recentTasks: [
-      { id: 't17', description: 'Analyze Q4 sales performance', status: 'running', timestamp: '5 min ago', duration: '5m 22s' },
-      { id: 't18', description: 'Generate customer segmentation report', status: 'completed', timestamp: '2 hours ago', duration: '28m 15s', output: 'Identified 5 customer segments with behavioral patterns' },
-      { id: 't19', description: 'Create revenue forecast model', status: 'completed', timestamp: '8 hours ago', duration: '41m 03s', output: 'ARIMA model with 92% accuracy on validation set' },
-    ],
-    memoryUsage: 54,
-    cpuUsage: 71,
-    uptime: '6h 42m',
-    totalTasksCompleted: 63,
-    errorCount: 1,
-    createdAt: '10 days ago',
-  },
-]
 
 const STATUS_STYLES = {
   active: {
@@ -305,9 +203,50 @@ function StatusDot({ status }: { status: Agent['status'] }) {
 // ---------------------------------------------------------------------------
 
 export function AgentsPanel() {
-  const [agents, setAgents] = useState<Agent[]>(MOCK_AGENTS)
+  const [agents, setAgents] = useState<Agent[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [searchQuery, setSearchQuery] = useState('')
+
+  // Load agents from API on mount
+  useEffect(() => {
+    let cancelled = false
+    async function loadAgents() {
+      try {
+        setIsLoading(true)
+        setError(null)
+        const res = await fetch('/api/agents')
+        if (!res.ok) throw new Error(`Failed to load agents: ${res.statusText}`)
+        const data = await res.json()
+        if (cancelled) return
+        const mapped: Agent[] = (data.agents ?? []).map((a: any) => ({
+          id: a.id,
+          name: a.name,
+          model: a.model,
+          status:
+            a.status === 'running' ? 'active' :
+            a.status === 'paused' ? 'idle' : a.status,
+          description: a.description,
+          cpuUsage: Number(a.cpu) || 0,
+          memoryUsage: Number(a.memory) || 0,
+          uptime: a.runningFor ?? '',
+          totalTasksCompleted: Number(a.tasks) || 0,
+          errorCount: Number(a.errors) || 0,
+          tools: [],
+          recentTasks: [],
+          createdAt: '',
+        }))
+        setAgents(mapped)
+      } catch (err: any) {
+        if (!cancelled) setError(err.message ?? 'Failed to load agents')
+      } finally {
+        if (!cancelled) setIsLoading(false)
+      }
+    }
+    loadAgents()
+    return () => { cancelled = true }
+  }, [])
 
   // Create Agent dialog
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -559,6 +498,26 @@ export function AgentsPanel() {
 
         {/* Agent Cards */}
         <div className="flex-1 overflow-y-auto custom-scrollbar space-y-3 min-h-0">
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <Loader2 className="w-8 h-8 text-hermes-gold animate-spin mb-3" />
+              <p className="text-sm text-muted-foreground">Loading agents…</p>
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <AlertCircle className="w-8 h-8 text-hermes-error mb-3" />
+              <p className="text-sm text-hermes-error mb-1">Failed to load agents</p>
+              <p className="text-xs text-muted-foreground/60 max-w-xs">{error}</p>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-3 text-xs text-hermes-gold hover:text-hermes-amber"
+                onClick={() => window.location.reload()}
+              >
+                Retry
+              </Button>
+            </div>
+          ) : (
           <AnimatePresence mode="popLayout">
             {filteredAgents.length > 0 ? (
               filteredAgents.map((agent) => {
@@ -750,6 +709,7 @@ export function AgentsPanel() {
               </motion.div>
             )}
           </AnimatePresence>
+        )}
         </div>
 
         {/* ================================================================== */}

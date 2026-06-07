@@ -1,124 +1,110 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { spawn } from 'child_process'
+import { readFileSync, existsSync } from 'fs'
+import { join } from 'path'
+
+function getHermesModel(): string {
+  const configPath = join(process.env.HOME || '/Users/lijing', '.hermes', 'config.yaml')
+  if (existsSync(configPath)) {
+    try {
+      const config = readFileSync(configPath, 'utf-8')
+      const modelMatch = config.match(/default:\s*(.+)/)
+      if (modelMatch) return modelMatch[1].trim()
+    } catch { /* ignore */ }
+  }
+  return 'openrouter/owl-alpha'
+}
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { messages, model } = body
+    const { messages, sessionId } = body
 
-    if (!messages || !Array.isArray(messages)) {
+    if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return NextResponse.json({ error: 'Messages array is required' }, { status: 400 })
     }
 
-    // Use z-ai-web-dev-sdk for LLM chat completions
-    const ZAI = (await import('z-ai-web-dev-sdk')).default
-    const client = await ZAI.create()
-
-    const systemMessage = {
-      role: 'assistant' as const,
-      content: `You are Hermes, an advanced AI assistant created by Nous Research. You are running inside the Hermes Desktop application — a powerful AI agent workspace.
-
-Your capabilities include:
-- Code generation, analysis, and debugging
-- Web research and information synthesis
-- File management and editing
-- Task automation and scheduling
-- Multi-agent orchestration
-
-Guidelines:
-- Be helpful, accurate, and concise
-- Use markdown formatting for better readability
-- When using tools, describe what you're doing
-- Ask for clarification when needed
-- Write clean, well-documented code
-- Support the user in their development workflow`,
+    const lastUserMsg = [...messages].reverse().find(m => m.role === 'user')
+    if (!lastUserMsg) {
+      return NextResponse.json({ error: 'No user message found' }, { status: 400 })
     }
 
-    const allMessages = [systemMessage, ...messages.map((m: { role: string; content: string }) => ({
-      role: m.role as 'user' | 'assistant',
-      content: m.content,
-    }))]
+    const model = getHermesModel()
 
-    // Try non-streaming first for reliability
-    const completion = await client.chat.completions.create({
-      messages: allMessages,
-      thinking: { type: 'disabled' },
-    })
+    // Build query: use the last user message directly, prepend context
+    const contextMessages = messages.slice(-10)
+    const history = contextMessages
+      .filter(m => m !== lastUserMsg)
+      .map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
+      .join('\n\n')
+    
+    const query = history
+      ? `Conversation history:\n${history}\n\nNow respond to: ${lastUserMsg.content}`
+      : lastUserMsg.content
 
-    const responseContent = completion.choices?.[0]?.message?.content || 'No response generated.'
+    console.log('[chat API] Spawning hermes for query:', query.substring(0, 120) + '...')
 
-    // Return as a simulated stream for consistent frontend handling
     const encoder = new TextEncoder()
-    const stream = new ReadableStream({
+    const readableStream = new ReadableStream({
       start(controller) {
-        // Simulate streaming by sending words one at a time
-        const words = responseContent.split(' ')
-        let i = 0
-        const interval = setInterval(() => {
-          if (i < words.length) {
-            const content = (i === 0 ? '' : ' ') + words[i]
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content })}\n\n`))
-            i++
-          } else {
-            controller.enqueue(encoder.encode('data: [DONE]\n\n'))
-            controller.close()
-            clearInterval(interval)
+        const child = spawn('/Users/lijing/.local/bin/hermes', [
+          'chat', '-q', query,
+          '-m', model,
+          '--max-turns', '5',
+          '--yolo',
+          ...(sessionId ? ['--resume', sessionId] : []),
+        ], {
+          env: { ...process.env, HOME: process.env.HOME || '/Users/lijing' },
+          timeout: 300000,
+        })
+
+        let rawOutput = ''
+        let stderr = ''
+
+        child.stdout.on('data', (data: Buffer) => {
+          const text = data.toString()
+          rawOutput += text
+          // Strip ANSI escape codes but keep structure
+          const cleaned = text.replace(/\x1b\[[0-9;]*[mGKHF]/g, '').replace(/\x1b\].*?\x07/g, '')
+          if (cleaned.trim().length > 0) {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content: cleaned })}\n\n`))
           }
-        }, 20)
+        })
+
+        child.stderr.on('data', (data: Buffer) => {
+          stderr += data.toString()
+        })
+
+        child.on('close', (code: number) => {
+          console.log(`[chat API] Hermes exited code=${code}, output=${rawOutput.length}chars`)
+          if (code !== 0 && rawOutput.trim().length === 0) {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content: `\n[Hermes error: exit code ${code}]` })}\n\n`))
+          }
+          controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+          controller.close()
+        })
+
+        child.on('error', (err: Error) => {
+          console.error('[chat API] Spawn error:', err)
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content: `\n[Error: ${err.message}]` })}\n\n`))
+          controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+          controller.close()
+        })
       },
     })
 
-    return new NextResponse(stream, {
+    return new NextResponse(readableStream, {
       headers: {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
-        Connection: 'keep-alive',
+        'Connection': 'keep-alive',
       },
     })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Chat API error:', error)
-
-    // Fallback: return a helpful message if the LLM service is unavailable
-    const fallbackContent = `I'm Hermes, your AI assistant. I encountered an issue connecting to the language model service.
-
-**To get started, please configure your API key:**
-1. Go to **Settings** → **Providers**
-2. Add your API key for OpenAI, Anthropic, or another provider
-3. Select your preferred model from the dropdown
-
-Once configured, I'll be able to help you with:
-- \`Code generation and debugging\`
-- \`Web research and analysis\`
-- \`File management and editing\`
-- \`Task automation\`
-
-Feel free to explore the sidebar to check out other features like **Skills**, **Cron Tasks**, **Agents**, and more!`
-
-    // Return as a stream for consistency
-    const encoder = new TextEncoder()
-    const stream = new ReadableStream({
-      start(controller) {
-        const words = fallbackContent.split(' ')
-        let i = 0
-        const interval = setInterval(() => {
-          if (i < words.length) {
-            const content = (i === 0 ? '' : ' ') + words[i]
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content })}\n\n`))
-            i++
-          } else {
-            controller.enqueue(encoder.encode('data: [DONE]\n\n'))
-            controller.close()
-            clearInterval(interval)
-          }
-        }, 30)
-      },
-    })
-
-    return new NextResponse(stream, {
-      headers: {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        Connection: 'keep-alive',
-      },
-    })
+    return NextResponse.json({
+      error: 'Internal server error',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    }, { status: 500 })
   }
 }
